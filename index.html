@@ -135,7 +135,7 @@ body:not(.scene-on) #app{padding-bottom:calc(40px + env(safe-area-inset-bottom,0
 .focus-card h3{margin:0 0 8px;font-size:18px}
 .focus-card .btn{min-height:44px}
 .guide{position:absolute;left:12px;right:12px;top:auto;bottom:auto;z-index:8;background:#fffdf8;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:46%;overflow:auto;margin:8px 0;align-self:stretch}
-.scene-root > .guide{top:auto;left:12px;right:12px;bottom:88px;max-height:40%}
+.scene-root > .guide{top:auto;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:40%}
 .guide p{margin:0 0 8px}
 .guide .row{display:flex;gap:8px}
 .guide .btn{margin:0;text-align:center}
@@ -206,16 +206,42 @@ body.scene-on .modal .sheet-actions{position:static;flex:0 0 auto;background:#ff
 .sendbox{margin:12px 0 8px}
 .send-ok{color:#2f7a4a;font-weight:700}
 .send-fallbacks{margin-top:8px;padding:10px 12px;background:#fff8e6;border:1px solid #e8c15a;border-radius:12px}
+
+/* ===== 0.7.3 ===== */
+.goalbar{display:block;width:calc(100% - 24px);margin:0 12px 6px;padding:5px 10px;border:0;border-left:4px solid #8aa6d6;border-radius:10px;background:rgba(255,253,248,.95);text-align:left;font-size:13px;line-height:1.45;color:#3a332c;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);font-family:inherit}
+.goalbar .gl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goalbar.obs{border-left-color:#e0a100;background:rgba(255,251,239,.97)}
+.goalbar.blk{border-left-color:#d9534f}
+.goalbar.promo{border-left-color:#2f7a4a}
+.goalbar .ok{color:#2f7a4a;margin-right:4px}.goalbar .no{color:#b24a3a;margin-right:4px}
+.goalbar.guide-ring{outline:3px solid #f0b429;outline-offset:2px;box-shadow:0 0 0 6px rgba(240,180,41,.25)}
+body.fs-l .goalbar{font-size:15px}
+@media (max-width:370px){.goalbar{font-size:12px;padding:4px 8px}}
+/* 带底部按钮的卡片：正文单独滚动，按钮区固定在卡片底部（含安全区），不再压住文字 */
+.focus-card.has-actions{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.focus-card.has-actions .card-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px}
+.focus-card.has-actions .sheet-actions{position:static;flex:0 0 auto;margin:0 -16px;padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fffdf8;border-top:1px solid #eee}
+.focus-card.has-actions .sheet-actions .btn{margin:0}
+/* 场景模式弹层：普通弹层整体滚动、子元素不被压扁；处理事件弹层只滚动事件列表 */
+body.scene-on .modal{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.scene-on .modal > *{flex:0 0 auto}
+body.scene-on .modal.ev{overflow:hidden}
+body.scene-on .modal.ev > .picklist{flex:1 1 auto;min-height:120px}
+.mhead .ver,.ver-line{font-size:12px;color:#8a8076;font-weight:400}
+.promo-card{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,#fff7df,#fffdf6);border:1px solid #efcf7a;border-radius:14px;padding:10px 12px;margin:4px 0 10px;box-shadow:0 2px 6px rgba(180,130,20,.12)}
+.promo-card .pc-badge{flex:0 0 36px;height:36px;border-radius:50%;background:#e0a100;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+.promo-card .pc-title{font-size:17px;color:#7a4e00}
+.promo-card p{margin:3px 0}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <noscript>需要开启 JavaScript。</noscript>
 <script>
-// 由 prototype-sim/export_params.py 自动生成，勿手改。来源：params.v11(D1/D2/off)，网页 prototype-web 0.6.1 / 规则 v1.1.1，金钱 ×10，E1 截止第16周，窗口最长20周
+// 由 prototype-sim/export_params.py 自动生成，勿手改。来源：params.v12(D1/D2/off)，网页 prototype-web 0.7.3 / 规则 v1.2，金钱 ×10，E1 截止第16周，窗口最长20周
 var PARAMS = {
  "D1": {
-  "name": "v1.1-D1",
+  "name": "v1.2-D1",
   "ap": [
    3,
    3,
@@ -226,19 +252,19 @@ var PARAMS = {
   "p_start": 20,
   "c_start": 20,
   "m_start": 1000,
-  "e_regen": 12,
+  "e_regen": 16,
   "s_regen": 2,
   "proj_gain": 19.5,
-  "proj_E": 14,
-  "proj_S": 6,
+  "proj_E": 12,
+  "proj_S": 8,
   "proj_P": 2,
   "cap_base": 18,
   "cap_c": 0.25,
   "dim_after": 2,
   "dim_mult": 0.5,
   "dim_extra_S": 2,
-  "event_E": 8,
-  "event_S": 0,
+  "event_E": 7,
+  "event_S": 2,
   "event_slots": 2,
   "new_events": [
    1,
@@ -253,7 +279,7 @@ var PARAMS = {
   "crisis_S": 5,
   "inter_gain": 3,
   "inter_E": 8,
-  "inter_S": -1,
+  "inter_S": 0,
   "inter_C": 3,
   "review_event_gain": 1,
   "gate_need": 4,
@@ -282,8 +308,8 @@ var PARAMS = {
   "expense": 150,
   "pay": [
    1100,
-   1300,
-   1600
+   1500,
+   2000
   ],
   "pay_every": 4,
   "treat_cost": 400,
@@ -342,7 +368,7 @@ var PARAMS = {
   "obs_len": 4,
   "obs_S": 4,
   "obs_prog": 40,
-  "obs_state_S": 45,
+  "obs_state_S": 40,
   "obs_state_E": 60,
   "transfer_cost": 300,
   "overtime_E": 40,
@@ -1387,13 +1413,18 @@ var PARAMS = {
     "M": -50
    }
   },
+  "ev_floor_from": 6,
+  "ev_floor_n": 2,
+  "promo_pay_now": true,
+  "promo_E": 10,
+  "promo_S": 10,
   "money_scale": 10,
   "tight_M": 300,
   "a3_cutoff": 16,
   "weeks": 20
  },
  "D2": {
-  "name": "v1.1-D2",
+  "name": "v1.2-D2",
   "ap": [
    3,
    3,
@@ -1404,19 +1435,19 @@ var PARAMS = {
   "p_start": 20,
   "c_start": 20,
   "m_start": 1000,
-  "e_regen": 12,
+  "e_regen": 16,
   "s_regen": 2,
   "proj_gain": 19.5,
-  "proj_E": 14,
-  "proj_S": 6,
+  "proj_E": 12,
+  "proj_S": 8,
   "proj_P": 2,
   "cap_base": 18,
   "cap_c": 0.25,
   "dim_after": 2,
   "dim_mult": 0.5,
   "dim_extra_S": 2,
-  "event_E": 8,
-  "event_S": 0,
+  "event_E": 7,
+  "event_S": 2,
   "event_slots": 2,
   "new_events": [
    1,
@@ -1431,7 +1462,7 @@ var PARAMS = {
   "crisis_S": 5,
   "inter_gain": 3,
   "inter_E": 8,
-  "inter_S": -1,
+  "inter_S": 0,
   "inter_C": 3,
   "review_event_gain": 1,
   "gate_need": 4,
@@ -1460,8 +1491,8 @@ var PARAMS = {
   "expense": 150,
   "pay": [
    1100,
-   1300,
-   1600
+   1500,
+   2000
   ],
   "pay_every": 4,
   "treat_cost": 400,
@@ -1520,7 +1551,7 @@ var PARAMS = {
   "obs_len": 4,
   "obs_S": 4,
   "obs_prog": 40,
-  "obs_state_S": 45,
+  "obs_state_S": 40,
   "obs_state_E": 60,
   "transfer_cost": 300,
   "overtime_E": 40,
@@ -2565,13 +2596,18 @@ var PARAMS = {
     "M": -50
    }
   },
+  "ev_floor_from": 6,
+  "ev_floor_n": 2,
+  "promo_pay_now": true,
+  "promo_E": 10,
+  "promo_S": 10,
   "money_scale": 10,
   "tight_M": 300,
   "a3_cutoff": 16,
   "weeks": 20
  },
  "off": {
-  "name": "v1.1-off",
+  "name": "v1.2-off",
   "ap": [
    3,
    3,
@@ -2582,19 +2618,19 @@ var PARAMS = {
   "p_start": 20,
   "c_start": 20,
   "m_start": 1000,
-  "e_regen": 12,
+  "e_regen": 16,
   "s_regen": 2,
   "proj_gain": 19.5,
-  "proj_E": 14,
-  "proj_S": 6,
+  "proj_E": 12,
+  "proj_S": 8,
   "proj_P": 2,
   "cap_base": 18,
   "cap_c": 0.25,
   "dim_after": 2,
   "dim_mult": 0.5,
   "dim_extra_S": 2,
-  "event_E": 8,
-  "event_S": 0,
+  "event_E": 7,
+  "event_S": 2,
   "event_slots": 2,
   "new_events": [
    1,
@@ -2609,7 +2645,7 @@ var PARAMS = {
   "crisis_S": 5,
   "inter_gain": 3,
   "inter_E": 8,
-  "inter_S": -1,
+  "inter_S": 0,
   "inter_C": 3,
   "review_event_gain": 1,
   "gate_need": 4,
@@ -2638,8 +2674,8 @@ var PARAMS = {
   "expense": 150,
   "pay": [
    1100,
-   1300,
-   1600
+   1500,
+   2000
   ],
   "pay_every": 4,
   "treat_cost": 400,
@@ -2698,7 +2734,7 @@ var PARAMS = {
   "obs_len": 4,
   "obs_S": 4,
   "obs_prog": 40,
-  "obs_state_S": 45,
+  "obs_state_S": 40,
   "obs_state_E": 60,
   "transfer_cost": 300,
   "overtime_E": 40,
@@ -3741,6 +3777,11 @@ var PARAMS = {
     "M": -50
    }
   },
+  "ev_floor_from": 6,
+  "ev_floor_n": 2,
+  "promo_pay_now": true,
+  "promo_E": 10,
+  "promo_S": 10,
   "money_scale": 10,
   "tight_M": 300,
   "a3_cutoff": 16,
@@ -3892,7 +3933,15 @@ var TEXT = {
 
   obsTitle: "绩效观察期（第 {a}–{b} 周）",
   obsIntro: "林总和你谈了复盘结果：部门这次把你列进了绩效观察名单，接下来 4 周会看交付、认可和状态。",
-  obsGoals: ["交付：观察期内上线一次，或把迭代明显往前推", "林总的认可", "状态稳定：连续两周精力不差、压力不高"],
+  obsGoals: ["交付：观察期内上线一次，或把迭代明显往前推", "林总的认可", "状态稳定：连续两周精力充沛、压力轻松"],
+  obsGoalsShort: ["交付", "林总认可", "状态稳定"],
+  focusShort: { "冲刺周": "推进迭代更有效", "评审周": "找人聊更容易留下印象", "救火周": "杂事多，先清待办", "平静周": "休息效果更好" },
+  promo: {
+    title: "升职了",
+    pay: "月薪：{a} → {b}（+{p}%）",
+    now: "这周就按新工资发了 {m}，不用等到发薪日。",
+    firstWeek: "新职位第一周：{lv} · 月薪 {m}"
+  },
   obsNeed3: "三项都要做到。", obsNeed2: "你和林总谈过了：做到其中两项就行。",
   obsDone: "已做到", obsNot: "还没做到",
   obsExits: "出路：找林总谈（可以降低要求）；老周认可你时，请他带一带能帮你减压；实在不行，会被调到别的组重新开始。",
@@ -4541,7 +4590,7 @@ var TEXT = {
   leftSoftWho: "「{e}」这周没顾上，后来就不了了之了。{n}那边，这件事就这么过去了。",
   leftDl: "「{e}」拖过了期限，没人再提，但这件事被记住了。",
   leftDlWho: "「{e}」拖过了期限。{n}后来没再提，但你感觉这件事被记住了。",
-  moneyFlow: { line: "存款：{a} → {b}（{list}）。", pay: "发工资 {m}", living: "生活开销 −{m}", restp: "花钱放松 −{m}", housing: "换租房 −{m}", treat: "看病 −{m}", expense: "付了开销 −{m}", transfer: "调岗开销 −{m}", shortfall: "缺口 {m} 先撑过去了", fxOut: "其他支出 −{m}", fxIn: "其他收入 +{m}" }
+  moneyFlow: { line: "存款：{a} → {b}（{list}）。", pay: "发工资 {m}", living: "生活开销 −{m}", restp: "花钱放松 −{m}", housing: "换租房 −{m}", treat: "看病 −{m}", expense: "付了开销 −{m}", transfer: "调岗开销 −{m}", shortfall: "缺口 {m} 先撑过去了", promo_pay: "升职当周按新工资发 {m}", fxOut: "其他支出 −{m}", fxIn: "其他收入 +{m}" }
 };
 if (typeof module !== "undefined") module.exports = TEXT;
 
@@ -5003,7 +5052,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
       this.log.exp_events += 1;
     }
     if (w === 3) this.newEv({ kind: "chain", worsened: false, opp: false, born: w });
-    if (this.v11) this.dedupe_week(pre);
+    if (this.v11) { this.dedupe_week(pre); this.ev_floor(pre); }
     if (w === 6 && this.chen_tag) this.note("chen_w6", { tag: this.chen_tag });
     if (w === 9) this.note("chen_promoted");
     if (w === 11) {
@@ -5161,14 +5210,14 @@ if (typeof module !== "undefined") module.exports = TEXT;
         e = P.eval1;
         if (w >= e.start && (w - e.start) % e.every === 0) {
           if (this.completed >= e.proj && this.recog_count() >= e.recog && this.Pr >= e.P && this.C >= e.C && this.S < e.S) {
-            this.level = 1; this.level_week[1] = w; this.note("promote", { to: 1 });
+            this.level = 1; this.level_week[1] = w; this.promote_reward(1); this.note("promote", { to: 1 });
           } else this.note("eval_miss", { to: 1 });
         }
       } else if (this.level === 1) {
         e = P.eval2;
         if (w >= this.level_week[1] + e.min_stage_weeks && (w - this.level_week[1]) % e.every === 0) {
           if (this.completed >= e.proj && this.recog_count() >= e.recog && this.Pr >= e.P && this.C >= e.C && this.S < e.S) {
-            this.level = 2; this.level_week[2] = w; this.morale = P.morale_start; this.note("promote", { to: 2 });
+            this.level = 2; this.level_week[2] = w; this.morale = P.morale_start; this.promote_reward(2); this.note("promote", { to: 2 });
           } else this.note("eval_miss", { to: 2 });
         }
       }
@@ -5201,6 +5250,31 @@ if (typeof module !== "undefined") module.exports = TEXT;
       seen[k] = true;
       if (e.kind === "expense") self.cd[k] = self.w;
     });
+  };
+  // v1.2：第 ev_floor_from 周起，本周新来的日常/机会事件不足 ev_floor_n 件时补足（与 sim.py ev_floor 相同）
+  S_.ev_floor = function (pre) {
+    var P = this.P, self = this;
+    if (!this.g("ev_floor_from", 0) || this.w < P.ev_floor_from) return;
+    var newG = this.queue.filter(function (e) { return pre.indexOf(e) < 0 && e.kind === "generic"; }).length;
+    var tries = 0, need = this.g("ev_floor_n", 2);
+    while (newG < need && tries < 4) {
+      tries += 1;
+      var ev = this.mk_generic(this.rng.random() < P.opp_prob);   // mk_generic 已放进待办
+      var k = this.ekey(ev);
+      var dup = this.queue.some(function (x) { return x !== ev && self.ekey(x) === k; });
+      if (dup) { this.queue.splice(this.queue.indexOf(ev), 1); this.log.dedup += 1; continue; }
+      newG += 1; this.log.floor_added = (this.log.floor_added || 0) + 1;
+    }
+  };
+  // v1.2（0.6.2 升职奖励）：升职当周就按新工资发一次；隐藏的「松口气」
+  S_.promote_reward = function (lvl) {
+    var P = this.P;
+    if (this.g("promo_pay_now", false)) {
+      var amt = P.pay[lvl];
+      this.M += amt; this.money_d("promo_pay", amt); this.note("promo_pay", { amount: amt, to: lvl });
+    }
+    this.E = clamp(this.E + this.g("promo_E", 0), 0, 100);
+    this.S = clamp(this.S - this.g("promo_S", 0), 0, 100);
   };
   S_.joy_week = function () {
     var P = this.P, self = this, pool = P.joy_pool || [];
@@ -5598,6 +5672,16 @@ if (typeof module !== "undefined") module.exports = TEXT;
     h += '<rect x="128" y="700" width="134" height="28" rx="3" fill="#f3efe6" stroke="#b9aa98"/>';
     h += '<text x="195" y="719" text-anchor="middle" font-size="13" fill="#3e342c" font-family="sans-serif">' + esc(plate) + '</text>';
     h += '</g>';
+    // 0.7.3 升职瞬间：名牌边的金色徽章 + 一张「恭喜」小卡（升职当周和下一周）
+    if (o.promoNew) {
+      h += '<g class="obj-promo">';
+      h += '<path d="M110 712 l-8 26 l10 -6 l6 10 l4 -26z" fill="#c0392b"/><path d="M118 712 l8 26 l-10 -6 l-6 10 l-4 -26z" fill="#a93226"/>';
+      h += '<circle cx="114" cy="708" r="13" fill="#f1c232" stroke="#b8860b" stroke-width="2"/><text x="114" y="713" text-anchor="middle" font-size="13" fill="#7a4e00" font-family="sans-serif">★</text>';
+      h += '<g transform="rotate(-4 318 700)"><rect x="288" y="682" width="62" height="38" rx="4" fill="#fffaf0" stroke="#e0a100" stroke-width="2"/>';
+      h += '<text x="319" y="699" text-anchor="middle" font-size="12" fill="#7a4e00" font-family="sans-serif">恭喜升职</text>';
+      h += '<text x="319" y="713" text-anchor="middle" font-size="10" fill="#a07a30" font-family="sans-serif">— 组里</text></g>';
+      h += '</g>';
+    }
 
     h += '</svg>';
     return h;
@@ -5704,7 +5788,8 @@ if (typeof module !== "undefined") module.exports = TEXT;
 (function () {
   "use strict";
   var T = window.TEXT, Eng = window.Engine, NPCS = Eng.NPCS;
-  var VERSION = "prototype-web 0.7.2 / rules v1.1.1 (scene UI; rules unchanged from 0.6.1)";
+  var VERSION = "prototype-web 0.7.3 / rules v1.2 (scene UI; energy/stress feel, late-event floor, promotion rewards)";
+  var VERSION_SHORT = "v0.7.3";
   var Q = {}; location.search.replace(/^\?/, "").split("&").forEach(function (kv) { if (!kv) return; var p = kv.split("="); Q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "1"); });
   var DD = (Q.dd && window.PARAMS[Q.dd]) ? Q.dd : "D1";
   var OT = Q.ot === "1", DEBUG = Q.debug === "1", AUTO = Q.autoplay === "1";
@@ -5775,7 +5860,8 @@ if (typeof module !== "undefined") module.exports = TEXT;
       pick_events: function (s) {
         if (!this.pickedIds) return s.default_pick();
         var ids = this.pickedIds;
-        return s.queue.filter(function (e) { return ids.indexOf(e.id) >= 0; });
+        // 0.7.3：按界面显示的顺序（= 引擎默认顺序）处理，避免与引擎随机数顺序不一致
+        return s.eventOrder().filter(function (e) { return ids.indexOf(e.id) >= 0; });
       },
       weekendPick: null,
       weekend_choice: function () { return this.weekendPick || "rest"; } };
@@ -5974,6 +6060,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
         else if (k === "expense") line = fmt(LAB.expense, { m: abs });
         else if (k === "transfer") line = fmt(LAB.transfer, { m: abs });
         else if (k === "shortfall") line = fmt(LAB.shortfall, { m: abs });
+        else if (k === "promo_pay") line = fmt(LAB.promo_pay, { m: moneyNum(d) });
         else if (k === "fx") line = fmt(d < 0 ? LAB.fxOut : LAB.fxIn, { m: abs });
         else line = fmt(d < 0 ? LAB.fxOut : LAB.fxIn, { m: abs });
         if (line) parts2.push(line);
@@ -6181,6 +6268,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
   }
   var GUIDE = [
     { obj: "apbanner", text: "先看左上角：本周还能做几件事。不同的事要点桌上不同的物件，物件上的数字表示那边有几件可做的。" },
+    { obj: "goalbar", text: "横幅下面这一行是本周重点；观察期时还会列出要做到的目标和进度。点它看详细说明。" },
     { obj: "computer", text: "电脑：看这周的安排，推进迭代。下班后的周报也会出现在这块屏幕上。" },
     { obj: "phone", text: "手机：同事的消息，还有银行里的存款。" },
     { obj: "folder", text: "文件夹和便利贴：处理待办的事，一次最多两件。" },
@@ -6262,6 +6350,35 @@ if (typeof module !== "undefined") module.exports = TEXT;
       '<div class="hud-row"><div class="hud-left">' + energyChip(s) + '</div><div class="hud-right">' + date +
       '<button class="menu" data-act="menu">' + esc(T.menu) + "</button></div></div></div>";
   }
+  // 0.7.3：本周重点 + 观察期目标 / 卡点 / 新职位，一眼可见（tester05：场景版不清楚这周重点和考核目标）
+  function goalBar(s) {
+    var ring = (G.guideOn && GUIDE[G.guideStep] && GUIDE[G.guideStep].obj === "goalbar") ? " guide-ring" : "";
+    var fo = T.focus[s.focus] || [s.focus, ""], l1 = "<b>" + esc(fo[0]) + "</b>：" + esc((T.focusShort || {})[s.focus] || ""), l2 = "", cls = "";
+    if (s.obs_active) {
+      var met = s.obs_met_last || [false, false, false];
+      cls = " obs";
+      l2 = "<b>观察期 " + s.obs_start + "–" + (s.obs_start + s.obs_len - 1) + "周</b>·需" + s.obs_goals_needed + "项：" +
+        T.obsGoalsShort.map(function (g, i) { return '<span class="' + (met[i] ? "ok" : "no") + '">' + esc(g) + (met[i] ? "✓" : "✗") + "</span>"; }).join(" ");
+    } else {
+      var b = s.blocked_reviewer();
+      if (b) { cls = " blk"; l2 = "<b>卡住了</b>：迭代在等" + esc(T.npc[b]) + "放行，先去找" + esc(T.npc[b]) + "聊聊"; }
+      else if (s.level >= 1 && s.level_week[s.level] === s.w - 1) {
+        cls = " promo"; l2 = esc(fmt(T.promo.firstWeek, { lv: T.levels[s.level], m: moneyNum(s.P.pay[s.level]) }));
+      }
+    }
+    return '<button type="button" class="goalbar' + cls + ring + '" data-act="focus" data-obj="goal"><span class="gl">' + l1 + "</span>" + (l2 ? '<span class="gl">' + l2 + "</span>" : "") + "</button>";
+  }
+  function promoNew(s) { return s.level >= 1 && s.level_week[s.level] !== undefined && s.w - s.level_week[s.level] <= 1; }
+  function promoCard(s) {
+    var hs = G.weekLog && G.weekLog.hidden_start;
+    if (!hs || hs.level === s.level || s.level < 1) return "";
+    var a0 = s.P.pay[s.level - 1], b0 = s.P.pay[s.level], pct = Math.round(100 * (b0 - a0) / a0);
+    var h = '<div class="promo-card"><div class="pc-badge">★</div><div class="pc-body"><b class="pc-title">' + esc(T.promo.title) + "：" + esc(T.levels[s.level]) + "</b>";
+    h += "<p>" + esc(fmt(T.promo.pay, { a: moneyNum(a0), b: moneyNum(b0), p: pct })) + "</p>";
+    if (s.g("promo_pay_now", false)) h += "<p>" + esc(fmt(T.promo.now, { m: moneyNum(b0) })) + "</p>";
+    h += '<p class="muted">' + esc(T.office[s.level]) + "</p></div></div>";
+    return h;
+  }
   function deskHotspots(s) {
     var b = objectBadges(s), h = "";
     h += hotspot("computer", "电脑", "left:22%;top:28%;width:46%;height:22%", b.computer);
@@ -6292,10 +6409,10 @@ if (typeof module !== "undefined") module.exports = TEXT;
       monitorOff: !!G.ceremony, week: s.w, monthLabel: mi.label, torn: mi.torn,
       folderPending: s.queue.length > 0, pendingN: s.queue.length,
       phoneGlow: s.queue.some(function (e) { return e.kind === "chain"; }),
-      traceDrink: true, plate: plateText(s.level)
+      traceDrink: true, plate: plateText(s.level), promoNew: promoNew(s)
     });
     var h = '<div class="scene-root' + (G.ceremony ? " dim" : "") + (G.focus ? " zoomed" : "") + '">';
-    h += '<div class="scene-top">' + sceneHud(s, "week");
+    h += '<div class="scene-top">' + sceneHud(s, "week") + goalBar(s);
     if (stressLevel(s) >= 3) h += '<div class="stresscue">桌上越堆越乱，屏幕边贴满了便利贴。你有点绷不住了。</div>';
     else if (stressLevel(s) >= 2) h += '<div class="stresscue">桌上开始乱了，屏幕边上多了几张便利贴。</div>';
     h += "</div>";
@@ -6365,6 +6482,19 @@ if (typeof module !== "undefined") module.exports = TEXT;
         var chain = s.queue.filter(function (e) { return e.kind === "chain"; })[0];
         if (chain) body += p("群里有人在问第三周那件事。可以在文件夹里处理。", "muted");
       }
+    } else if (f === "goal") {
+      title = "这周的重点";
+      var fo2 = T.focus[s.focus] || ["", ""];
+      body += p(fo2[0]) + p(fo2[1], "muted");
+      if (s.obs_active) {
+        var met2 = s.obs_met_last || [false, false, false];
+        body += "<h3>" + esc(fmt(T.obsTitle, { a: s.obs_start, b: s.obs_start + s.obs_len - 1 })) + "</h3>";
+        body += T.obsGoals.map(function (g, i) { return '<div class="kv"><span>' + esc(g) + "</span><b>" + (met2[i] ? T.obsDone : T.obsNot) + "</b></div>"; }).join("");
+        body += p(s.obs_goals_needed === 2 ? T.obsNeed2 : T.obsNeed3) + p(T.obsExits, "muted");
+      }
+      var bk = s.blocked_reviewer();
+      if (bk) body += "<h3>" + esc(T.blockTitle) + "</h3>" + p(fmt(T.block[bk], { rel: vis(s).rel[bk] }));
+      body += p(evalCountdown(s) + " · " + T.levels[s.level], "muted");
     } else if (f === "calendar") {
       title = "台历";
       var mi = monthInfo(s.w);
@@ -6402,22 +6532,21 @@ if (typeof module !== "undefined") module.exports = TEXT;
     return '<div class="focus-layer" data-act="unfocus"><div class="focus-card" data-stop="1"><h3>' + esc(title) + "</h3>" + body + btn("unfocus", T.close) + "</div></div>";
   }
   function moneyKind(k) {
-    return ({ pay: "发工资", living: "生活开销", restp: "花钱放松", housing: "换租房", treat: "看病", expense: "付了开销", weekend: "周末花销", transfer: "调岗开销", shortfall: "缺口先撑过去", fx: "其他" })[k] || k;
+    return ({ pay: "发工资", living: "生活开销", restp: "花钱放松", housing: "换租房", treat: "看病", expense: "付了开销", weekend: "周末花销", transfer: "调岗开销", shortfall: "缺口先撑过去", promo_pay: "升职新工资", fx: "其他" })[k] || k;
   }
   function renderSceneReport() {
     var s = G.sim, r = G.report;
     var mi = monthInfo(s.w);
     var svg = window.Scene.deskSvg({
       level: s.level, stress: stressLevel(s), light: 1, monitorOff: false,
-      week: s.w, monthLabel: mi.label, torn: mi.torn, plate: plateText(s.level), traceDrink: true
+      week: s.w, monthLabel: mi.label, torn: mi.torn, plate: plateText(s.level), traceDrink: true, promoNew: promoNew(s)
     });
     var h = '<div class="scene-root dim"><div class="scene-top">' + sceneHud(s, "week") + '</div><div class="scene-stage-wrap"><div class="scene-stage">' + svg + "</div></div>";
-    var body = r.lines.map(function (x) { return p(x); }).join("");
+    var body = promoCard(s) + r.lines.map(function (x) { return p(x); }).join("");
     if (r.ms.length) body += "<h3>" + esc(T.milestone) + "</h3>" + r.ms.map(function (x) { return p("★ " + x); }).join("");
-    if (G.weekLog.hidden_start && G.weekLog.hidden_start.level !== s.level) body += p(T.office[s.level]);
     if (r.hints.length && !G.ended) body += "<h3>" + esc(T.repNext) + "</h3>" + r.hints.map(function (x) { return p("· " + x); }).join("");
     var nextBtn = G.ended ? btn("toend", T.toEnding, "", ' class="btn primary"') : (s.v11 && s.weekend_pending ? btn("to_weekend", T.toWeekend, "", ' class="btn primary"') : btn("next", T.nextWeek, "", ' class="btn primary"'));
-    h += '<div class="focus-layer"><div class="focus-card"><h3>' + fmt(T.report, { w: s.w }) + "</h3>" + body + '<div class="sheet-actions">' + nextBtn + "</div></div></div>";
+    h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>' + fmt(T.report, { w: s.w }) + "</h3>" + body + '</div><div class="sheet-actions">' + nextBtn + "</div></div></div>";
     h += autoHooks();
     h += "</div>";
     return h;
@@ -6449,9 +6578,9 @@ if (typeof module !== "undefined") module.exports = TEXT;
       var d = G.weekendDone;
       var line = W.result[d.choice] || "";
       if (d.spent > 0) line += fmt(W.spent, { m: moneyNum(d.spent) });
-      h += '<div class="focus-layer"><div class="focus-card"><h3>周末</h3>' + p(line) +
-        '<div class="kv money-line"><span>' + esc(T.moneyNow) + "</span><b>" + moneyNum(s.M) + "</b></div>" +
-        btn("wk_next", T.nextWeek, "", ' class="btn primary"') + "</div></div>";
+      h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>周末</h3>' + p(line) +
+        '<div class="kv money-line"><span>' + esc(T.moneyNow) + "</span><b>" + moneyNum(s.M) + "</b></div></div>" +
+        '<div class="sheet-actions">' + btn("wk_next", T.nextWeek, "", ' class="btn primary"') + "</div></div></div>";
     }
     h += autoHooks();
     h += "</div>";
@@ -6493,6 +6622,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
     h += p(T.testNote, "muted");
     h += p("这一版默认是工位场景：点桌上的电脑、手机、文件夹、台历、咖啡杯。菜单里可以切换「列表模式」，也可以调字号。", "muted");
     h += btn("start", T.start, "", ' class="btn primary"');
+    h += p("版本 " + VERSION_SHORT, "muted ver-line");
     if (localStorage.getItem("omc_last_log_prev")) h += btn("export_prev", T.menuExport + "（上一局）");
     return h;
   }
@@ -6568,7 +6698,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
     h += '<div class="lvl">' + esc(T.levels[s.level]) + " · " + esc(T.stages[G.stage.idx]) + "</div>";
     h += card("", r.lines.map(function (x) { return p(x); }).join(""), "report");
     if (r.ms.length) h += card(T.milestone, r.ms.map(function (x) { return p("★ " + x); }).join(""), "ms");
-    if (G.weekLog.hidden_start.level !== s.level) h += card("", p(T.office[s.level]), "ms");
+    if (G.weekLog.hidden_start.level !== s.level) h += promoCard(s);
     if (r.hints.length && !G.ended) h += card(T.repNext, r.hints.map(function (x) { return p("· " + x); }).join(""));
     h += G.ended ? btn("toend", T.toEnding, "", ' class="btn primary"') : (s.v11 && s.weekend_pending ? btn("to_weekend", T.toWeekend, "", ' class="btn primary"') : btn("next", T.nextWeek, "", ' class="btn primary"'));
     return h;
@@ -6693,7 +6823,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
   }
 
   function renderModal() {
-    var m = G.modal, s = G.sim, h = '<div class="mask"><div class="modal">';
+    var m = G.modal, s = G.sim, h = '<div class="mask"><div class="modal' + (m.type === "event" ? " ev" : "") + '">';
     if (m.type === "interact") {
       h += "<h3>" + T.act.interact[0] + "</h3>";
       NPCS.forEach(function (n) { h += btn("do_interact", T.npc[n], npcRole(n) + " · " + vis(s).rel[n], ' data-npc="' + n + '"'); });
@@ -6732,7 +6862,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
       h += p("还有 " + s.ap_left + " 件事没做，确定下班？");
       h += '<div class="row-2">' + btn("endweek_look", "去看看") + btn("endweek_yes", "下班", "", ' class="btn primary"') + "</div>";
     } else if (m.type === "menu") {
-      h += '<div class="mhead"><h3>' + T.menu + '</h3><button class="mclose" data-act="close" aria-label="关闭">✕</button></div>';
+      h += '<div class="mhead"><h3>' + T.menu + ' <span class="ver">' + esc(VERSION_SHORT) + '</span></h3><button class="mclose" data-act="close" aria-label="关闭">✕</button></div>';
       h += '<div class="kv"><span>界面</span><b>' + (G.uiMode === "list" ? "列表模式" : "场景模式") + "</b></div>";
       h += btn("ui_scene", "场景模式", "工位和出租屋，点物件做事", G.uiMode === "scene" ? ' class="btn primary"' : "");
       h += btn("ui_list", "列表模式", "以前的列表界面", G.uiMode === "list" ? ' class="btn primary"' : "");
@@ -6740,6 +6870,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
       h += '<div class="tabs"><button data-act="font" data-f="s">小</button><button data-act="font" data-f="m">中</button><button data-act="font" data-f="l">大</button></div>';
       h += renderSendBox();
       h += p(T.exportHint, "muted") + btn("download", T.exportDownload, T.exportDownloadSub) + btn("copy", T.exportCopy, T.exportCopySub) + '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>" + btn("restart", T.restart);
+      h += p("版本 " + VERSION_SHORT + "（" + VERSION + "）", "muted ver-line");
     }
     if (m.msg) h += p(m.msg, "muted");
     if (m.type !== "confirm_end") h += btn("close", T.close);
@@ -6806,7 +6937,7 @@ if (typeof module !== "undefined") module.exports = TEXT;
     function bodyOf(logObj, flag) {
       return {
         access_key: feedbackKey(),
-        subject: "再上一次班 测试反馈 v0.7.2 - " + testerId() + " - " + endingLabel(),
+        subject: "再上一次班 测试反馈 " + VERSION_SHORT + " - " + testerId() + " - " + endingLabel(),
         from_name: "再上一次班 测试反馈",
         name: testerId(),
         message: feedbackSummary(),
