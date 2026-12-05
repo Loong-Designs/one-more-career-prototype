@@ -1,15 +1,15 @@
-// 引擎回归对照：7 种策略/难度 × 300 个种子，逐周比较状态哈希（与 0.7.3 引擎 + Python 模拟器最后一次对拍结果相同）。
+// 引擎回归对照：9 种策略/难度 × 300 个种子，逐周比较状态哈希（与 0.7.3 引擎 + Python 模拟器最后一次对拍结果相同）。
 // 用法：node tests/golden.test.mjs            检查
 //       node tests/golden.test.mjs --write    有意改规则/数值后重写对照表（并在 README「规则变更」里记一笔）
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { Sim } from "../src/engine/sim.js?v=0.8.0";
-import * as Po from "../src/engine/policies.js?v=0.8.0";
-import { PARAMS } from "../src/content/params.js?v=0.8.0";
+import { Sim } from "../src/engine/sim.js?v=0.8.1";
+import * as Po from "../src/engine/policies.js?v=0.8.1";
+import { PARAMS } from "../src/content/params.js?v=0.8.1";
 
-const FILE = new URL("./golden_v13.json", import.meta.url);
-const CASES = [["D1", "balanced"], ["D1", "noisy30"], ["D1", "random"], ["D1", "projfirst"], ["D1", "balanced_ot"], ["D2", "balanced"], ["off", "noisy15"]];
-const mk = { balanced: () => new Po.Balanced(), noisy30: () => new Po.Noisy(0.3), noisy15: () => new Po.Noisy(0.15),
+const FILE = new URL("./golden_v14.json", import.meta.url);
+const CASES = [["D1", "balanced"], ["D1", "noisy30"], ["D1", "random"], ["D1", "projfirst"], ["D1", "balanced_ot"], ["D2", "balanced"], ["off", "noisy15"], ["D1", "spender"], ["D1", "saver"]];
+const mk = { spender: () => new Po.Balanced({ keep: 300, shop_keep: 300 }), saver: () => new Po.Balanced({ keep: 4000, shop_keep: 2500 }), balanced: () => new Po.Balanced(), noisy30: () => new Po.Noisy(0.3), noisy15: () => new Po.Noisy(0.15),
   random: () => new Po.RandomP(), projfirst: () => new Po.ProjectFirst(), balanced_ot: () => new Po.Balanced({ ot: true }) };
 const FIELDS = ["E", "S", "Pr", "C", "M", "progress", "level", "completed", "q", "focus", "sick", "obs", "obs_active", "dd_streak", "housing", "morale", "chen_tag", "chen_block", "talent"];
 const h = (x) => createHash("sha1").update(JSON.stringify(x)).digest("hex").slice(0, 10);
@@ -20,7 +20,7 @@ export function runCase(dd, pol, seed) {
   for (let w = 1; w <= 20; w++) {
     s.w = w; s.start_week(); s.play_week(); s.end_week();
     const sn = s.snap();
-    wk.push(h([FIELDS.map((f) => sn[f]), sn.r, s.rent_up, s.log.events_handled, s.queue.map((e) => [e.kind, e.did || e.name || e.dtype || "", e.worsened])]));
+    wk.push(h([FIELDS.map((f) => sn[f]), sn.r, s.rent_up, s.log.events_handled, Object.keys(s.owned), s.dp_week, s.queue.map((e) => [e.kind, e.did || e.name || e.dtype || "", e.worsened])]));
     if (s.check_end()) break;
     s.joy_week(); s.weekend_scene();
   }

@@ -19,5 +19,7 @@ let v = fs.readFileSync(vf, "utf8");
 v = v.replace(/VERSION_SHORT = "v[\d.]+"/, `VERSION_SHORT = "v${ver}"`)
      .replace(/one-more-career [\d.]+ \/ rules/, `one-more-career ${ver} / rules`);
 if (note) v = v.replace(/(rules v[\d.]+) \([^)]*\)/, `$1 (${note.replace(/"/g, "'")})`);
+const rl = /RULES = "(v[\d.]+)"/.exec(v);
+if (rl) v = v.replace(/rules v[\d.]+/, "rules " + rl[1]);   // 描述串里的规则版本跟 RULES 保持一致
 fs.writeFileSync(vf, v);
 console.log(`已改为 v${ver}：替换 ${n} 处 ?v=，并更新 src/version.js。记得同步改 RULES（若规则变了）并重跑 npm test。`);

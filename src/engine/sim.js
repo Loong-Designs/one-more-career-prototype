@@ -55,6 +55,7 @@ function Sim(P, policy, opts) {
   this.queue = []; this.crisis_forced = 0; this.overtime_pending = false;
   this.chen_tag = null; this.chen_block = false; this.chen_attempts = 0; this.chen_fixed = false;
   this.morale = null;
+  this.owned = {}; this.dp_week = null;        // v1.4：买到的持久物品 {id: 买入周}；首付达成周
   this.rent_up = 0; this.rent_hiked = false;   // v1.3：房租上涨后每周多付（并入生活开销）
   this.obs_active = false; this.obs_result = null; this.obs_goals_needed = 3; this.obs_prog_gain = 0.0;
   this.obs_completed = false; this.obs_state_streak = 0; this.obs_lowered = false; this.obs_mentor_used = false;
@@ -137,6 +138,7 @@ S_.act = function (a) {
   } else if (kind === "housing") {
     if (this.housing || this.M < P.housing_cost) return this.act("rest");
     this.M -= P.housing_cost; this.money_d("housing", -P.housing_cost); this.housing = true; this.log.housing_week = this.w; this.note("housing");
+    if (this.g("v14", false)) this.leave_old_landlord();
   } else if (kind === "treat") {
     if (this.sick && this.M >= P.treat_cost) {
       this.M -= P.treat_cost; this.money_d("treat", -P.treat_cost); this.sick = false; this.sick_rest = 0; this.log.treats += 1; this.note("recovered", { how: "treat" });
@@ -158,7 +160,7 @@ S_.do_project = function (m, xs) {
   this.gain_this_week += gain;
   this.add_progress(gain);
   this.Pr = Math.min(100, this.Pr + P.proj_P);
-  this.E -= P.proj_E - (this.talent === "结果导向" ? 2 : 0);
+  this.E -= P.proj_E - (this.talent === "结果导向" ? 2 : 0) + this.sfx("proj_E");
   this.S += P.proj_S + xs + (this.tf.pS || 0);
 };
 
@@ -407,8 +409,8 @@ S_.start_week = function () {
   this.money_log = [];
   var pre = this.queue.slice();
   if (w > 1) {
-    this.E = Math.min(100, this.E + P.e_regen + (this.housing ? this.g("housing_regen", 0) : 0));
-    this.S = Math.max(0, this.S - P.s_regen - (this.housing ? this.g("housing_S", 0) : 0));
+    this.E = Math.min(100, this.E + P.e_regen + (this.housing ? this.g("housing_regen", 0) : 0) + this.sfx("e_regen"));
+    this.S = Math.max(0, this.S - P.s_regen - (this.housing ? this.g("housing_S", 0) : 0) - this.sfx("s_regen"));
   }
   if (this.overtime_pending) { this.E -= P.overtime_E; this.S += P.overtime_S; this.overtime_pending = false; this.note("ot_after"); }
   if (this.sick) this.S += P.sick_S_up;
@@ -437,7 +439,7 @@ S_.start_week = function () {
   if (this.g("exp_p", 0) && w >= 2 && this.rng.random() < P.exp_p) {
     var it = this.rng.choice(P.exp_pool);
     if (it[0] === P.rent_name) {
-      if (this.rent_hiked) this.log.dedup += 1;      // v1.3：一局只涨一次房租
+      if (this.rent_hiked || (this.g("v14", false) && this.housing)) this.log.dedup += 1;      // v1.3：一局只涨一次房租；v1.4：搬了家就是新房东，不再涨旧房东的
       else { this.rent_hiked = true; this.newEv({ kind: "expense", sub: "rent", worsened: false, opp: false, born: w, name: it[0], cost: 0 }); this.log.exp_events += 1; }
     } else {
       this.newEv({ kind: "expense", worsened: false, opp: false, born: w, name: it[0], cost: it[1] });
@@ -620,6 +622,7 @@ S_.end_week = function () {
       }
     }
   }
+  this.check_dp();   // v1.4：升职加薪也算进去，所以放在周结算最后
 };
 
 // 与 Python 对拍用的快照
@@ -728,18 +731,59 @@ S_.colleague_story = function (n) {
   this.note("story", { id: st.id, who: n });
   return st.id;
 };
+// ---------- v1.4：周末花钱档位、持久物品、首付 ----------
+// 周末选项可带 Ml（按职级的花费数组）和 min_level；返回当前职级下的真实选项（M 为负=花钱）。
+S_.weekend_opt = function (k) {
+  var o = (this.P.weekend_opts || {})[k];
+  if (!o) return null;
+  if (o.min_level && this.level < o.min_level) return null;
+  if (!o.Ml) return o;
+  var c = Object.assign({}, o); c.M = -o.Ml[Math.min(this.level, o.Ml.length - 1)]; delete c.Ml; delete c.min_level; return c;
+};
+S_.weekend_keys = function () { var self = this; return Object.keys(this.P.weekend_opts || {}).filter(function (k) { return !!self.weekend_opt(k); }); };
+S_.sfx = function (k) {   // 已买物品对某项数值的累计影响（没买 = 0）
+  var t = 0, it = this.P.shop_items || {};
+  for (var id in this.owned) t += ((it[id] || {}).fx || {})[k] || 0;
+  return t;
+};
+S_.shop_avail = function () {
+  var self = this, it = this.P.shop_items || {};
+  return Object.keys(it).filter(function (id) { return !self.owned[id] && (self.level >= (it[id].min_level || 0)); });
+};
+S_.buy = function (id) {
+  var it = (this.P.shop_items || {})[id];
+  if (!it || this.owned[id] || this.level < (it.min_level || 0) || this.M < it.cost) return false;
+  this.M -= it.cost; this.money_d("shop", -it.cost);
+  this.owned[id] = this.w; this.log.bought = (this.log.bought || 0) + 1; this.log.shop_spent = (this.log.shop_spent || 0) + it.cost;
+  this.note("bought", { id: id, cost: it.cost });
+  return true;
+};
+S_.leave_old_landlord = function () {   // 搬家：旧房东的涨幅不再扣，没处理的涨租事件也作废；新房子的房租已含在生活开销里
+  var had = this.rent_up > 0;
+  this.queue = this.queue.filter(function (e) { return !(e.kind === "expense" && e.sub === "rent"); });
+  this.rent_up = 0;
+  if (had) { this.log.rent_reset = this.w; this.note("rent_reset"); }
+};
+S_.check_dp = function () {
+  var g = this.g("dp_goal", 0);
+  if (g && this.dp_week === null && this.M >= g) { this.dp_week = this.w; this.log.dp_week = this.w; this.note("dp_reached", { goal: g }); }
+};
 S_.weekend_scene = function (choice) {
-  // choice：界面玩家的选择；不传则由策略决定（与 sim.py 相同）
+  // choice：界面玩家的选择；不传则由策略决定。机器人在选周末活动前先决定要不要买东西（真人在手机商城里买，不占行动点）。
   var P = this.P, opts = P.weekend_opts || {};
   if (!Object.keys(opts).length) return null;
+  if (!choice && this.policy && this.policy.shop_choice && this.g("v14", false)) {
+    for (var guard = 0; guard < 8; guard++) { var sid = this.policy.shop_choice(this); if (!sid || !this.buy(sid)) break; }
+  }
   var ch = choice || (this.policy && this.policy.weekend_choice ? this.policy.weekend_choice(this) : "rest");
-  if (!opts[ch]) ch = "rest";
-  var o = opts[ch];
-  if ((o.M || 0) < 0 && this.M < -o.M) { ch = "rest"; o = opts[ch]; }
+  var o = this.weekend_opt(ch);
+  if (!o) { ch = "rest"; o = this.weekend_opt(ch); }
+  if ((o.M || 0) < 0 && this.M < -o.M) { ch = "rest"; o = this.weekend_opt(ch); }
   this.apply_fx(Object.assign({}, o));
   this.E = clamp(this.E, 0, 100); this.S = clamp(this.S, 0, 100);
   this.weekend = ch;
   this.log.weekend[ch] = (this.log.weekend[ch] || 0) + 1;
+  if ((o.M || 0) < 0) this.log.wk_spend = (this.log.wk_spend || 0) + 1;
   this.weekend_pending = false;
   this.note("weekend", { choice: ch });
   return ch;

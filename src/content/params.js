@@ -1,10 +1,10 @@
-/* 数值参数（规则 v1.3）。原由 Python 模拟器导出，0.8 起这里就是唯一来源，直接改这里。
+/* 数值参数（规则 v1.4）。原由 Python 模拟器导出，0.8 起这里就是唯一来源，直接改这里。
  * 金额已是真实金额（×10 后）。D1 = 默认（轻度动态难度）；D2 = 动态难度更强；off = 关闭动态难度（对照用）。
- * 改完跑 tests/run_all.sh；数值有意改变时更新 tests/golden_v13.json（见 README）。 */
-import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.8.0";
+ * 改完跑 tests/run_all.sh；数值有意改变时更新 tests/golden_v14.json（见 README）。 */
+import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.8.1";
 
 const BASE = {
-  name: "v1.3-D1",
+  name: "v1.4-D1",
   ap: [3,3,4],
   e_start: 80,
   s_start: 20,
@@ -201,6 +201,18 @@ const BASE = {
       "E": 3,
       "S": -7,
       "M": -50
+    },
+    // v1.4 花钱换小确幸：Ml = 按职级（0 初级 / 1 独立 / 2 小组长）的花费；min_level = 最低职级
+    "feast": {
+      "E": 8,
+      "S": -14,
+      "Ml": [150, 200, 300]
+    },
+    "trip": {
+      "E": 16,
+      "S": -26,
+      "Ml": [0, 650, 900],
+      "min_level": 1
     }
   },
   ev_floor_from: 6,
@@ -209,6 +221,15 @@ const BASE = {
   promo_E: 10,
   promo_S: 10,
   v13: true,
+  v14: true,
+  // v1.4 持久物品（手机商城，一次性，不占行动点）：fx 里 e_regen/s_regen 是每周额外恢复，proj_E 是推进迭代少累多少（负数 = 少耗）
+  shop_items: {
+    kbd: { cost: 300, min_level: 0, fx: { proj_E: -1 } },
+    lamp: { cost: 400, min_level: 0, fx: { e_regen: 1 } },
+    phones: { cost: 600, min_level: 1, fx: { s_regen: 2 } },
+    bed: { cost: 1200, min_level: 1, fx: { e_regen: 1, s_regen: 1 } }
+  },
+  dp_goal: 3500,      // 首付目标（手机银行里的进度条；存款第一次达到就算攒够，不扣钱，测试版不做贷款）
   rent_name: "房租上涨补差",
   rent_up_accept: 40,
   rent_up_haggle: 20,
@@ -227,7 +248,7 @@ const BASE = {
 
 export const PARAMS = {
   D1: BASE,
-  D2: Object.assign({}, BASE, {"name":"v1.3-D2","dd_p0":0.7,"dd_cap":0.95,"dd_take_E":10,"dd_rework":14,"dd_pass_S":5,"dd_ignore_S":7}),
-  off: Object.assign({}, BASE, {"name":"v1.3-off","dd_on":false,"dd_E":50,"dd_S":45,"dd_p0":0.5,"dd_step":0.15,"dd_cap":0.95,"dd_take_E":6,"dd_rework":8,"dd_pass_S":3,"dd_ignore_S":5}),
+  D2: Object.assign({}, BASE, {"name":"v1.4-D2","dd_p0":0.7,"dd_cap":0.95,"dd_take_E":10,"dd_rework":14,"dd_pass_S":5,"dd_ignore_S":7}),
+  off: Object.assign({}, BASE, {"name":"v1.4-off","dd_on":false,"dd_E":50,"dd_S":45,"dd_p0":0.5,"dd_step":0.15,"dd_cap":0.95,"dd_take_E":6,"dd_rework":8,"dd_pass_S":3,"dd_ignore_S":5}),
 };
 export default PARAMS;

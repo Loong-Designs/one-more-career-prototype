@@ -30,7 +30,7 @@ Base.prototype.expense_choice = function (s, ev) { return s.M >= ev.cost ? "pay"
 Base.prototype.rent_choice = function () { return "accept"; };
 Base.prototype.disturb_choice = function (s) { return (s.E >= 50 && s.S < 50 && s.ap_left >= 1) ? "take" : "pass"; };
 
-function Balanced(o) { o = o || {}; this.ot = !!o.ot; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }
+function Balanced(o) { o = o || {}; this.ot = !!o.ot; this.keep = o.keep === undefined ? 1500 : o.keep; this.shop_keep = o.shop_keep === undefined ? 2000 : o.shop_keep; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }
 Balanced.prototype = Object.create(Base.prototype);
 Balanced.prototype.rent_choice = function (s) { return (s.E >= 45 && s.S < 50) ? "haggle" : "accept"; };
 Balanced.prototype.wants_overtime = function (s) { return this.ot && s.E >= 55 && s.S < 50 && (s.focus === "冲刺周" || s.focus === "评审周"); };
@@ -54,11 +54,30 @@ Balanced.prototype.choose = function (s) {
   return "project";
 };
 
+// v1.4：花钱选项。keep = 花完后至少还留多少钱（留着攒首付）；shop_keep 同理，用于买持久物品。
+Balanced.prototype.can_spend = function (s, k, keep) { var o = s.weekend_opt(k); return !!o && s.M >= -(o.M || 0) + keep; };
+Balanced.prototype.weekend_choice = function (s) {
+  if (s.g("v14", false)) {
+    var tired = s.E < 55 || s.S >= 45;
+    if (tired && this.can_spend(s, "trip", this.keep)) return "trip";
+    if ((tired || s.S >= s.g("wk_social_S", 50)) && this.can_spend(s, "feast", this.keep)) return "feast";
+  }
+  return Base.prototype.weekend_choice.call(this, s);
+};
+Balanced.prototype.shop_choice = function (s) {
+  if (s.w < 3) return null;
+  var it = s.P.shop_items || {}, order = ["kbd", "lamp", "phones", "bed"], self = this;
+  for (var i = 0; i < order.length; i++) { var id = order[i]; if (it[id] && !s.owned[id] && s.level >= (it[id].min_level || 0) && s.M >= it[id].cost + self.shop_keep) return id; }
+  return null;
+};
+
 function RandomP() {}
 RandomP.prototype = Object.create(Base.prototype);
 RandomP.prototype.chen_choice = function (s) { return s.rng.choice(["help", "steal", null]); };
 RandomP.prototype.disturb_choice = function (s) { return s.rng.choice(["take", "pass"]); };
 RandomP.prototype.daily_choice = function (s, ev) { return s.rng.choice(s.avail_opts(ev)).id; };
+RandomP.prototype.shop_choice = function (s) { if (s.rng.random() > 0.15) return null; var a = s.shop_avail().filter(function (id) { return s.M >= s.P.shop_items[id].cost; }); return a.length ? a[0] : null; };
+RandomP.prototype.weekend_choice = function (s) { if (!s.g("v14", false)) return Base.prototype.weekend_choice.call(this, s); var k = s.weekend_keys().filter(function (x) { var o = s.weekend_opt(x); return !(o.M < 0 && s.M < -o.M); }); return s.rng.choice(k); };
 RandomP.prototype.rent_choice = function (s) { return s.rng.choice(["accept", "haggle"]); };
 RandomP.prototype.expense_choice = function (s) { return s.rng.choice(["pay", "skip"]); };
 RandomP.prototype.choose = function (s) {
@@ -86,6 +105,8 @@ function Noisy(eps, ot) { this.inner = new Balanced({ ot: ot }); this.eps = eps;
 Noisy.prototype = Object.create(Base.prototype);
 Noisy.prototype.wants_overtime = function (s) { return this.inner.wants_overtime(s); };
 Noisy.prototype.rent_choice = function (s, ev) { return this.inner.rent_choice(s, ev); };
+Noisy.prototype.shop_choice = function (s) { return this.inner.shop_choice(s); };
+Noisy.prototype.weekend_choice = function (s) { return this.inner.weekend_choice(s); };
 Noisy.prototype.daily_choice = function (s, ev) {
   if (s.rng.random() < this.eps) return s.rng.choice(s.avail_opts(ev)).id;
   return this.inner.daily_choice(s, ev);
