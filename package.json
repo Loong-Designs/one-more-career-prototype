@@ -1,0 +1,11 @@
+{
+  "name": "one-more-career",
+  "private": true,
+  "type": "module",
+  "description": "再上一次班 / One More Career — 测试版（浏览器原生 ES modules，无构建步骤）",
+  "scripts": {
+    "serve": "node tools/serve.mjs 8080",
+    "test": "bash tests/run_all.sh",
+    "sim": "node tools/sim.mjs"
+  }
+}

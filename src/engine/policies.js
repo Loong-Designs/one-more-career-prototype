@@ -1,0 +1,115 @@
+/* 模拟玩家（策略机器人）：只用于自动试玩（?autoplay=1）和批量模拟（tools/sim.mjs）。真人游戏不加载其决策。 */
+var NPCS = ["zhou", "lin", "chen"];
+function sum(o) { var t = 0; for (var k in o) t += o[k]; return t; }
+function msc(s, n) { return n * (s.P.money_scale || 1); }
+// 模拟玩家评估一个选项（与 policies.py opt_value 同序同式，保证平手时选择一致）
+function optValue(s, o, mode) {
+  var fx = s.merged_fx(o), parts = [[1.0, fx]];
+  if (o.risk) { var p = s.risk_p(o); parts = [[1.0, fx], [p, o.risk.good], [1 - p, o.risk.bad]]; }
+  var wE = s.E < 50 ? 2.0 : 1.0, wS = s.S >= 45 ? 2.2 : 1.2, P = s.P, tot = 0.0;
+  parts.forEach(function (pf) {
+    var pw = pf[0], f = pf[1];
+    var g = 4 * (f.Pr || 0) + 3 * (f.C || 0) + 0.8 * (f.prog || 0) + (s.M < msc(s, 80) ? 1.0 : 0.3) * (f.M || 0);
+    NPCS.forEach(function (n) { g += (s.r[n] < P.gate_need ? 4 : 1.5) * (f[n] || 0); });
+    var c = wE * (f.E || 0) - wS * (f.S || 0) - 12 * (f.ap || 0);
+    tot += pw * (mode === "growth" ? g : mode === "cost" ? c : g + c);
+  });
+  return tot;
+}
+function bestOpt(s, ev, mode) {
+  var av = s.avail_opts(ev), best = av[0], bv = optValue(s, av[0], mode);
+  for (var i = 1; i < av.length; i++) { var v = optValue(s, av[i], mode); if (v > bv) { bv = v; best = av[i]; } }
+  return best.id;
+}
+function Base() {}
+Base.prototype.dmode = "state";
+Base.prototype.daily_choice = function (s, ev) { return bestOpt(s, ev, this.dmode); };
+Base.prototype.chen_choice = function () { return "help"; };
+Base.prototype.wants_overtime = function () { return false; };
+Base.prototype.expense_choice = function (s, ev) { return s.M >= ev.cost ? "pay" : "skip"; };
+Base.prototype.rent_choice = function () { return "accept"; };
+Base.prototype.disturb_choice = function (s) { return (s.E >= 50 && s.S < 50 && s.ap_left >= 1) ? "take" : "pass"; };
+
+function Balanced(o) { o = o || {}; this.ot = !!o.ot; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }
+Balanced.prototype = Object.create(Base.prototype);
+Balanced.prototype.rent_choice = function (s) { return (s.E >= 45 && s.S < 50) ? "haggle" : "accept"; };
+Balanced.prototype.wants_overtime = function (s) { return this.ot && s.E >= 55 && s.S < 50 && (s.focus === "冲刺周" || s.focus === "评审周"); };
+Balanced.prototype.choose = function (s) {
+  var P = s.P;
+  if (s.sick) return s.M >= P.treat_cost ? "treat" : "rest";
+  if (s.E < this.rest_E || s.S >= this.rest_S) return s.M >= msc(s, 50) ? "rest+" : "rest";
+  if (s.obs_active && s.r.lin < P.gate_need && s.cnt("interact") < 2) return "interact:lin";
+  var rv = s.blocked_reviewer();
+  if (rv && s.cnt("interact") < 2 && s.r[rv] < P.gate_need) return "interact:" + rv;
+  if (rv === "chen" && s.cnt("interact") < 2) return "interact:chen";
+  if (s.level === 2 && s.morale < 60 && s.cnt("manage") < 1) return "manage";
+  if ((s.worsened_count() >= 1 || s.queue.length >= 3) && s.cnt("event") < 1) return "event";
+  if (s.queue.some(function (e) { return ["chain", "review", "disturb", "expense"].indexOf(e.kind) >= 0; }) && s.cnt("event") < 1) return "event";
+  if (P.housing_cost && !s.housing && s.M >= P.housing_cost + msc(s, this.housing_reserve) && sum(s.week_ap) >= 1) return "housing";
+  if (s.recog_count() < 2 && s.cnt("interact") < 1) {
+    var c = NPCS.filter(function (n) { return s.r[n] < P.gate_need; });
+    if (c.length) { var b = c[0]; c.forEach(function (n) { if (s.r[n] > s.r[b]) b = n; }); return "interact:" + b; }
+  }
+  if (s.cnt("project") >= 2) return (s.queue.length && s.cnt("event") < 2) ? "event" : "rest";
+  return "project";
+};
+
+function RandomP() {}
+RandomP.prototype = Object.create(Base.prototype);
+RandomP.prototype.chen_choice = function (s) { return s.rng.choice(["help", "steal", null]); };
+RandomP.prototype.disturb_choice = function (s) { return s.rng.choice(["take", "pass"]); };
+RandomP.prototype.daily_choice = function (s, ev) { return s.rng.choice(s.avail_opts(ev)).id; };
+RandomP.prototype.rent_choice = function (s) { return s.rng.choice(["accept", "haggle"]); };
+RandomP.prototype.expense_choice = function (s) { return s.rng.choice(["pay", "skip"]); };
+RandomP.prototype.choose = function (s) {
+  var opts = ["project", "event", "interact:" + s.rng.choice(NPCS), "rest"];
+  if (s.level === 2) opts.push("manage");
+  return s.rng.choice(opts);
+};
+
+function ProjectFirst(o) { o = o || {}; this.ot = !!o.ot; this.rest_E = 20; this.rest_S = 75; }
+ProjectFirst.prototype = Object.create(Base.prototype);
+ProjectFirst.prototype.dmode = "cost";
+ProjectFirst.prototype.wants_overtime = function (s) { return this.ot && s.E >= 45; };
+ProjectFirst.prototype.choose = function (s) {
+  var P = s.P;
+  if (s.sick) return s.M >= P.treat_cost ? "treat" : "rest";
+  if (s.E < this.rest_E || s.S >= this.rest_S) return s.M >= msc(s, 40) ? "rest+" : "rest";
+  var rv = s.blocked_reviewer();
+  if (rv && s.cnt("interact") < 2) return "interact:" + rv;
+  if (s.level === 2 && s.morale < 30 && s.cnt("manage") < 1) return "manage";
+  if (s.worsened_count() >= 3 && s.cnt("event") < 1) return "event";
+  return "project";
+};
+
+function Noisy(eps, ot) { this.inner = new Balanced({ ot: ot }); this.eps = eps; }
+Noisy.prototype = Object.create(Base.prototype);
+Noisy.prototype.wants_overtime = function (s) { return this.inner.wants_overtime(s); };
+Noisy.prototype.rent_choice = function (s, ev) { return this.inner.rent_choice(s, ev); };
+Noisy.prototype.daily_choice = function (s, ev) {
+  if (s.rng.random() < this.eps) return s.rng.choice(s.avail_opts(ev)).id;
+  return this.inner.daily_choice(s, ev);
+};
+Noisy.prototype.disturb_choice = function (s, ev) {
+  var c = this.inner.disturb_choice(s, ev);
+  if (s.rng.random() < this.eps) c = c === "pass" ? "take" : "pass";
+  return c;
+};
+Noisy.prototype.choose = function (s) {
+  if (s.rng.random() < this.eps) {
+    var opts = ["project", "event", "interact:" + s.rng.choice(NPCS), "rest"];
+    if (s.level === 2) opts.push("manage");
+    return s.rng.choice(opts);
+  }
+  return this.inner.choose(s);
+};
+
+// v1.1：模拟玩家的周末选择（与 policies.py SelectMixin.weekend_choice 相同）。事件选择用引擎默认预选顺序。
+Base.prototype.weekend_choice = function (s) {
+  if (s.S >= s.g("wk_social_S", 50) && s.M >= msc(s, 40) && s.E >= 30) return "social";
+  if (s.E < 45) return "rest";
+  if (s.level < 2 && s.Pr < 45) return "learn";
+  return s.M >= msc(s, 40) ? "cook" : "rest";
+};
+
+export { Base, Balanced, RandomP, ProjectFirst, Noisy };
