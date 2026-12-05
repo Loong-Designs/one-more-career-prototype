@@ -210,3 +210,10 @@ body.scene-on .modal.ev > .picklist{flex:1 1 auto;min-height:120px}
 .energy-lab.morale.low{color:#8a5a00}.energy-lab.morale.zero{color:#a33;font-weight:700}
 .goalbar.team{border-left-color:#4d6d9a}
 p.small{font-size:12px;margin:2px 0 4px}
+.shopitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #eee}
+.shopitem>div{flex:1;min-width:0}.shopitem b{display:block;font-size:15px}.shopitem small{display:block;color:#777;font-size:12px;line-height:1.4}
+.shopitem .btn{flex:0 0 auto;width:auto;min-width:96px;padding:8px 10px;margin:0;font-size:13px}
+.shopitem.own b::after{content:" ✓";color:#4fa36a}
+.dpbox{margin:8px 0 10px;padding:8px 10px;background:#f4f9f6;border-radius:10px}
+.dpbar{height:10px;border-radius:6px;background:#dde8e1;overflow:hidden;margin:6px 0}
+.dpbar i{display:block;height:100%;background:#6aa7d8;border-radius:6px}

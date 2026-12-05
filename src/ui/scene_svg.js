@@ -108,7 +108,18 @@ function deskSvg(o) {
     h += '<rect x="24" y="368" width="30" height="4" fill="#7aa0c4"/><rect x="24" y="378" width="38" height="4" fill="#8fb59a"/><rect x="8" y="396" width="74" height="7" rx="2" fill="#aab1b8"/></g>';
   }
   // keyboard
-  h += '<rect x="' + (mx + 28) + '" y="' + (my + mh + 34) + '" width="' + (mw - 56) + '" height="16" rx="3" fill="#d5d8dc" stroke="#b7bcc2"/>';
+  var own = o.owned || {};
+  if (own.kbd) {   // 买了机械键盘：深色底 + 彩色键帽 + 发光边
+    var kx = mx + 22, ky = my + mh + 32, kw = mw - 44;
+    h += '<g class="own-kbd"><rect x="' + kx + '" y="' + ky + '" width="' + kw + '" height="22" rx="4" fill="#2f353c" stroke="#8fb6e8" stroke-width="1.5"/>';
+    var kc = ["#f2a65a", "#8fb6e8", "#e8e4dc", "#e8e4dc", "#8fc9a1", "#e8e4dc", "#e07a7a", "#e8e4dc"];
+    for (var ki = 0; ki < 8; ki++) h += '<rect x="' + (kx + 5 + ki * ((kw - 10) / 8)) + '" y="' + (ky + 4) + '" width="' + ((kw - 10) / 8 - 3) + '" height="6" rx="1.5" fill="' + kc[ki] + '"/><rect x="' + (kx + 5 + ki * ((kw - 10) / 8)) + '" y="' + (ky + 12) + '" width="' + ((kw - 10) / 8 - 3) + '" height="6" rx="1.5" fill="' + kc[(ki + 3) % 8] + '" opacity="0.8"/>';
+    h += '</g>';
+  } else h += '<rect x="' + (mx + 28) + '" y="' + (my + mh + 34) + '" width="' + (mw - 56) + '" height="16" rx="3" fill="#d5d8dc" stroke="#b7bcc2"/>';
+  if (own.lamp) {   // 护眼台灯
+    h += '<g class="own-lamp"><ellipse cx="344" cy="506" rx="18" ry="5" fill="#000" opacity="0.1"/><rect x="334" y="498" width="20" height="8" rx="3" fill="#4a5058"/><rect x="342" y="440" width="4" height="60" fill="#4a5058"/>' +
+      '<path d="M344 440 l-34 8 l8 -22 z" fill="#e9eef2" stroke="#4a5058" stroke-width="2"/><path d="M312 450 l-14 40 l34 -10 z" fill="#fff3b0" opacity="0.35"/></g>';
+  }
 
   // calendar on the right of monitor
   var cx = 292, cy = 318;
@@ -135,6 +146,10 @@ function deskSvg(o) {
   h += '<rect x="40" y="522" width="36" height="14" rx="6" fill="#fff"/>';
   h += '<rect x="52" y="542" width="40" height="14" rx="6" fill="#b7e0c2"/>';
   h += '<rect x="40" y="562" width="32" height="14" rx="6" fill="#fff"/>';
+  if (o.dp !== undefined && o.dp >= 0) {   // 手机屏幕上的首付进度条
+    h += '<text x="40" y="591" font-size="8" fill="#3d5a73" font-family="sans-serif">首付</text><rect x="40" y="595" width="54" height="7" rx="3" fill="#fff" stroke="#9db4c7"/><rect x="40" y="595" width="' + Math.round(54 * Math.min(1, o.dp)) + '" height="7" rx="3" fill="' + (o.dp >= 1 ? "#4fa36a" : "#6aa7d8") + '"/>';
+    if (o.dp >= 1) h += '<path d="M82 588 l7 -6 l7 6 v6 h-14 z" fill="#4fa36a"/>';
+  }
   if (o.phoneGlow) {
     h += '<rect class="glow" x="24" y="496" width="86" height="136" rx="14" fill="none" stroke="#7eb6ff" stroke-width="3" opacity="0.9"/>';
   }
@@ -192,6 +207,9 @@ function deskSvg(o) {
     h += '<circle cx="282" cy="438" r="9" fill="none" stroke="#b58a62" stroke-width="3" opacity="0.6"/>';
   }
 
+  if (own.phones) {   // 降噪耳机
+    h += '<g class="own-phones"><path d="M276 690 c0 -34 54 -34 54 0" fill="none" stroke="#3a4048" stroke-width="6"/><rect x="268" y="684" width="16" height="26" rx="7" fill="#556070"/><rect x="322" y="684" width="16" height="26" rx="7" fill="#556070"/></g>';
+  }
   // nameplate front edge
   var plate = o.plate || "开发工程师";
   h += '<g class="obj-plate">';
@@ -227,11 +245,14 @@ function homeSvg(o) {
   h += '<line x1="' + (wx + ww / 2) + '" y1="94" x2="' + (wx + ww / 2) + '" y2="228" stroke="#8aa0b2" stroke-width="4"/>';
   if (better) {
     h += '<rect x="' + (wx - 22) + '" y="80" width="24" height="168" rx="4" fill="#e3a98c"/><rect x="' + (wx + ww - 2) + '" y="80" width="24" height="168" rx="4" fill="#e3a98c"/>';
-    h += '<rect x="40" y="160" width="78" height="60" rx="3" fill="#fff" stroke="#9b7b5c" stroke-width="4"/><path d="M48 210 l18 -22 l14 14 l10 -10 l20 18 z" fill="#9cc19a"/><circle cx="100" cy="176" r="6" fill="#f3c46b"/>';
+    h += '<rect x="132" y="150" width="52" height="46" rx="3" fill="#fff" stroke="#9b7b5c" stroke-width="3"/><path d="M137 188 l12 -16 l10 10 l8 -8 l12 14 z" fill="#9cc19a"/><circle cx="170" cy="162" r="4" fill="#f3c46b"/>';
   } else {
     // cheap rental: bare wall, a crack and a socket
     h += '<rect x="150" y="262" width="18" height="14" rx="2" fill="#f6f3ee" stroke="#cbc2b5"/>';
   }
+  // front door (出门)：左墙上的门，旁边挂着外套
+  h += '<g class="obj-door"><rect x="36" y="92" width="86" height="204" rx="4" fill="' + (better ? "#b98b62" : "#a88a6e") + '" stroke="#7d6249" stroke-width="3"/><rect x="48" y="106" width="62" height="78" rx="3" fill="none" stroke="#7d6249" stroke-width="2" opacity="0.6"/><circle cx="106" cy="200" r="5" fill="#e3c26a"/>' +
+    '<path d="M126 150 q10 -8 20 0 l4 40 h-28 z" fill="#7a95b0"/><rect x="134" y="140" width="4" height="10" fill="#6d6258"/></g>';
   // floor + baseboard
   h += '<polygon points="0,300 390,300 390,844 0,844" fill="url(#hfloor)"/>';
   h += '<rect x="0" y="294" width="390" height="8" fill="' + (better ? "#c9ab88" : "#c2b5a3") + '"/>';
@@ -241,7 +262,9 @@ function homeSvg(o) {
   h += '<rect x="14" y="376" width="176" height="34" rx="6" fill="' + (better ? "#a77b56" : "#b9a58e") + '"/>';
   h += '<rect x="14" y="404" width="176" height="150" rx="8" fill="#f2ede6" stroke="#d6cbbd"/>';
   h += '<rect x="26" y="414" width="68" height="34" rx="10" fill="#fff" stroke="#e2d9cc"/><rect x="104" y="414" width="68" height="34" rx="10" fill="#fff" stroke="#e2d9cc"/>';
-  h += '<rect x="14" y="466" width="176" height="88" rx="8" fill="' + (better ? "#8eabc8" : "#c9b8a4") + '"/>';
+  var hown = o.owned || {};
+  h += '<rect x="14" y="466" width="176" height="88" rx="8" fill="' + (hown.bed ? "#5f8fa8" : better ? "#8eabc8" : "#c9b8a4") + '"/>';
+  if (hown.bed) h += '<rect x="14" y="484" width="176" height="6" fill="#e9f1f5" opacity="0.7"/><rect x="14" y="508" width="176" height="6" fill="#e9f1f5" opacity="0.7"/><rect x="14" y="532" width="176" height="6" fill="#e9f1f5" opacity="0.7"/>';
   h += '<rect x="14" y="466" width="176" height="12" rx="4" fill="' + (better ? "#a9c1d8" : "#d8cab9") + '"/>';
   h += '</g>';
   // sofa (social) + phone on cushion

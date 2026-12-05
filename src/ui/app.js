@@ -3,15 +3,15 @@
  *   ?autoplay=1 自动试玩（按「均衡」策略点真实按钮，冒烟测试用；&autopol=random|projfirst 换策略）
  *   ?stopat=N 自动试玩停在第 N 周周报  ?stopweek=N 停在第 N 周开头（&stopmodal=event|interact|personal）  ?speed=ms
  *   ?mocksend=ok|fail 反馈发送自测（不真发）  ?guide=0|1 */
-import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.8.0";
-import * as Eng from "../engine/sim.js?v=0.8.0";
-import * as Po from "../engine/policies.js?v=0.8.0";
-import { PARAMS } from "../content/params.js?v=0.8.0";
-import T from "../content/text_zh.js?v=0.8.0";
-import * as Scene from "./scene_svg.js?v=0.8.0";
-import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.8.0";
-import * as Store from "../state/storage.js?v=0.8.0";
-import { createFeedback } from "../telemetry/feedback.js?v=0.8.0";
+import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.8.1";
+import * as Eng from "../engine/sim.js?v=0.8.1";
+import * as Po from "../engine/policies.js?v=0.8.1";
+import { PARAMS } from "../content/params.js?v=0.8.1";
+import T from "../content/text_zh.js?v=0.8.1";
+import * as Scene from "./scene_svg.js?v=0.8.1";
+import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.8.1";
+import * as Store from "../state/storage.js?v=0.8.1";
+import { createFeedback } from "../telemetry/feedback.js?v=0.8.1";
 
 var STORE_RESET = Store.checkVersion(VERSION_SHORT);
 var NPCS = Eng.NPCS;
@@ -218,7 +218,7 @@ function endWeek() {
   G.weekLog.notes = s.notes.map(noteKey); G.weekLog.visible_end = v; G.weekLog.hidden_end = s.snap();
   G.weekLog.report = rep.lines.concat(rep.ms).concat(rep.hints); G.weekLog.stage_pts = G.stage.pts;
   G.log.weeks.push(G.weekLog);
-  if (ended) G.log.end = { ended: s.ended, week: s.w, level: s.level, level_weeks: s.level_week, completed: s.completed, obs: s.obs_result, chen: s.chen_tag, housing: s.housing, final_visible: v, final_hidden: s.snap(), finished: new Date().toString() };
+  if (ended) G.log.end = { ended: s.ended, week: s.w, level: s.level, level_weeks: s.level_week, completed: s.completed, obs: s.obs_result, chen: s.chen_tag, housing: s.housing, owned: Object.keys(s.owned), dp_week: s.dp_week, final_visible: v, final_hidden: s.snap(), finished: new Date().toString() };
   G.lastVis = v; save(); render();
 }
 
@@ -247,7 +247,7 @@ function buildReport(a, b, s, stageUp) {
       else if (n.team && !n.crisis) txt = T.notes.team_left;
       else txt = n.who ? fmt(T.leftSoftWho, { e: le, n: T.npc[n.who] }) : fmt(T.leftSoft, { e: le });
       k += n.ev.id;
-    } else if (n.type === "joy" || n.type === "story" || n.type === "weekend" || n.type === "rent_set") txt = null;
+    } else if (n.type === "joy" || n.type === "story" || n.type === "weekend" || n.type === "rent_set" || n.type === "bought") txt = null;
     else if (n.type === "rent_default") txt = fmt(T.notes.rent_default, { m: moneyNum(n.amount) });
     else if (n.type === "exp_default") { txt = fmt(T.notes.exp_default, { e: evLabel(n.ev) }); k += n.ev.id; }
     else if (n.type === "luck_save") {
@@ -277,6 +277,7 @@ function buildReport(a, b, s, stageUp) {
       else if (k === "rent") line = fmt(LAB.rent, { m: abs });
       else if (k === "restp") line = fmt(LAB.restp, { m: abs });
       else if (k === "housing") line = fmt(LAB.housing, { m: abs });
+      else if (k === "shop") line = fmt(LAB.shop, { m: abs });
       else if (k === "treat") line = fmt(LAB.treat, { m: abs });
       else if (k === "expense") line = fmt(LAB.expense, { m: abs });
       else if (k === "transfer") line = fmt(LAB.transfer, { m: abs });
@@ -295,7 +296,7 @@ function buildReport(a, b, s, stageUp) {
   function M(key, cond) { if (cond && !G.ms[key]) { G.ms[key] = s.w; ms.push(T.ms[key]); } }
   M("first_launch", s.completed >= 1); M("recog1", s.recog_count() >= 1); M("recog2", s.recog_count() >= 2);
   M("promote1", s.level >= 1); M("promote2", s.level >= 2); M("obs_success", s.obs_result === "success");
-  M("chen_fixed", s.chen_fixed); M("housing", s.housing);
+  M("chen_fixed", s.chen_fixed); M("housing", s.housing); M("dp", s.dp_week !== null);
   // 下周提示
   var b2 = s.blocked_reviewer();
   if (b2) hints.push(fmt(T.hints.block, { n: T.npc[b2] }));
@@ -480,6 +481,7 @@ function energyCls(s) {
   var i = tier.E(s.E);
   return i === 0 ? " zero" : i === 1 ? " low" : "";
 }
+function dpRatio(s) { var g = s.P.dp_goal || 0; return !g ? -1 : (s.dp_week !== null ? 1 : Math.min(1, s.M / g)); }
 function weekendPickN(s) {
   return 1; // 规则：周末四选一，只选 1 项
 }
@@ -531,7 +533,7 @@ function autoHooks() {
     '<button data-act="project">p</button><button data-act="event">e</button><button data-act="interact">i</button>' +
     '<button data-act="personal">pe</button><button data-act="manage">m</button><button data-act="endweek">end</button>' +
     '<button data-act="wk" data-w="rest">r</button><button data-act="wk" data-w="social">s</button>' +
-    '<button data-act="wk" data-w="learn">l</button><button data-act="wk" data-w="cook">c</button>' +
+    '<button data-act="wk" data-w="learn">l</button><button data-act="wk" data-w="cook">c</button><button data-act="wk_out">o</button><button data-act="wk" data-w="feast">f</button><button data-act="wk" data-w="trip">t</button>' +
     '<button data-act="wk_next">n</button><button data-act="to_weekend">w</button><button data-act="next">nx</button><button data-act="toend">te</button>' +
     "</div>";
 }
@@ -602,7 +604,7 @@ function renderDeskScene() {
   var s = G.sim;
   maybeStartGuide();
   var mi = monthInfo(s.w);
-  var svg = Scene.deskSvg({
+  var svg = Scene.deskSvg({ owned: s.owned, dp: dpRatio(s),
     level: s.level, stress: stressLevel(s), light: lightOfWeek(s),
     monitorOff: !!G.ceremony, week: s.w, monthLabel: mi.label, torn: mi.torn,
     folderPending: s.queue.length > 0, pendingN: s.queue.length,
@@ -663,10 +665,22 @@ function renderFocusCard() {
     } else body += p("这周的行动已经用完了。", "muted");
   } else if (f === "phone") {
     title = "手机";
-    body += '<div class="tabs"><button data-act="phone_tab" data-tab="chat" class="' + (G.phoneTab !== "bank" ? "on" : "") + '">消息</button>' +
-      '<button data-act="phone_tab" data-tab="bank" class="' + (G.phoneTab === "bank" ? "on" : "") + '">银行</button></div>';
-    if (G.phoneTab === "bank") {
+    body += '<div class="tabs"><button data-act="phone_tab" data-tab="chat" class="' + (G.phoneTab !== "bank" && G.phoneTab !== "shop" ? "on" : "") + '">消息</button>' +
+      '<button data-act="phone_tab" data-tab="bank" class="' + (G.phoneTab === "bank" ? "on" : "") + '">银行</button>' +
+      (s.P.shop_items ? '<button data-act="phone_tab" data-tab="shop" class="' + (G.phoneTab === "shop" ? "on" : "") + '">' + esc(T.shop.tab) + "</button>" : "") + "</div>";
+    if (G.phoneTab === "shop") {
+      body += '<div class="bankbox"><div class="muted">存款</div><b>' + moneyNum(s.M) + "</b></div>" + p(T.shop.intro, "muted");
+      Object.keys(s.P.shop_items).forEach(function (id) {
+        var it = s.P.shop_items[id], nm = T.shop.items[id], own = !!s.owned[id], lock = s.level < (it.min_level || 0), poor = !own && !lock && s.M < it.cost;
+        body += '<div class="shopitem' + (own ? " own" : "") + '"><div><b>' + esc(nm[0]) + "</b><small>" + esc(nm[1]) + '</small></div><button class="btn' + (own ? "" : " primary") + '" data-act="buy" data-item="' + id + '"' + (own || lock || poor ? " disabled" : "") + ">" +
+          esc(own ? T.shop.owned : lock ? T.shop.locked : poor ? T.shop.noMoney + " " + moneyNum(it.cost) : T.shop.buy + " " + moneyNum(it.cost)) + "</button></div>";
+      });
+    } else if (G.phoneTab === "bank") {
       body += '<div class="bankbox"><div class="muted">存款</div><b>' + moneyNum(s.M) + "</b></div>";
+      if (s.P.dp_goal) {
+        var dpr = dpRatio(s);
+        body += '<div class="dpbox"><div class="kv"><span>' + esc(T.dp.title) + "</span><b>" + (s.dp_week !== null ? esc(fmt(T.dp.reached, { w: s.dp_week })) : esc(fmt(T.dp.goalLine, { a: moneyNum(s.M), b: moneyNum(s.P.dp_goal) }))) + '</b></div><div class="dpbar"><i style="width:' + Math.round(dpr * 100) + '%"></i></div><small class="muted">' + esc(T.dp.sub) + "</small></div>";
+      }
       var log = (G.bankHist || []).concat((s.money_log || []).filter(function (it) { return it.d; }).map(function (it) { return { w: s.w, k: it.k, d: it.d }; }));
       body += p(log.length ? "最近的流水：" : "还没有流水。工资每 4 周发一次，生活开销每周扣。", "muted");
       log.slice(-8).reverse().forEach(function (it) {
@@ -739,12 +753,12 @@ function renderFocusCard() {
   return '<div class="focus-layer" data-act="unfocus"><div class="focus-card" data-stop="1"><h3>' + esc(title) + "</h3>" + body + btn("unfocus", T.close) + "</div></div>";
 }
 function moneyKind(k) {
-  return ({ pay: "发工资", living: "生活开销", rent: "房租上涨", restp: "花钱放松", housing: "换租房", treat: "看病", expense: "付了开销", weekend: "周末花销", transfer: "调岗开销", shortfall: "缺口先撑过去", promo_pay: "升职新工资", fx: "其他" })[k] || k;
+  return ({ pay: "发工资", living: "生活开销", rent: "房租上涨", restp: "花钱放松", housing: "换租房", shop: "买东西", treat: "看病", expense: "付了开销", weekend: "周末花销", transfer: "调岗开销", shortfall: "缺口先撑过去", promo_pay: "升职新工资", fx: "其他" })[k] || k;
 }
 function renderSceneReport() {
   var s = G.sim, r = G.report;
   var mi = monthInfo(s.w);
-  var svg = Scene.deskSvg({
+  var svg = Scene.deskSvg({ owned: s.owned, dp: dpRatio(s),
     level: s.level, stress: stressLevel(s), light: 1, monitorOff: false,
     week: s.w, monthLabel: mi.label, torn: mi.torn, plate: plateText(s.level), traceDrink: true, promoNew: promoNew(s)
   });
@@ -760,7 +774,7 @@ function renderSceneReport() {
 }
 function renderHomeScene() {
   var s = G.sim, W = T.weekend;
-  var svg = Scene.homeSvg({ housing: !!s.housing });
+  var svg = Scene.homeSvg({ housing: !!s.housing, owned: s.owned });
   var h = '<div class="scene-root">';
   h += '<div class="scene-top">' + sceneHud(s, "weekend");
   var joy = s.notes.filter(function (n) { return n.type === "joy"; });
@@ -773,21 +787,35 @@ function renderHomeScene() {
     var spots = { rest: ["休息", "left:3%;top:44%;width:47%;height:22%"], social: ["见朋友", "left:52%;top:50%;width:46%;height:16%"],
       learn: ["学习", "left:37%;top:68%;width:26%;height:14%"], cook: ["做饭", "left:3%;top:72%;width:32%;height:14%"] };
     ["rest", "social", "learn", "cook"].forEach(function (k) {
-      var o = (s.P.weekend_opts || {})[k] || {}, lab = spots[k][0];
+      var o = s.weekend_opt(k) || {}, lab = spots[k][0];
       if (o.M) lab += " " + (o.M < 0 ? "−" : "+") + moneyNum(Math.abs(o.M));
       var poor = o.M < 0 && s.M < -o.M;
       h += '<button class="hotspot' + (poor ? " poor" : "") + '" data-act="wk" data-w="' + k + '" style="' + spots[k][1] + '" aria-label="' + esc(W.opts[k][0]) + '"' + (poor ? " disabled" : "") + '><span class="lab">' + esc(lab + (poor ? "（钱不够）" : "")) + "</span></button>";
     });
+    if (s.P.v14) {
+      var outs = ["feast", "trip"].map(function (k) { return s.weekend_opt(k); }).filter(Boolean), cheapest = outs.length ? Math.min.apply(null, outs.map(function (o) { return -o.M; })) : 0;
+      h += '<button class="hotspot" data-act="wk_out" style="left:9%;top:11%;width:21%;height:24%" aria-label="' + esc(W.outTitle) + '"><span class="lab">' + esc(W.outTitle + " " + moneyNum(cheapest) + "起") + "</span></button>";
+    }
     h += "</div></div>";
     h += '<div class="homehint">点屋里的东西来选，不用花行动。<b>存款 ' + moneyNum(s.M) + "</b></div>";
   } else {
     h += "</div></div>";
     var d = G.weekendDone;
-    var line = W.result[d.choice] || "";
+    var line = W.resultN && W.resultN[d.choice] ? W.resultN[d.choice][(d.n - 1) % W.resultN[d.choice].length] : (W.result[d.choice] || "");
     if (d.spent > 0) line += fmt(W.spent, { m: moneyNum(d.spent) });
     h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>周末</h3>' + p(line) +
       '<div class="kv money-line"><span>' + esc(T.moneyNow) + "</span><b>" + moneyNum(s.M) + "</b></div></div>" +
       '<div class="sheet-actions">' + btn("wk_next", T.nextWeek, "", ' class="btn primary"') + "</div></div></div>";
+  }
+  if (G.outOpen && !G.weekendDone) {
+    h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>' + esc(W.outTitle) + "</h3>" + p(W.outIntro, "muted");
+    ["feast", "trip"].forEach(function (k) {
+      var o = s.weekend_opt(k), nm = W.opts[k];
+      if (!o) { h += btn("noop", nm[0], W.outLocked, "", true); return; }
+      var poor = s.M < -o.M;
+      h += btn("wk", nm[0] + "  −" + moneyNum(-o.M), poor ? "钱不够" : nm[1], ' data-w="' + k + '"', poor);
+    });
+    h += '</div><div class="sheet-actions">' + btn("wk_out_close", W.outBack) + "</div></div></div>";
   }
   h += autoHooks();
   h += "</div>";
@@ -843,6 +871,7 @@ function renderEnd() {
   if (s.obs_result) L.push(T.endObs[s.obs_result]);
   if (s.log.sick_weeks) L.push(T.endSick);
   if (s.housing) L.push(T.endHousing);
+  if (s.dp_week !== null) L.push(T.endDp);
   if (s.level === 2) L.push(fmt(T.endTeam, { m: v.morale }));
   h += card("", L.map(function (x) { return p(x); }).join(""), "report");
   var msl = Object.keys(G.ms).map(function (k) { return p("★ " + T.ms[k]); }).join("");
@@ -921,8 +950,9 @@ function evTags(s, e) {
 }
 function weekendChoose(w) {
   var s = G.sim, m0 = s.M;
+  G.outOpen = false;
   var ch = s.weekend_scene(w);
-  G.weekendDone = { choice: ch, spent: m0 - s.M, M: s.M };
+  G.weekendDone = { choice: ch, spent: m0 - s.M, M: s.M, n: (s.log.weekend[ch] || 1) };
   if (m0 !== s.M) { G.bankHist = G.bankHist || []; G.bankHist.push({ w: s.w, k: "weekend", d: s.M - m0 }); }
   G.weekLog.weekend = { choice: ch, money_before: m0, money_after: s.M };
   var jn = s.notes.filter(function (n) { return n.type === "joy"; });
@@ -1096,6 +1126,9 @@ document.addEventListener("click", function (ev) {
       case "unfocus": G.focus = null; render(); break;
       case "todo": noteTap("todo"); uiLog().todo_button = (uiLog().todo_button || 0) + 1; G.focus = "todo"; render(); break;
       case "phone_tab": G.phoneTab = el.getAttribute("data-tab"); render(); break;
+      case "buy": { var bid = el.getAttribute("data-item"); if (s.buy(bid)) { uiLog().shop = (uiLog().shop || []).concat([{ w: s.w, id: bid }]); flash(fmt(T.shop.flash, { n: T.shop.items[bid][0] })); save(); } render(); break; }
+      case "wk_out": G.outOpen = true; render(); break;
+      case "wk_out_close": G.outOpen = false; render(); break;
       case "font": setFont(el.getAttribute("data-f")); render(); break;
       case "guide_next": {
         if (G.guideStep >= GUIDE.length - 1) { G.guideOn = false; G.guideDone = true; uiLog().guide.completed = true; }
@@ -1136,7 +1169,7 @@ window.addEventListener("error", function (e) { reportErr(e.error || e.message);
 // ---------- 自动试玩（冒烟测试：按「均衡」策略点真实按钮） ----------
 var autoPol = !AUTO ? null : Q.autopol === "random" ? new Po.RandomP() : Q.autopol === "projfirst" ? new Po.ProjectFirst({ ot: OT }) : new Po.Balanced({ ot: OT }), autoTimer = null, autoPlan = null;
 function click(sel) { var el = document.querySelector(sel); if (!el) throw new Error("autoplay: 找不到按钮 " + sel); if (el.disabled) throw new Error("autoplay: 按钮不可用 " + sel); el.click(); }
-function sig(s) { return [s.talent, s.E.toFixed(2), s.S.toFixed(2), s.Pr.toFixed(2), s.C.toFixed(2), s.M, s.r.zhou, s.r.lin, s.r.chen, s.progress.toFixed(2), s.completed, s.level, s.log.events_handled].join(","); }
+function sig(s) { return [s.talent, s.E.toFixed(2), s.S.toFixed(2), s.Pr.toFixed(2), s.C.toFixed(2), s.M, s.r.zhou, s.r.lin, s.r.chen, s.progress.toFixed(2), s.completed, s.level, s.log.events_handled, Object.keys(s.owned).length, s.dp_week].join(","); }
 function autoStep() {
   clearTimeout(autoTimer);
   autoTimer = setTimeout(function () {
@@ -1152,9 +1185,11 @@ function autoStep() {
         if (Q.stopwk && s.w < +Q.stopwk) { /* 继续 */ }
         else if ((Q.stopweekend || Q.stopwkresult) && (Q.stopwkresult ? G.weekendDone : !G.weekendDone)) { document.title = "AUTOPLAY_STOP"; return; }
         if (G.weekendDone) return click('[data-act="wk_next"]');
-        var wc = autoPol.weekend_choice ? autoPol.weekend_choice(s) : "rest";
-        var wo = (s.P.weekend_opts || {})[wc] || {};
-        if (wo.M < 0 && s.M < -wo.M) wc = "rest";
+        if (s.g("v14", false) && autoPol.shop_choice && !G.outOpen) { var sid = autoPol.shop_choice(s); if (sid && s.buy(sid)) { save(); render(); return; } }
+        if (G.autoWcW !== s.w) { G.autoWcW = s.w; G.autoWc = autoPol.weekend_choice ? autoPol.weekend_choice(s) : "rest"; }
+        var wc = G.autoWc, wo = s.weekend_opt(wc);
+        if (!wo || (wo.M < 0 && s.M < -wo.M)) wc = "rest";
+        if ((wc === "feast" || wc === "trip") && !G.outOpen) return click('[data-act="wk_out"]');
         return click('[data-act="wk"][data-w="' + wc + '"]');
       }
       if (G.phase === "end") {

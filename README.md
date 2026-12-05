@@ -4,7 +4,7 @@
 
 - 纯静态网页：浏览器原生 ES modules，**无框架、无构建步骤**，iPhone Safari 可直接玩。
 - 规则唯一来源是 `src/engine/sim.js`（确定性，固定种子可复现）；批量模拟也在 Node 里跑同一份引擎。
-- 当前版本见 `src/version.js`（0.8.0 / 规则 v1.3）。
+- 当前版本见 `src/version.js`（0.8.1 / 规则 v1.4）。
 
 ## 目录结构
 
@@ -36,8 +36,9 @@ tools/
   cdp_run.cjs           通过 Chrome 调试端口截图/点按钮/取值
   bump_version.mjs      改版本号（同时改所有 ?v=）
 tests/
-  golden.test.mjs       引擎金样：2100 局逐周状态哈希
-  golden_v13.json
+  golden.test.mjs       引擎金样：2700 局逐周状态哈希
+  rules.test.mjs        规则小测（搬家重算房租、花钱分档、商城物品、首付）
+  golden_v14.json
   run_all.sh            全部自测
 ```
 
@@ -56,7 +57,8 @@ node tools/serve.mjs 8080        # 打开 http://127.0.0.1:8080/
 
 ```bash
 npm test                         # = bash tests/run_all.sh：金样 + 冒烟 + 界面对拍（需要 google-chrome）
-node tests/golden.test.mjs       # 只跑引擎金样（约 0.6 秒）
+node tests/golden.test.mjs       # 只跑引擎金样（约 1 秒）
+node tests/rules.test.mjs        # 规则小测
 bash tools/smoke.sh 7            # 单局冒烟；线上：bash tools/smoke.sh 7 "" https://fordbzd.github.io/one-more-career/
 bash tools/ui_vs_engine.sh 1 30  # 种子 1..30 的界面结果必须与引擎一致
 ```
@@ -69,7 +71,7 @@ node tools/sim.mjs 300 D1 --set rent_up_accept=60 # 临时改参数做对比（�
 node tools/sim.mjs 300 D1 --json           # 机器可读输出
 ```
 
-速度约 3800 局/秒（1200 局 ≈ 0.3 秒）。
+速度约 2500–3800 局/秒（6 种策略各 1000 局约 2 秒）。输出含期末存款分位、后期每周净变化、出门/买物品次数、首付达成率。`--goal=N` 临时换首付目标做对比；`KEEP='{"keep":2000,"shop_keep":1800}'` 调「均衡」机器人的花钱习惯。
 
 ## 改规则的流程
 
