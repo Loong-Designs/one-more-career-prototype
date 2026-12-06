@@ -134,7 +134,7 @@ function deskSvg(o) {
   h += '<rect x="' + cx + '" y="' + (cy + 16) + '" width="78" height="6" fill="#d4654a"/>';
   h += '<text x="' + (cx + 39) + '" y="' + (cy + 16) + '" text-anchor="middle" font-size="11" fill="#fff" font-family="sans-serif">' + esc(o.monthLabel || "") + '</text>';
   h += '<text x="' + (cx + 39) + '" y="' + (cy + 62) + '" text-anchor="middle" font-size="26" fill="#3a332c" font-family="sans-serif" font-weight="700">' + esc(String(o.week || "")) + '</text>';
-  h += '<text x="' + (cx + 39) + '" y="' + (cy + 82) + '" text-anchor="middle" font-size="11" fill="#6d6258" font-family="sans-serif">周</text>';
+  h += '<text x="' + (cx + 39) + '" y="' + (cy + 82) + '" text-anchor="middle" font-size="11" fill="#6d6258" font-family="sans-serif">' + esc((o.lab || {}).week || "周") + '</text>';
   h += '</g>';
 
   // phone front-left
@@ -147,7 +147,7 @@ function deskSvg(o) {
   h += '<rect x="52" y="542" width="40" height="14" rx="6" fill="#b7e0c2"/>';
   h += '<rect x="40" y="562" width="32" height="14" rx="6" fill="#fff"/>';
   if (o.dp !== undefined && o.dp >= 0) {   // 手机屏幕上的首付进度条
-    h += '<text x="40" y="591" font-size="8" fill="#3d5a73" font-family="sans-serif">首付</text><rect x="40" y="595" width="54" height="7" rx="3" fill="#fff" stroke="#9db4c7"/><rect x="40" y="595" width="' + Math.round(54 * Math.min(1, o.dp)) + '" height="7" rx="3" fill="' + (o.dp >= 1 ? "#4fa36a" : "#6aa7d8") + '"/>';
+    h += '<text x="40" y="591" font-size="8" fill="#3d5a73" font-family="sans-serif">' + esc((o.lab || {}).dp || "首付") + '</text><rect x="40" y="595" width="54" height="7" rx="3" fill="#fff" stroke="#9db4c7"/><rect x="40" y="595" width="' + Math.round(54 * Math.min(1, o.dp)) + '" height="7" rx="3" fill="' + (o.dp >= 1 ? "#4fa36a" : "#6aa7d8") + '"/>';
     if (o.dp >= 1) h += '<path d="M82 588 l7 -6 l7 6 v6 h-14 z" fill="#4fa36a"/>';
   }
   if (o.phoneGlow) {
@@ -222,8 +222,8 @@ function deskSvg(o) {
     h += '<path d="M110 712 l-8 26 l10 -6 l6 10 l4 -26z" fill="#c0392b"/><path d="M118 712 l8 26 l-10 -6 l-6 10 l-4 -26z" fill="#a93226"/>';
     h += '<circle cx="114" cy="708" r="13" fill="#f1c232" stroke="#b8860b" stroke-width="2"/><text x="114" y="713" text-anchor="middle" font-size="13" fill="#7a4e00" font-family="sans-serif">★</text>';
     h += '<g transform="rotate(-4 318 700)"><rect x="288" y="682" width="62" height="38" rx="4" fill="#fffaf0" stroke="#e0a100" stroke-width="2"/>';
-    h += '<text x="319" y="699" text-anchor="middle" font-size="12" fill="#7a4e00" font-family="sans-serif">恭喜升职</text>';
-    h += '<text x="319" y="713" text-anchor="middle" font-size="10" fill="#a07a30" font-family="sans-serif">— 组里</text></g>';
+    h += '<text x="319" y="699" text-anchor="middle" font-size="12" fill="#7a4e00" font-family="sans-serif">' + esc((o.lab || {}).congrats || "恭喜升职") + '</text>';
+    h += '<text x="319" y="713" text-anchor="middle" font-size="10" fill="#a07a30" font-family="sans-serif">' + esc((o.lab || {}).from || "— 组里") + '</text></g>';
     h += '</g>';
   }
 

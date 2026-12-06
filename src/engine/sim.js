@@ -40,7 +40,7 @@ function Sim(P, policy, opts) {
   this.overtime_on = !!opts.overtime;
   this.obs_enabled = opts.obs !== false;
   this.weeks = opts.weeks || P.weeks || 20;
-  this.talent = opts.talent || this.rng.choice(P.talents || TALENTS);
+  this.talent = opts.talent || this.rng.choice(opts.talentPool || P.talents || TALENTS);   // 0.9：MBTI 只缩小抽签范围，仍只用一次随机数
   this.daily_on = true;   // 日常事件选项（v0.9 起常开；字段保留给 UI 用）
   this.tf = (P.tal_fx || {})[this.talent] || {};
   this.dmap = {}; this.bag = { routine: [], opp: [] };
@@ -55,6 +55,7 @@ function Sim(P, policy, opts) {
   this.queue = []; this.crisis_forced = 0; this.overtime_pending = false;
   this.chen_tag = null; this.chen_block = false; this.chen_attempts = 0; this.chen_fixed = false;
   this.morale = null;
+  this.team = []; this.team_out = 0; this.hired = false; this._team_n = 0;   // v1.5：具名下属（面试挑选；无分配/培养/资源）
   this.owned = {}; this.dp_week = null;        // v1.4：买到的持久物品 {id: 买入周}；首付达成周
   this.rent_up = 0; this.rent_hiked = false;   // v1.3：房租上涨后每周多付（并入生活开销）
   this.obs_active = false; this.obs_result = null; this.obs_goals_needed = 3; this.obs_prog_gain = 0.0;
@@ -183,6 +184,8 @@ S_.complete_project = function () {
   this.Pr = Math.min(100, this.Pr + 6);
   this.progress = 0.0; this.g1 = false; this.g2 = false;
   if (this.obs_active) this.obs_completed = true;
+  var lb = this.g("launch_bonus", 0);   // v1.5：初创公司的上线奖金
+  if (lb) { this.M += lb; this.money_d("launch_bonus", lb); }
   this.note("launch", { n: this.completed });
 };
 S_.regate = function () { if (this.progress >= 49) this.add_progress(this.progress >= 99 ? 1.0 : 0.0); };
@@ -564,9 +567,12 @@ S_.end_week = function () {
   });
   if (this.level === 2) {
     var fac = this.morale >= 60 ? 1.0 : (this.morale >= 30 ? 0.5 : 0.0);
-    this.add_progress(P.sub_out * fac);
+    this.add_progress((P.sub_out + (this.team_out || 0)) * fac);
     this.morale = Math.max(0, this.morale - P.morale_decay);
-    if (this.morale < 30) { this.newEv({ kind: "generic", worsened: true, opp: false, born: w, team: true }); this.note("team_trouble"); }
+    if (this.morale < 30) {
+      var sub = this.team.length ? this.team[this._team_n++ % this.team.length].id : null;   // 轮流落到某个具名下属身上（不用随机数）
+      this.newEv({ kind: "generic", worsened: true, opp: false, born: w, team: true, sub: sub }); this.note("team_trouble", { sub: sub });
+    }
   }
   this.M -= P.expense; this.money_d("living", -P.expense);
   if (this.rent_up) { this.M -= this.rent_up; this.money_d("rent", -this.rent_up); }
@@ -623,6 +629,29 @@ S_.end_week = function () {
     }
   }
   this.check_dp();   // v1.4：升职加薪也算进去，所以放在周结算最后
+  // v1.5：刚升小主管、还没挑人时，自动策略在这里面试挑人；真人在界面的面试场景里挑（human 策略没有 hire_choice）
+  if (this.level === 2 && !this.hired && this.policy && this.policy.hire_choice) this.hire(this.policy.hire_choice(this, this.candidates()));
+};
+// ---------- v1.5：下属面试 ----------
+// 候选人只由种子决定（独立的随机数流，不动主随机数），所以读档、对拍都一样。
+S_.candidates = function () {
+  var pool = (this.P.cand_pool || []).slice(), r = new Mulberry(((this.seed || 1) * 2654435761 + 97) >>> 0), out = [];
+  var n = Math.min(this.g("cand_n", 5), pool.length);
+  for (var i = 0; i < n; i++) out.push(pool.splice(Math.floor(r.random() * pool.length), 1)[0]);
+  return out;
+};
+S_.hire = function (ids) {
+  var c = this.candidates(), self = this, P = this.P;
+  ids = (ids || []).slice(0, this.g("hire_max", 3));
+  this.team = c.filter(function (x) { return ids.indexOf(x.id) >= 0; }).map(function (x) { return { id: x.id, role: x.role, pers: x.pers, mo: x.mo, out: x.out }; });
+  if (this.team.length < this.g("hire_min", 2)) this.team = c.slice(0, this.g("hire_min", 2)).map(function (x) { return { id: x.id, role: x.role, pers: x.pers, mo: x.mo, out: x.out }; });
+  var mo = 0, out = 0; this.team.forEach(function (x) { mo += x.mo; out += x.out; });
+  if (this.team.length > 2) mo -= this.g("hire3_mo", 4);   // 三个人更难带齐：士气起点低一点，但帮你推进得多
+  this.team_out = out * this.g("team_out_k", 1);
+  if (this.morale !== null) this.morale = clamp(this.morale + mo, 0, 100);
+  this.hired = true;
+  this.note("hired", { ids: this.team.map(function (x) { return x.id; }) });
+  return this.team;
 };
 
 // 与 Python 对拍用的快照
@@ -787,6 +816,24 @@ S_.weekend_scene = function (choice) {
   this.weekend_pending = false;
   this.note("weekend", { choice: ch });
   return ch;
+};
+
+// ---------- 0.9：中途存档（整局状态含随机数进度，读档不会重抽事件） ----------
+var NO_DUMP = { P: 1, policy: 1, rng: 1, dmap: 1 };
+S_.dump = function () {
+  var o = {};
+  for (var k in this) if (Object.prototype.hasOwnProperty.call(this, k) && !NO_DUMP[k]) o[k] = this[k];
+  o._rngA = this.rng.a;
+  return JSON.parse(JSON.stringify(o));
+};
+Sim.restore = function (P, policy, d) {
+  var s = Object.create(Sim.prototype);
+  Object.assign(s, JSON.parse(JSON.stringify(d)));
+  s.P = P; s.policy = policy; s.rng = new Mulberry(0); s.rng.a = d._rngA; delete s._rngA;
+  s.dmap = {}; ["routine", "opp"].forEach(function (k) { P.ev_pool[k].forEach(function (e) { s.dmap[e.id] = e; }); });
+  var byId = {}; s.queue.forEach(function (e) { byId[e.id] = e; });
+  s.notes.forEach(function (n) { if (n.ev && byId[n.ev.id]) n.ev = byId[n.ev.id]; });   // 叙事节点里引用的事件 → 指回同一个对象
+  return s;
 };
 
 S_.snap = function () {

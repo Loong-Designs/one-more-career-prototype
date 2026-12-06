@@ -3,17 +3,35 @@
  *   ?autoplay=1 自动试玩（按「均衡」策略点真实按钮，冒烟测试用；&autopol=random|projfirst 换策略）
  *   ?stopat=N 自动试玩停在第 N 周周报  ?stopweek=N 停在第 N 周开头（&stopmodal=event|interact|personal）  ?speed=ms
  *   ?mocksend=ok|fail 反馈发送自测（不真发）  ?guide=0|1 */
-import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.8.1";
-import * as Eng from "../engine/sim.js?v=0.8.1";
-import * as Po from "../engine/policies.js?v=0.8.1";
-import { PARAMS } from "../content/params.js?v=0.8.1";
-import T from "../content/text_zh.js?v=0.8.1";
-import * as Scene from "./scene_svg.js?v=0.8.1";
-import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.8.1";
-import * as Store from "../state/storage.js?v=0.8.1";
-import { createFeedback } from "../telemetry/feedback.js?v=0.8.1";
+import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.0";
+import * as Eng from "../engine/sim.js?v=0.9.0";
+import * as Po from "../engine/policies.js?v=0.9.0";
+import { PARAMS } from "../content/params.js?v=0.9.0";
+import TZ from "../content/text_zh.js?v=0.9.0";
+import TE from "../content/text_en.js?v=0.9.0";
+import TX from "../content/text_v09.js?v=0.9.0";
+import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.0";
+import * as Scene from "./scene_svg.js?v=0.9.0";
+import * as Detail from "./detail.js?v=0.9.0";
+import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.0";
+import * as Store from "../state/storage.js?v=0.9.0";
+import { createFeedback } from "../telemetry/feedback.js?v=0.9.0";
 
 var STORE_RESET = Store.checkVersion(VERSION_SHORT);
+// 0.9 语言：中文 / English。T 是当前语言包（模块级变量，切换语言时整体换掉）；app.js 里零散的界面字用 L(中, 英)。
+function mergeText(base, x) { var o = Object.assign({}, base, x); o.survey = Object.assign({}, base.survey, { q: base.survey.q.concat(x.survey2) }); return o; }
+var TEXTS = { zh: mergeText(TZ, TX.zh), en: mergeText(TE, TX.en) };
+var LANG = "zh", T = TEXTS.zh;
+function L(zh, en) { return LANG === "en" ? en : zh; }
+function setLang(l) {
+  if (!TEXTS[l]) return;
+  LANG = l; T = TEXTS[l];
+  document.documentElement.lang = l === "en" ? "en" : "zh-CN";
+  document.title = l === "en" ? "One More Career · Test build" : "再上一次班 · 测试版";
+  var pr = Store.loadPrefs(); pr.lang = l; Store.savePrefs(pr);
+  if (G && G.log && G.log.ui) uiLog().lang = (uiLog().lang || []).concat([{ t: Date.now(), lang: l, phase: G.phase }]);
+}
+function talName(k) { return (T.talent[k] || [k])[0]; }
 var NPCS = Eng.NPCS;
 var Q = {}; location.search.replace(/^\?/, "").split("&").forEach(function (kv) { if (!kv) return; var p = kv.split("="); Q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "1"); });
 var DD = (Q.dd && PARAMS[Q.dd]) ? Q.dd : "D1";
@@ -46,13 +64,14 @@ function vis(s) {
 }
 function evLabel(ev) {
   var s = "";
-  if (ev.kind === "generic") s = ev.team ? T.ev.team : (ev.did ? T.daily[ev.did].t : (ev.opp ? pick(T.ev.opp, ev.id) : pick(T.ev.generic, ev.id)));
+  if (ev.kind === "generic") s = ev.team ? (ev.sub ? fmt(T.people.teamEv, { n: T.people.names[ev.sub], r: subRole(ev.sub) }) : T.ev.team) : (ev.did ? T.daily[ev.did].t : (ev.opp ? pick(T.ev.opp, ev.id) : pick(T.ev.generic, ev.id)));
   else if (ev.kind === "review") s = T.ev.review[ev.who];
   else if (ev.kind === "chain") s = T.ev.chain;
   else if (ev.kind === "expense") s = fmt(T.ev.expense, { name: T.ev.expName[ev.name] || ev.name });
   else if (ev.kind === "disturb") s = fmt(T.ev.disturb[ev.dtype], { who: T.npc[ev.who] });
   return s;
 }
+function subRole(id) { var t = (G && G.sim && G.sim.team || []).filter(function (x) { return x.id === id; })[0]; return t ? T.people.roles[t.role] : ""; }
 function npcRole(n) { return n === "chen" && G.sim.w >= 9 ? T.npcRoleChen9 : T.npcRole[n]; }
 
 // ---------- 本地保存日志 ----------
@@ -84,26 +103,47 @@ function human() {
     weekendPick: null,
     weekend_choice: function () { return this.weekendPick || "rest"; } };
 }
-function newGame() {
-  var seed = Q.seed ? parseInt(Q.seed, 10) : (Math.floor(Math.random() * 1e9) + 1);
-  var h = human();
-  var sim = new Eng.Sim(PARAMS[DD], h, { seed: seed, weeks: 20 });
-  G = { sim: sim, human: h, phase: "intro", modal: null, feedback: [], ms: {}, stage: { idx: 0, pts: 0, level: 0 },
-    lastVis: null, log: { meta: { game: "再上一次班", version: VERSION, rules: RULES, seed: seed, dd: DD, overtime_switch: OT, talent: sim.talent,
+// ---------- 0.9 场景路由：title（开始页）→ create（角色创建）→ week（工位）→ report（结算）→ weekend（家）→ … → end ----------
+// 弹层（G.modal / G.focus）和细节场景（G.dq）叠在当前场景上，不是新的 phase。
+function freshG(phase) {
+  G = { sim: null, human: human(), phase: phase || "title", modal: null, feedback: [], ms: {}, stage: { idx: 0, pts: 0, level: 0 },
+    lastVis: null, dq: [], dc: {}, dWeek: {}, log: { meta: { game: "再上一次班", version: VERSION, rules: RULES, dd: DD, overtime_switch: OT, lang: LANG,
       started: new Date().toString(), ua: navigator.userAgent, screen: screen.width + "x" + screen.height }, weeks: [], end: null } };
-  G.lastVis = vis(sim);
   initUi();
+}
+function startCreate() {
+  var seed = Q.seed ? parseInt(Q.seed, 10) : (Math.floor(Math.random() * 1e9) + 1);
+  freshG("create");
+  // 简历：投几家才拿到 offer 只由种子决定（独立随机数流，不动规则引擎的随机数）
+  var rr = new Eng.Mulberry((seed * 7919 + 13) >>> 0), x = rr.random();
+  G.cr = { step: 0, seed: seed, major: null, company: null, mbti: [null, null, null, null], mbtiMode: null, fails: x < 0.35 ? 0 : x < 0.75 ? 1 : 2, sent: [], offer: null };
+  G.log.meta.seed = seed;
+  Store.clearRun();
+}
+function companyName(i) { var c = G.cr || G.prof || {}; return T.create.names[c.company || "big"][i % 3]; }
+function finishCreate() {
+  var c = G.cr, h = G.human;
+  var mbti = c.mbti.every(Boolean) ? c.mbti.join("") : null;
+  var P = profileParams(PARAMS[DD], c.major || "cs", c.company || "big");
+  var sim = new Eng.Sim(P, h, { seed: c.seed, weeks: 20, talentPool: mbtiTalents(mbti, P.talents) });
+  G.sim = sim;
+  G.prof = { major: c.major || "cs", company: c.company || "big", mbti: mbti, mbtiMode: c.mbtiMode || "skip", firm: c.offer, fails: c.sent.length - 1 };
+  Object.assign(G.log.meta, { seed: c.seed, talent: sim.talent, major: G.prof.major, company: G.prof.company, mbti: mbti, mbti_mode: G.prof.mbtiMode, resume_fails: G.prof.fails, firm: c.offer });
+  G.lastVis = vis(sim);
+  c.step = 4;
   save();
 }
 function beginWeek() {
   var s = G.sim;
+  if ((s.w % 4) === 0) G.monthStart = { w: s.w + 1, M: s.M, completed: s.completed, acts: {}, outings: 0 };
   s.next_week();
   G.phase = "week"; G.feedback = []; G.modal = null; G.focus = null; G.ceremony = false;
   G.weekStartedAt = Date.now(); G.weekFirstTap = {};
   G.startNotes = s.notes.slice(); G.startNotesN = s.notes.length;
   G.weekLog = { w: s.w, focus: s.focus, ap: s.ap_this_week, crisis_cut: !!s.crisis_last, overtime: false,
-    start_notes: G.startNotes.map(noteKey), new_events: s.queue.map(function (e) { return evLabel(e) + (e.worsened ? "[恶化]" : ""); }),
+    start_notes: G.startNotes.map(noteKey), new_events: s.queue.map(function (e) { return evLabel(e) + (e.worsened ? "[恶化]" : ""); }), lang: LANG,
     actions: [], visible_start: vis(s), hidden_start: s.snap() };
+  sceneTriggersWeekStart(s);
 }
 function noteKey(n) { return n.type + (n.who ? ":" + n.who : "") + (n.t ? ":" + n.t : "") + (n.to ? ":" + n.to : ""); }
 function chenTag() { return (G && G.sim && G.sim.chen_tag) || "none"; }
@@ -150,7 +190,7 @@ function doAction(a, choices) {
   if (kind === "project" || (kind === "manage" && s.level < 2)) {
     if (s.completed > pre.completed) fb.push(fmt(T.fb.launch, { p: projName(s, pre.completed) }));
     else if (s.progress > pre.progress + 1e-9) fb.push(fmt(T.fb.project, { p: projName(s) }));
-    else if (s.blocked_reviewer()) fb.push(fmt(T.blockTitle + "：" + T.block[s.blocked_reviewer()], { rel: vis(s).rel[s.blocked_reviewer()] }));
+    else if (s.blocked_reviewer()) fb.push(fmt(T.blockTitle + L("：", ": ") + T.block[s.blocked_reviewer()], { rel: vis(s).rel[s.blocked_reviewer()] }));
     else fb.push(s.dd_cap_mult < 1 ? T.capLeave : T.capHit);
   } else if (kind === "event") {
     newNotes.filter(function (x) { return x.type === "handled"; }).forEach(function (x) {
@@ -160,7 +200,7 @@ function doAction(a, choices) {
         if (x.tal && x.tal.length) {
           var tn = T.talNote[s.talent] || {}, tline = null;
           ["no", "help", "unlock", "fx"].forEach(function (k) { if (!tline && x.tal.indexOf(k) >= 0 && tn[k]) tline = tn[k]; });
-          if (tline) fb.push("（" + s.talent + "）" + tline);
+          if (tline) fb.push(L("（" + talName(s.talent) + "）", "(" + talName(s.talent) + ") ") + tline);
         }
         if (x.risk === true) fb.push(T.fb.riskGood); else if (x.risk === false) fb.push(T.fb.riskBad);
         var tl = taken.filter(function (t) { return t.id === ev.id; })[0]; if (tl) { tl.picked = x.opt; tl.tal = x.tal || []; tl.risk = x.risk; }
@@ -176,6 +216,7 @@ function doAction(a, choices) {
   else if (kind === "rest+") fb.push(T.fb.restp);
   else if (kind === "treat") fb.push(T.fb.treat);
   else if (kind === "housing") fb.push(T.fb.housing);
+  newNotes.forEach(function (x) { if (x.type === "chen_fixed") queueScene("chen_fixed"); });
   newNotes.forEach(function (x) { if (x.type === "recovered") fb.push(T.notes.recovered); if (x.type === "launch" && kind !== "project") fb.push(fmt(T.notes.launch, { p: projName(s, x.n - 1) })); });
   G.feedback = G.feedback.concat(fb);
   var act = { a: a, choices: choices || null, events: taken, feedback: fb, hidden_after: s.snap() };
@@ -211,6 +252,7 @@ function endWeek() {
   G.stage.pts += 30 * launches + 10 * ups + ((s.E >= 30 && s.S < 60 && !s.sick) ? 3 : 0);
   G.stage.idx = G.stage.pts < 30 ? 0 : G.stage.pts < 70 ? 1 : 2;
   v.stage = T.stages[G.stage.idx];
+  if (G.monthStart) { var wa0 = s.week_ap; for (var ak in wa0) G.monthStart.acts[ak] = (G.monthStart.acts[ak] || 0) + wa0[ak]; }
   var rep = buildReport(prev, v, s, G.stage.idx > oldIdx);
   G.bankHist = G.bankHist || []; (s.money_log || []).forEach(function (it) { if (it.d) G.bankHist.push({ w: s.w, k: it.k, d: it.d }); });
   G.report = rep; G.ended = ended; G.phase = "report";
@@ -219,14 +261,16 @@ function endWeek() {
   G.weekLog.report = rep.lines.concat(rep.ms).concat(rep.hints); G.weekLog.stage_pts = G.stage.pts;
   G.log.weeks.push(G.weekLog);
   if (ended) G.log.end = { ended: s.ended, week: s.w, level: s.level, level_weeks: s.level_week, completed: s.completed, obs: s.obs_result, chen: s.chen_tag, housing: s.housing, owned: Object.keys(s.owned), dp_week: s.dp_week, final_visible: v, final_hidden: s.snap(), finished: new Date().toString() };
-  G.lastVis = v; save(); render();
+  G.lastVis = v;
+  sceneTriggersWeekEnd(s, nlStart);
+  save(); render();
 }
 
 function buildReport(a, b, s, stageUp) {
-  var L = [], ms = [], hints = [];
+  var Lines = [], ms = [], hints = [];
   var wa = s.week_ap, parts = [];
   ["project", "event", "interact", "manage", "rest", "treat", "housing"].forEach(function (k) { if (wa[k]) parts.push(T.actName[k] + (wa[k] > 1 ? (T.times[wa[k]] || "") : "")); });
-  L.push(parts.length ? fmt(T.repActs, { list: parts.join("、") }) : T.repNoAct);
+  Lines.push(parts.length ? fmt(T.repActs, { list: parts.join(LANG === "en" ? ", " : "、") }) : T.repNoAct);
   var seen = {};
   s.notes.forEach(function (n, i) {
     var isStart = i < (G.startNotesN || 0);
@@ -259,13 +303,13 @@ function buildReport(a, b, s, stageUp) {
     else if (n.type === "eval_miss") txt = evalMissText(s, n.to === 2 ? s.P.eval2 : s.P.eval1);
     else if (n.type === "recovered") txt = T.notes.recovered;
     else txt = (typeof T.notes[n.type] === "string") ? T.notes[n.type] : noteStoryText(n);
-    if (txt && !seen[k]) { seen[k] = 1; L.push(txt); }
+    if (txt && !seen[k]) { seen[k] = 1; Lines.push(txt); }
   });
   var eEnd = tier.E(s.E);
-  if (a.prog !== b.prog && s.notes.slice(G.startNotesN || 0).every(function (n) { return n.type !== "launch"; })) L.push(fmt(T.repProg, { p: b.proj, a: a.prog, b: b.prog }));
-  NPCS.forEach(function (n) { if (a.rel[n] !== b.rel[n]) L.push(fmt(T.repRel, { n: T.npc[n], a: a.rel[n], b: b.rel[n] })); });
-  if (a.E !== b.E) L.push(fmt(T.repE, { a: a.E, b: b.E }));
-  if (a.S !== b.S) L.push(fmt(T.repS, { a: a.S, b: b.S }));
+  if (a.prog !== b.prog && s.notes.slice(G.startNotesN || 0).every(function (n) { return n.type !== "launch"; })) Lines.push(fmt(T.repProg, { p: b.proj, a: a.prog, b: b.prog }));
+  NPCS.forEach(function (n) { if (a.rel[n] !== b.rel[n]) Lines.push(fmt(T.repRel, { n: T.npc[n], a: a.rel[n], b: b.rel[n] })); });
+  if (a.E !== b.E) Lines.push(fmt(T.repE, { a: a.E, b: b.E }));
+  if (a.S !== b.S) Lines.push(fmt(T.repS, { a: a.S, b: b.S }));
   if (G.weekLog.hidden_start.M !== undefined) {
     var m0 = G.weekLog.hidden_start.M, m1 = s.M, parts2 = [];
     var log = (s.money_log || []).slice();
@@ -283,15 +327,16 @@ function buildReport(a, b, s, stageUp) {
       else if (k === "transfer") line = fmt(LAB.transfer, { m: abs });
       else if (k === "shortfall") line = fmt(LAB.shortfall, { m: abs });
       else if (k === "promo_pay") line = fmt(LAB.promo_pay, { m: moneyNum(d) });
+      else if (k === "launch_bonus") line = fmt(LAB.launch_bonus, { m: moneyNum(d) });
       else if (k === "fx") line = fmt(d < 0 ? LAB.fxOut : LAB.fxIn, { m: abs });
       else line = fmt(d < 0 ? LAB.fxOut : LAB.fxIn, { m: abs });
       if (line) parts2.push(line);
     });
-    L.push(fmt(LAB.line, { a: moneyNum(m0), b: moneyNum(m1), list: parts2.join("，") }));
-  } else if (a.M !== b.M) L.push(fmt(T.repM, { a: a.M, b: b.M }));
-  if (a.P !== b.P) L.push(fmt(T.repSkill, { b: b.P }));
-  if (a.C !== b.C) L.push(fmt(T.repCollab, { b: b.C }));
-  if (stageUp) L.push(fmt(T.repStage, { s: T.stages[G.stage.idx], h: T.stageHint[G.stage.idx] }));
+    Lines.push(fmt(LAB.line, { a: moneyNum(m0), b: moneyNum(m1), list: parts2.join(LANG === "en" ? ", " : "，") }));
+  } else if (a.M !== b.M) Lines.push(fmt(T.repM, { a: a.M, b: b.M }));
+  if (a.P !== b.P) Lines.push(fmt(T.repSkill, { b: b.P }));
+  if (a.C !== b.C) Lines.push(fmt(T.repCollab, { b: b.C }));
+  if (stageUp) Lines.push(fmt(T.repStage, { s: T.stages[G.stage.idx], h: T.stageHint[G.stage.idx] }));
   // 里程碑
   function M(key, cond) { if (cond && !G.ms[key]) { G.ms[key] = s.w; ms.push(T.ms[key]); } }
   M("first_launch", s.completed >= 1); M("recog1", s.recog_count() >= 1); M("recog2", s.recog_count() >= 2);
@@ -306,9 +351,9 @@ function buildReport(a, b, s, stageUp) {
   if (s.S >= 60) hints.push(T.hints.stressed);
   if (s.worsened_count() >= 2) hints.push(T.hints.pile);
   if (s.obs_enabled) {
-    if (s.w === 3) L.push(T.obsFore.w3_end);
-    if (s.w === 4) L.push(T.obsFore.w4_end);
-    if (s.w === 5) { L.push(T.obsFore.w5_report); if (s.queue.length >= 2) L.push(T.obsFore.w5_pile); }
+    if (s.w === 3) Lines.push(T.obsFore.w3_end);
+    if (s.w === 4) Lines.push(T.obsFore.w4_end);
+    if (s.w === 5) { Lines.push(T.obsFore.w5_report); if (s.queue.length >= 2) Lines.push(T.obsFore.w5_pile); }
   }
   if (T.energyLife) {
     var band = eEnd === 0 ? "zero" : eEnd === 1 ? "low" : "ok";
@@ -316,21 +361,21 @@ function buildReport(a, b, s, stageUp) {
     var li = s.w % pool.length;
     if (G.lastEnergyLine === pool[li] && pool.length > 1) li = (li + 1) % pool.length;
     G.lastEnergyLine = pool[li];
-    L.push(pool[li]);
+    Lines.push(pool[li]);
     if (band !== "ok") {
       G.tiredStreak = (G.tiredStreak || 0) + 1;
-      if (G.tiredStreak === 2) L.push(pick(T.energyCare, s.w));
+      if (G.tiredStreak === 2) Lines.push(pick(T.energyCare, s.w));
     } else G.tiredStreak = 0;
   }
   if (s.M < (s.P.broke_M != null ? s.P.broke_M : s.msc(20))) hints.push(T.hints.broke);
   if (s.level === 2 && s.morale < 60) hints.push(T.hints.morale);
-  return { lines: L, ms: ms, hints: hints };
+  return { lines: Lines, ms: ms, hints: hints, month: monthReport(s) };
 }
 function recogMissLine(s) {
   var need = s.P.gate_need, who = NPCS.filter(function (n) { return s.r[n] < need; });
   var lin = who.indexOf("lin") >= 0;
   var others = who.filter(function (n) { return n !== "lin"; });
-  var list = others.map(function (n) { return T.npc[n]; }).join("、");
+  var list = others.map(function (n) { return T.npc[n]; }).join(L("、", " and "));
   var M = T.notes.missing;
   if (lin && others.length) return fmt(M.recogLinAndOthers, { list: list });
   if (lin) return M.recogLin;
@@ -345,13 +390,13 @@ function evalMissText(s, e) {
   if (s.Pr < e.P) m.push(T.notes.missing.P);
   if (s.C < e.C) m.push(T.notes.missing.C);
   if (s.S >= e.S) m.push(T.notes.missing.S);
-  return fmt(T.notes.eval_miss, { list: m.join("；") });
+  return fmt(T.notes.eval_miss, { list: m.join(L("；", "; ")) });
 }
 
 // ---------- 渲染 ----------
 
 // ---------- 0.7 场景界面（只改展示，不改规则） ----------
-function savePrefs() { Store.savePrefs({ font: G.font }); }
+function savePrefs() { var pr = Store.loadPrefs(); pr.font = G.font; Store.savePrefs(pr); }
 function uiLog() {
   if (!G.log.ui) G.log.ui = { taps: [], first_tap: [], guide: { shown: false, skipped: false, completed: false }, longpress_list: 0, todo_button: 0, font: [], end_confirms: [], energy_tips: 0, sends: [] };
   return G.log.ui;
@@ -367,7 +412,7 @@ function initUi() {
 }
 function applyBodyUi() {
   var b = document.body;
-  b.classList.toggle("scene-on", G.phase !== "intro" && G.phase !== "end");
+  b.classList.toggle("scene-on", G.phase === "week" || G.phase === "report" || G.phase === "weekend");
   b.classList.remove("fs-s", "fs-m", "fs-l");
   b.classList.add("fs-" + (G.font || "m"));
 }
@@ -405,30 +450,28 @@ function lightOfWeek(s) {
   if (r < 0) r = 0; if (r > 1) r = 1;
   return r;
 }
-function plateText(level) {
-  return level >= 2 ? "小组长（试岗）" : level === 1 ? "高级开发工程师" : "开发工程师";
-}
+function plateText(level) { return T.card.plate[Math.min(2, level || 0)]; }
 function monthInfo(w) {
   var month = Math.floor((w - 1) / 4) + 1;
   var inMonth = (w - 1) % 4; // torn pages
-  return { month: month, torn: inMonth, label: "第" + month + "月" };
+  return { month: month, torn: inMonth, label: L("第" + month + "月", "Month " + month) };
 }
 function evalCountdown(s) {
   var cutoff = s.g ? s.g("a3_cutoff", 16) : 16;
   if (s.level >= 2) {
     var end = (s.level_week[2] || s.w) + 4;
     var left = end - s.w;
-    if (left <= 0) return "试岗本周结束";
-    return "试岗还剩 " + left + " 周";
+    if (left <= 0) return L("试岗本周结束", "Trial ends this week");
+    return L("试岗还剩 " + left + " 周", left + (left > 1 ? " weeks" : " week") + " left in trial");
   }
   if (s.level === 0) {
     var e = s.P.eval1 || {};
     var start = e.start || 8, every = e.every || 2;
     var cand = start;
     while (cand < s.w) cand += every;
-    if (cand > cutoff) return "评估窗口已过";
+    if (cand > cutoff) return L("评估窗口已过", "Review window has passed");
     var d = cand - s.w;
-    return d === 0 ? "本周有晋升评估" : "距晋升评估 " + d + " 周";
+    return d === 0 ? L("本周有晋升评估", "Promotion review this week") : L("距晋升评估 " + d + " 周", d + (d > 1 ? " weeks" : " week") + " to review");
   }
   var e2 = s.P.eval2 || {};
   var base = (s.level_week[1] || 1) + (e2.min_stage_weeks || 4);
@@ -436,9 +479,14 @@ function evalCountdown(s) {
   var c2 = base;
   while (c2 < s.w) c2 += every2;
   var d2 = c2 - s.w;
-  return d2 === 0 ? "本周有晋升评估" : "距晋升评估 " + d2 + " 周";
+  return d2 === 0 ? L("本周有晋升评估", "Promotion review this week") : L("距晋升评估 " + d2 + " 周", d2 + (d2 > 1 ? " weeks" : " week") + " to review");
 }
 // 0.7：关系只通过消息语气体现（每人一套口吻，按关系档位取一句；纯展示）
+var TONE_EN = {
+  zhou: ["(Read, no reply)", "\"Mm.\"", "\"I'll look at the code later.\"", "\"This part's really clean. Put it straight up for review next time.\"", "\"If you're unsure about anything, just come ask me. Don't sit on it.\""],
+  lin: ["\"Noted.\"", "\"Give me a progress update.\"", "\"Don't let this week's work slip. Flag problems early.\"", "\"Nice work last time. Keep it up.\"", "\"You take the lead on next week's plan. I trust you.\""],
+  chen: ["(Read, no reply)", "\"Oh, okay.\"", "\"Lunch together?\"", "\"I checked that API for you, looks fine~\"", "\"Call me if you need anything! Bubble tea's on me\""]
+};
 var TONE = {
   zhou: ["（已读，没回）", "「嗯。」", "「代码我晚点看。」", "「这块你写得挺干净，下次评审直接提。」", "「有啥拿不准的直接来问我，别憋着。」"],
   lin: ["「收到。」", "「进度同步一下。」", "「这周的事别拖，有问题早说。」", "「上次那个做得不错，继续。」", "「下周的方案你来牵头吧，我信你。」"],
@@ -446,7 +494,8 @@ var TONE = {
 };
 function relTone(n, s) {
   var r = Math.max(0, Math.min(4, tier.R(s.r[n])));
-  return (TONE[n] || TONE.zhou)[r];
+  var TT = LANG === "en" ? TONE_EN : TONE;
+  return (TT[n] || TT.zhou)[r];
 }
 
 function apDots(s) {
@@ -454,7 +503,7 @@ function apDots(s) {
   for (var i = 0; i < s.ap_this_week; i++) dots += i < s.ap_left ? "●" : "○";
   return dots;
 }
-var GUIDE = [
+var GUIDE_ZH = [
   { obj: "apbanner", text: "先看左上角：本周还能做几件事。不同的事要点桌上不同的物件，物件上的数字表示那边有几件可做的。" },
   { obj: "goalbar", text: "横幅下面这一行是本周重点；观察期时还会列出要做到的目标和进度。点它看详细说明。" },
   { obj: "computer", text: "电脑：看这周的安排，推进迭代。下班后的周报也会出现在这块屏幕上。" },
@@ -462,9 +511,23 @@ var GUIDE = [
   { obj: "folder", text: "文件夹和便利贴：处理待办的事，一次最多两件。" },
   { obj: "calendar", text: "台历：现在第几周，离晋升评估还有多久。每周撕掉一页，一个月四周。" },
   { obj: "coffee", text: "咖啡杯：想休息、看病或换租房，点它。左上角的文字是大概的精力状态，不显示数字。" },
+  { obj: "card", text: "桌沿的名牌：点开是你的名片，可以改名字、换样式。" },
   { obj: "offwork", text: "下班：结束这一周。长按「下班」，或点旁边的「清单」，可以看本周待办。" }
 ];
+var GUIDE_EN = [
+  { obj: "apbanner", text: "Top left: how many things you can still do this week. Different things live on different objects on your desk; the badge shows how many are waiting there." },
+  { obj: "goalbar", text: "The line under the banner is this week's focus. During a performance watch it also lists your goals and progress. Tap it for details." },
+  { obj: "computer", text: "Computer: this week's plan, and pushing the sprint. Your weekly report shows up on this screen after work, too." },
+  { obj: "phone", text: "Phone: messages from colleagues, and your savings at the bank." },
+  { obj: "folder", text: "Folder and sticky notes: handle your to-dos, up to two at a time." },
+  { obj: "calendar", text: "Calendar: which week it is and how long until your promotion review. One page a week, four weeks a month." },
+  { obj: "coffee", text: "Coffee cup: tap it to rest, see a doctor or move house. The text at the top left is a rough read of your energy — no numbers." },
+  { obj: "card", text: "The nameplate on the desk edge: tap it for your business card — change your name and style." },
+  { obj: "offwork", text: "Leave work: ends the week. Long-press \"Leave work\", or tap \"List\" next to it, to see this week's to-dos." }
+];
+var GUIDE = GUIDE_ZH;
 function maybeStartGuide() {
+  GUIDE = LANG === "en" ? GUIDE_EN : GUIDE_ZH;
   if (G.phase !== "week" || G.sim.w !== 1) return;
   if (G.guideDone) return;
   if (AUTO && Q.guide !== "1") return;
@@ -475,7 +538,7 @@ function maybeStartGuide() {
   }
 }
 function energyHudText(s) {
-  return ["快撑不住了", "有点累", "精力还行", "精力充沛"][tier.E(s.E)];
+  return (LANG === "en" ? ["Barely holding on", "A bit tired", "Energy's okay", "Full of energy"] : ["快撑不住了", "有点累", "精力还行", "精力充沛"])[tier.E(s.E)];
 }
 function energyCls(s) {
   var i = tier.E(s.E);
@@ -486,9 +549,9 @@ function weekendPickN(s) {
   return 1; // 规则：周末四选一，只选 1 项
 }
 function apBannerText(s, kind) {
-  if (kind === "weekend") return "周末：选 " + weekendPickN(s) + " 项";
-  if (s.ap_left > 0) return "本周还能做 " + s.ap_left + "/" + s.ap_this_week + " 件事";
-  return "本周的事做完了 0/" + s.ap_this_week;
+  if (kind === "weekend") return L("周末：选 " + weekendPickN(s) + " 项", "Weekend: pick " + weekendPickN(s));
+  if (s.ap_left > 0) return L("本周还能做 " + s.ap_left + "/" + s.ap_this_week + " 件事", s.ap_left + "/" + s.ap_this_week + " things left this week");
+  return L("本周的事做完了 0/" + s.ap_this_week, "Done for the week 0/" + s.ap_this_week);
 }
 function apBanner(s, kind) {
   var ring = (G.guideOn && GUIDE[G.guideStep] && GUIDE[G.guideStep].obj === "apbanner") ? " guide-ring" : "";
@@ -499,12 +562,12 @@ function moraleTier(s) { return tier.Mo(s.morale); }
 function moraleChip(s) {
   if (s.level !== 2 || s.morale === null || s.morale === undefined) return "";
   var i = moraleTier(s);
-  return '<button type="button" class="energy-lab morale' + (i === 0 ? " zero" : i === 1 ? " low" : "") + '" data-act="focus" data-obj="team" aria-label="组里士气">' + esc(T.moraleChip[i]) + "</button>";
+  return '<button type="button" class="energy-lab morale' + (i === 0 ? " zero" : i === 1 ? " low" : "") + '" data-act="focus" data-obj="team" aria-label="' + esc(L("组里士气", "Team morale")) + '">' + esc(T.moraleChip[i]) + "</button>";
 }
 function trialWeekK(s) { return s.level === 2 ? Math.min(4, s.w - s.level_week[2] + 1) : 0; }
 function energyChip(s) {
-  return '<button type="button" class="energy-lab' + energyCls(s) + '" data-act="energy_tip" aria-label="精力">' + esc(energyHudText(s)) + "</button>" + moraleChip(s) +
-    (G.energyTip ? '<div class="energytip">这是大概的精力状态，不显示数字。想休息的话，点桌上的咖啡杯。</div>' : "");
+  return '<button type="button" class="energy-lab' + energyCls(s) + '" data-act="energy_tip" aria-label="' + esc(L("精力", "Energy")) + '">' + esc(energyHudText(s)) + "</button>" + moraleChip(s) +
+    (G.energyTip ? '<div class="energytip">' + esc(L("这是大概的精力状态，不显示数字。想休息的话，点桌上的咖啡杯。", "This is a rough read of your energy — no numbers. To rest, tap the coffee cup on your desk.")) + "</div>" : "");
 }
 function objectBadges(s) {
   var ap = s.ap_left > 0, coffee = 0;
@@ -519,7 +582,7 @@ function objectBadges(s) {
 function hotspot(obj, label, style, n) {
   var ring = (G.guideOn && GUIDE[G.guideStep] && GUIDE[G.guideStep].obj === obj) ? " guide-ring" : "";
   var badge = (n && n > 0) ? '<span class="badge">' + (n > 9 ? "9+" : n) + "</span>" : "";
-  return '<button class="hotspot' + ring + '" data-act="focus" data-obj="' + obj + '" style="' + style + '" aria-label="' + esc(label) + (n ? "，" + n + "件" : "") + '">' +
+  return '<button class="hotspot' + ring + '" data-act="focus" data-obj="' + obj + '" style="' + style + '" aria-label="' + esc(label) + (n ? L("，" + n + "件", ", " + n) : "") + '">' +
     badge + '<span class="lab">' + esc(label) + "</span></button>";
 }
 function noteEndConfirm(choice) {
@@ -540,8 +603,8 @@ function autoHooks() {
 function sceneHud(s, kind) {
   var mi = monthInfo(s.w);
   var date = kind === "weekend"
-    ? '<div class="datechip"><b>周末回家</b><span>第 ' + s.w + ' 周</span></div>'
-    : '<div class="datechip"><b>第 ' + s.w + ' 周</b><span>' + esc(mi.label) + " · " + esc(evalCountdown(s)) + "</span></div>";
+    ? '<div class="datechip"><b>' + esc(L("周末回家", "Weekend at home")) + "</b><span>" + esc(fmt(T.week, { w: s.w })) + "</span></div>"
+    : '<div class="datechip"><b>' + esc(fmt(T.week, { w: s.w })) + "</b><span>" + esc(mi.label) + " · " + esc(evalCountdown(s)) + "</span></div>";
   return '<div class="hud"><div class="hud-bar">' + apBanner(s, kind) + "</div>" +
     '<div class="hud-row"><div class="hud-left">' + energyChip(s) + '</div><div class="hud-right">' + date +
     '<button class="menu" data-act="menu">' + esc(T.menu) + "</button></div></div></div>";
@@ -549,15 +612,15 @@ function sceneHud(s, kind) {
 // 0.7.3：本周重点 + 观察期目标 / 卡点 / 新职位，一眼可见（测试反馈：场景版不清楚这周重点和考核目标）
 function goalBar(s) {
   var ring = (G.guideOn && GUIDE[G.guideStep] && GUIDE[G.guideStep].obj === "goalbar") ? " guide-ring" : "";
-  var fo = T.focus[s.focus] || [s.focus, ""], l1 = "<b>" + esc(fo[0]) + "</b>：" + esc((T.focusShort || {})[s.focus] || ""), l2 = "", cls = "";
+  var fo = T.focus[s.focus] || [s.focus, ""], l1 = "<b>" + esc(fo[0]) + "</b>" + L("：", ": ") + esc((T.focusShort || {})[s.focus] || ""), l2 = "", cls = "";
   if (s.obs_active) {
     var met = s.obs_met_last || [false, false, false];
     cls = " obs";
-    l2 = "<b>观察期 " + s.obs_start + "–" + (s.obs_start + s.obs_len - 1) + "周</b>·需" + s.obs_goals_needed + "项：" +
+    l2 = "<b>" + esc(L("观察期 " + s.obs_start + "–" + (s.obs_start + s.obs_len - 1) + "周", "Watch wk " + s.obs_start + "–" + (s.obs_start + s.obs_len - 1))) + "</b>·" + esc(L("需" + s.obs_goals_needed + "项：", "need " + s.obs_goals_needed + ": ")) +
       T.obsGoalsShort.map(function (g, i) { return '<span class="' + (met[i] ? "ok" : "no") + '">' + esc(g) + (met[i] ? "✓" : "✗") + "</span>"; }).join(" ");
   } else {
     var b = s.blocked_reviewer();
-    if (b) { cls = " blk"; l2 = "<b>卡住了</b>：迭代在等" + esc(T.npc[b]) + "放行，先去找" + esc(T.npc[b]) + "聊聊"; }
+    if (b) { cls = " blk"; l2 = "<b>" + esc(T.blockTitle) + "</b>" + esc(L("：迭代在等" + T.npc[b] + "放行，先去找" + T.npc[b] + "聊聊", ": waiting on " + T.npc[b] + " to unblock the sprint — go talk to " + T.npc[b])); }
     else if (s.level === 2 && s.level_week[2] !== s.w - 1) {
       var mi2 = moraleTier(s);
       cls = " team"; l2 = "<b>" + esc(fmt(T.trialWeek, { k: trialWeekK(s) })) + '</b> · <span class="' + (mi2 === 2 ? "ok" : "no") + '">' + esc(T.moraleChip[mi2]) + "</span>";
@@ -573,7 +636,7 @@ function promoCard(s) {
   var hs = G.weekLog && G.weekLog.hidden_start;
   if (!hs || hs.level === s.level || s.level < 1) return "";
   var a0 = s.P.pay[s.level - 1], b0 = s.P.pay[s.level], pct = Math.round(100 * (b0 - a0) / a0);
-  var h = '<div class="promo-card"><div class="pc-badge">★</div><div class="pc-body"><b class="pc-title">' + esc(T.promo.title) + "：" + esc(T.levels[s.level]) + "</b>";
+  var h = '<div class="promo-card"><div class="pc-badge">★</div><div class="pc-body"><b class="pc-title">' + esc(T.promo.title) + L("：", ": ") + esc(T.levels[s.level]) + "</b>";
   h += "<p>" + esc(fmt(T.promo.pay, { a: moneyNum(a0), b: moneyNum(b0), p: pct })) + "</p>";
   if (s.g("promo_pay_now", false)) h += "<p>" + esc(fmt(T.promo.now, { m: moneyNum(b0) })) + "</p>";
   h += '<p class="muted">' + esc(T.office[s.level]) + "</p></div></div>";
@@ -581,22 +644,23 @@ function promoCard(s) {
 }
 function deskHotspots(s) {
   var b = objectBadges(s), h = "";
-  h += hotspot("computer", "电脑", "left:22%;top:28%;width:46%;height:22%", b.computer);
-  h += hotspot("calendar", "台历", "left:72%;top:36%;width:24%;height:16%", b.calendar);
-  h += hotspot("phone", "手机", "left:4%;top:56%;width:26%;height:20%", b.phone);
-  h += hotspot("folder", "待办", "left:32%;top:60%;width:34%;height:20%", b.folder);
-  h += hotspot("coffee", "咖啡", "left:70%;top:60%;width:26%;height:18%", b.coffee);
-  if (s.level >= 2) h += hotspot("whiteboard", "白板", "left:3%;top:10%;width:34%;height:14%", b.whiteboard);
+  h += hotspot("computer", L("电脑", "Computer"), "left:22%;top:28%;width:46%;height:22%", b.computer);
+  h += hotspot("calendar", L("台历", "Calendar"), "left:72%;top:36%;width:24%;height:16%", b.calendar);
+  h += hotspot("phone", L("手机", "Phone"), "left:4%;top:56%;width:26%;height:20%", b.phone);
+  h += hotspot("folder", L("待办", "To-dos"), "left:32%;top:60%;width:34%;height:20%", b.folder);
+  h += hotspot("coffee", L("咖啡", "Coffee"), "left:70%;top:60%;width:26%;height:18%", b.coffee);
+  h += hotspot("card", T.card.open, "left:33%;top:82%;width:34%;height:5%", 0);
+  if (s.level >= 2) h += hotspot("whiteboard", L("白板 · 组员", "Whiteboard · team"), "left:3%;top:10%;width:34%;height:14%", b.whiteboard);
   return h;
 }
 function sceneDock(s) {
   var ring = (G.guideOn && GUIDE[G.guideStep] && GUIDE[G.guideStep].obj === "offwork") ? " guide-ring" : "";
   var h = '<div class="scene-dock">';
   if (OT && !s.ot_used && s.ap_left === s.ap_this_week && G.phase === "week") {
-    h += '<button class="otbtn" data-act="overtime">加班</button>';
+    h += '<button class="otbtn" data-act="overtime">' + esc(L("加班", "Overtime")) + "</button>";
   } else h += "<span></span>";
-  h += '<button class="offwork' + ring + '" data-act="endweek">下班</button>';
-  h += '<button class="todobtn" data-act="todo" aria-label="本周清单">☰ 清单</button>';
+  h += '<button class="offwork' + ring + '" data-act="endweek">' + esc(L("下班", "Leave work")) + "</button>";
+  h += '<button class="todobtn" data-act="todo" aria-label="' + esc(L("本周清单", "This week's list")) + '">☰ ' + esc(L("清单", "List")) + "</button>";
   h += "</div>";
   return h;
 }
@@ -609,12 +673,12 @@ function renderDeskScene() {
     monitorOff: !!G.ceremony, week: s.w, monthLabel: mi.label, torn: mi.torn,
     folderPending: s.queue.length > 0, pendingN: s.queue.length,
     phoneGlow: s.queue.some(function (e) { return e.kind === "chain"; }),
-    traceDrink: true, plate: plateText(s.level), promoNew: promoNew(s)
+    traceDrink: true, plate: plateText(s.level), promoNew: promoNew(s), lab: svgLabels()
   });
   var h = '<div class="scene-root' + (G.ceremony ? " dim" : "") + (G.focus ? " zoomed" : "") + '">';
   h += '<div class="scene-top">' + sceneHud(s, "week") + goalBar(s);
-  if (stressLevel(s) >= 3) h += '<div class="stresscue">桌上越堆越乱，屏幕边贴满了便利贴。你有点绷不住了。</div>';
-  else if (stressLevel(s) >= 2) h += '<div class="stresscue">桌上开始乱了，屏幕边上多了几张便利贴。</div>';
+  if (stressLevel(s) >= 3) h += '<div class="stresscue">' + esc(L("桌上越堆越乱，屏幕边贴满了便利贴。你有点绷不住了。", "Your desk keeps getting messier and the screen is ringed with sticky notes. You're close to cracking.")) + "</div>";
+  else if (stressLevel(s) >= 2) h += '<div class="stresscue">' + esc(L("桌上开始乱了，屏幕边上多了几张便利贴。", "Your desk is getting messy, and a few more sticky notes have appeared around the screen.")) + "</div>";
   h += "</div>";
   h += '<div class="scene-stage-wrap"><div class="scene-stage">' + svg;
   if (!G.ceremony && G.phase === "week") h += deskHotspots(s);
@@ -633,8 +697,8 @@ function renderDeskScene() {
 function renderGuide() {
   var g = GUIDE[G.guideStep] || GUIDE[0];
   return '<div class="guide"><p>' + esc(g.text) + '</p><div class="row">' +
-    btn("guide_skip", "跳过") +
-    btn("guide_next", G.guideStep >= GUIDE.length - 1 ? "知道了" : "下一个", "", ' class="btn primary"') +
+    btn("guide_skip", L("跳过", "Skip")) +
+    btn("guide_next", G.guideStep >= GUIDE.length - 1 ? L("知道了", "Got it") : L("下一个", "Next"), "", ' class="btn primary"') +
     "</div></div>";
 }
 function startNotesHtml(s) {
@@ -651,59 +715,69 @@ function startNotesHtml(s) {
 function renderFocusCard() {
   var s = G.sim, f = G.focus, body = "", title = "";
   if (f === "computer") {
-    title = "电脑 · 这周的安排";
+    title = L("电脑 · 这周的安排", "Computer · this week's plan");
     var fo = T.focus[s.focus] || ["", ""];
     body += p(fo[0]) + p(fo[1], "muted");
     body += startNotesHtml(s);
     var v = vis(s);
     body += '<div class="kv"><span>' + esc(v.proj) + "</span><b>" + esc(v.prog) + "</b></div>";
-    body += p("剩余行动 " + apDots(s), "muted");
+    body += p(L("剩余行动 ", "Actions left ") + apDots(s), "muted");
     if (s.level === 2) body += '<div class="kv"><span>' + esc(T.team) + "</span><b>" + esc(T.moraleChip[moraleTier(s)]) + "</b></div>";
     if (s.ap_left > 0) {
       body += btn("project", T.act.project[0], T.act.project[1], ' class="btn primary"');
       if (s.level === 2) body += btn("manage", T.act.manage[0], T.act.manage[1]);
-    } else body += p("这周的行动已经用完了。", "muted");
+    } else body += p(L("这周的行动已经用完了。", "You've used up this week's actions."), "muted");
   } else if (f === "phone") {
-    title = "手机";
-    body += '<div class="tabs"><button data-act="phone_tab" data-tab="chat" class="' + (G.phoneTab !== "bank" && G.phoneTab !== "shop" ? "on" : "") + '">消息</button>' +
-      '<button data-act="phone_tab" data-tab="bank" class="' + (G.phoneTab === "bank" ? "on" : "") + '">银行</button>' +
+    title = L("手机", "Phone");
+    body += '<div class="tabs"><button data-act="phone_tab" data-tab="chat" class="' + (G.phoneTab !== "bank" && G.phoneTab !== "shop" ? "on" : "") + '">' + esc(L("消息", "Messages")) + "</button>" +
+      '<button data-act="phone_tab" data-tab="bank" class="' + (G.phoneTab === "bank" ? "on" : "") + '">' + esc(L("银行", "Bank")) + "</button>" +
       (s.P.shop_items ? '<button data-act="phone_tab" data-tab="shop" class="' + (G.phoneTab === "shop" ? "on" : "") + '">' + esc(T.shop.tab) + "</button>" : "") + "</div>";
     if (G.phoneTab === "shop") {
-      body += '<div class="bankbox"><div class="muted">存款</div><b>' + moneyNum(s.M) + "</b></div>" + p(T.shop.intro, "muted");
+      body += '<div class="bankbox"><div class="muted">' + esc(T.moneyNow) + '</div><b>' + moneyNum(s.M) + "</b></div>" + p(T.shop.intro, "muted");
       Object.keys(s.P.shop_items).forEach(function (id) {
         var it = s.P.shop_items[id], nm = T.shop.items[id], own = !!s.owned[id], lock = s.level < (it.min_level || 0), poor = !own && !lock && s.M < it.cost;
         body += '<div class="shopitem' + (own ? " own" : "") + '"><div><b>' + esc(nm[0]) + "</b><small>" + esc(nm[1]) + '</small></div><button class="btn' + (own ? "" : " primary") + '" data-act="buy" data-item="' + id + '"' + (own || lock || poor ? " disabled" : "") + ">" +
           esc(own ? T.shop.owned : lock ? T.shop.locked : poor ? T.shop.noMoney + " " + moneyNum(it.cost) : T.shop.buy + " " + moneyNum(it.cost)) + "</button></div>";
       });
     } else if (G.phoneTab === "bank") {
-      body += '<div class="bankbox"><div class="muted">存款</div><b>' + moneyNum(s.M) + "</b></div>";
+      body += '<div class="bankbox"><div class="muted">' + esc(T.moneyNow) + '</div><b>' + moneyNum(s.M) + "</b></div>";
       if (s.P.dp_goal) {
         var dpr = dpRatio(s);
         body += '<div class="dpbox"><div class="kv"><span>' + esc(T.dp.title) + "</span><b>" + (s.dp_week !== null ? esc(fmt(T.dp.reached, { w: s.dp_week })) : esc(fmt(T.dp.goalLine, { a: moneyNum(s.M), b: moneyNum(s.P.dp_goal) }))) + '</b></div><div class="dpbar"><i style="width:' + Math.round(dpr * 100) + '%"></i></div><small class="muted">' + esc(T.dp.sub) + "</small></div>";
       }
       var log = (G.bankHist || []).concat((s.money_log || []).filter(function (it) { return it.d; }).map(function (it) { return { w: s.w, k: it.k, d: it.d }; }));
-      body += p(log.length ? "最近的流水：" : "还没有流水。工资每 4 周发一次，生活开销每周扣。", "muted");
+      body += p(log.length ? L("最近的流水：", "Recent transactions:") : L("还没有流水。工资每 4 周发一次，生活开销每周扣。", "No transactions yet. You're paid every 4 weeks; living costs come out weekly."), "muted");
       log.slice(-8).reverse().forEach(function (it) {
         var sign = it.d < 0 ? "−" : "+";
-        body += '<div class="kv"><span>第 ' + it.w + " 周 · " + esc(moneyKind(it.k)) + '</span><b class="' + (it.d < 0 ? "neg" : "pos") + '">' + sign + moneyNum(Math.abs(it.d)) + "</b></div>";
+        body += '<div class="kv"><span>' + esc(fmt(T.week, { w: it.w })) + " · " + esc(moneyKind(it.k)) + '</span><b class="' + (it.d < 0 ? "neg" : "pos") + '">' + sign + moneyNum(Math.abs(it.d)) + "</b></div>";
       });
     } else {
       var colors = { zhou: "#6b8f71", lin: "#4d6d9a", chen: "#a56b62" };
       NPCS.forEach(function (n) {
         body += '<div class="chat"><div class="av" style="background:' + colors[n] + '">' + esc(T.npc[n].slice(0, 1)) + '</div><div><div class="who">' + esc(T.npc[n]) + " · " + esc(vis(s).rel[n]) + '</div><div class="bub">' + esc(relTone(n, s)) + "</div></div></div>";
-        if (s.ap_left > 0) body += btn("do_interact", "和" + T.npc[n] + "聊聊", npcRole(n), ' data-npc="' + n + '"');
+        if (s.ap_left > 0) body += btn("do_interact", L("和" + T.npc[n] + "聊聊", "Talk to " + T.npc[n]), npcRole(n), ' data-npc="' + n + '"');
       });
-      body += '<div class="chat"><div class="av" style="background:#8a7a62">家</div><div><div class="who">家人</div><div class="bub">周末记得吃饭，别总点外卖。</div></div></div>';
+      var seenP = {};
+      (s.team || []).forEach(function (x) {
+        var altP = !!seenP[x.pers]; seenP[x.pers] = 1;
+        body += '<div class="chat">' + Detail.avatarSvg(x.id, T.people.names[x.id], 34) + '<div><div class="who">' + esc(T.people.names[x.id]) + " · " + esc(T.people.roles[x.role]) + '</div><div class="bub">' + esc(subMood(x, altP)) + "</div></div></div>";
+      });
+      body += '<div class="chat"><div class="av" style="background:#8a7a62">' + esc(L("家", "♥")) + '</div><div><div class="who">' + esc(L("家人", "Family")) + '</div><div class="bub">' + esc(L("周末记得吃饭，别总点外卖。", "Remember to eat properly this weekend. Not takeout again.")) + "</div></div></div>";
       var chain = s.queue.filter(function (e) { return e.kind === "chain"; })[0];
-      if (chain) body += p("群里有人在问第三周那件事。可以在文件夹里处理。", "muted");
+      if (chain) body += p(L("群里有人在问第三周那件事。可以在文件夹里处理。", "Someone in the group chat is asking about the week-3 thing. You can handle it from your folder."), "muted");
     }
-  } else if (f === "team") {
+  } else if (f === "team" || f === "whiteboard") {
     title = fmt(T.trialWeek, { k: trialWeekK(s) });
     body += '<div class="kv"><span>' + esc(T.team) + "</span><b>" + esc(T.moraleChip[moraleTier(s)]) + "</b></div>";
+    body += teamListHtml(s);
     body += p(T.moraleHelp, "muted");
     if (s.ap_left > 0) body += btn("manage", T.act.manage[0], T.act.manage[1], ' class="btn primary"');
+    else body += p(L("这周的行动已经用完了。", "You've used up this week's actions."), "muted");
+  } else if (f === "card") {
+    title = T.card.title;
+    body += cardHtml(s, true);
   } else if (f === "goal") {
-    title = "这周的重点";
+    title = L("这周的重点", "This week's focus");
     var fo2 = T.focus[s.focus] || ["", ""];
     body += p(fo2[0]) + p(fo2[1], "muted");
     if (s.obs_active) {
@@ -717,31 +791,27 @@ function renderFocusCard() {
     if (s.level === 2) body += "<h3>" + esc(fmt(T.trialWeek, { k: trialWeekK(s) })) + "</h3>" + '<div class="kv"><span>' + esc(T.team) + "</span><b>" + esc(T.moraleChip[moraleTier(s)]) + "</b></div>" + p(T.moraleHelp, "muted");
     body += p(evalCountdown(s) + " · " + T.levels[s.level], "muted");
   } else if (f === "calendar") {
-    title = "台历";
+    title = L("台历", "Calendar");
     var mi = monthInfo(s.w);
-    body += p("第 " + s.w + " 周 · " + mi.label + "第 " + (mi.torn + 1) + " 周");
+    body += p(L("第 " + s.w + " 周 · " + mi.label + "第 " + (mi.torn + 1) + " 周", "Week " + s.w + " · " + mi.label + ", week " + (mi.torn + 1)));
     body += p(evalCountdown(s));
-    body += p("每周撕掉一页，一个月四周。", "muted");
+    body += p(L("每周撕掉一页，一个月四周。", "One page a week, four weeks a month."), "muted");
     body += p(T.levels[s.level], "muted");
   } else if (f === "coffee") {
-    title = "个人事务";
-    body += p("现在" + energyHudText(s) + "。想休息、看病或换租房，从这里选。", "muted");
+    title = T.act.personal[0];
+    body += p(L("现在" + energyHudText(s) + "。想休息、看病或换租房，从这里选。", energyHudText(s) + " right now. Rest, see a doctor or move house from here."), "muted");
     var P = s.P;
     if (s.ap_left > 0) {
       body += btn("do_p", T.personal.rest[0], T.personal.rest[1], ' data-p="rest"');
       body += btn("do_p", T.personal.restp[0], s.M >= P.restp_cost ? T.personal.restp[1] : T.personal.noMoney, ' data-p="rest+"', s.M < P.restp_cost || s.broke);
       if (s.sick) body += btn("do_p", T.personal.treat[0], s.M >= P.treat_cost ? T.personal.treat[1] : T.personal.noMoney, ' data-p="treat"', s.M < P.treat_cost);
       if (!s.housing) body += btn("do_p", T.personal.housing[0], s.M >= P.housing_cost ? T.personal.housing[1] : T.personal.noMoney, ' data-p="housing"', s.M < P.housing_cost);
-    } else body += p("这周的行动已经用完了。", "muted");
-  } else if (f === "whiteboard") {
-    title = "白板 · 带下属";
-    if (s.ap_left > 0) body += btn("manage", T.act.manage[0], T.act.manage[1], ' class="btn primary"');
-    else body += p("这周的行动已经用完了。", "muted");
+    } else body += p(L("这周的行动已经用完了。", "You've used up this week's actions."), "muted");
   } else if (f === "todo") {
-    title = "本周清单";
+    title = L("本周清单", "This week's list");
     var q = s.eventOrder().map(function (e) { return "<li>" + esc(evLabel(e)) + " " + evTags(s, e).join(" ") + "</li>"; }).join("");
     body += q ? "<ul>" + q + "</ul>" : p(T.noEvents, "muted");
-    body += p("剩余行动 " + apDots(s), "muted");
+    body += p(L("剩余行动 ", "Actions left ") + apDots(s), "muted");
     if (s.ap_left > 0) {
       body += btn("project", T.act.project[0], T.act.project[1]);
       body += btn("event", T.act.event[0], s.queue.length ? T.act.event[1] : T.noEvents, "", !s.queue.length);
@@ -753,19 +823,22 @@ function renderFocusCard() {
   return '<div class="focus-layer" data-act="unfocus"><div class="focus-card" data-stop="1"><h3>' + esc(title) + "</h3>" + body + btn("unfocus", T.close) + "</div></div>";
 }
 function moneyKind(k) {
-  return ({ pay: "发工资", living: "生活开销", rent: "房租上涨", restp: "花钱放松", housing: "换租房", shop: "买东西", treat: "看病", expense: "付了开销", weekend: "周末花销", transfer: "调岗开销", shortfall: "缺口先撑过去", promo_pay: "升职新工资", fx: "其他" })[k] || k;
+  return (LANG === "en" ? { pay: "Payday", living: "Living costs", rent: "Rent raise", restp: "Treating yourself", housing: "Moving", shop: "Shopping", treat: "Doctor", expense: "Expenses", weekend: "Weekend", transfer: "Team transfer", shortfall: "Shortfall covered", promo_pay: "New salary", fx: "Other", launch_bonus: "Launch bonus" }
+    : { pay: "发工资", living: "生活开销", rent: "房租上涨", restp: "花钱放松", housing: "换租房", shop: "买东西", treat: "看病", expense: "付了开销", weekend: "周末花销", transfer: "调岗开销", shortfall: "缺口先撑过去", promo_pay: "升职新工资", fx: "其他", launch_bonus: "上线奖金" })[k] || k;
 }
 function renderSceneReport() {
   var s = G.sim, r = G.report;
   var mi = monthInfo(s.w);
   var svg = Scene.deskSvg({ owned: s.owned, dp: dpRatio(s),
     level: s.level, stress: stressLevel(s), light: 1, monitorOff: false,
-    week: s.w, monthLabel: mi.label, torn: mi.torn, plate: plateText(s.level), traceDrink: true, promoNew: promoNew(s)
+    week: s.w, monthLabel: mi.label, torn: mi.torn, plate: plateText(s.level), traceDrink: true, promoNew: promoNew(s), lab: svgLabels()
   });
   var h = '<div class="scene-root dim"><div class="scene-top">' + sceneHud(s, "week") + '</div><div class="scene-stage-wrap"><div class="scene-stage">' + svg + "</div></div>";
   var body = promoCard(s) + r.lines.map(function (x) { return p(x); }).join("");
   if (r.ms.length) body += "<h3>" + esc(T.milestone) + "</h3>" + r.ms.map(function (x) { return p("★ " + x); }).join("");
   if (r.hints.length && !G.ended) body += "<h3>" + esc(T.repNext) + "</h3>" + r.hints.map(function (x) { return p("· " + x); }).join("");
+  if (r.month) body += '<div class="monthbox"><h3>' + esc(r.month.title) + "</h3>" + r.month.lines.map(function (x) { return p(x); }).join("") + "</div>";
+  if (s.hired && G.hiredW === s.w) body += "<h3>" + esc(T.people.teamTitle) + "</h3>" + teamListHtml(s);
   var nextBtn = G.ended ? btn("toend", T.toEnding, "", ' class="btn primary"') : (s.weekend_pending ? btn("to_weekend", T.toWeekend, "", ' class="btn primary"') : btn("next", T.nextWeek, "", ' class="btn primary"'));
   h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>' + fmt(T.report, { w: s.w }) + "</h3>" + body + '</div><div class="sheet-actions">' + nextBtn + "</div></div></div>";
   h += autoHooks();
@@ -774,7 +847,7 @@ function renderSceneReport() {
 }
 function renderHomeScene() {
   var s = G.sim, W = T.weekend;
-  var svg = Scene.homeSvg({ housing: !!s.housing, owned: s.owned });
+  var svg = Scene.homeSvg({ housing: !!s.housing, owned: s.owned, lab: svgLabels() });
   var h = '<div class="scene-root">';
   h += '<div class="scene-top">' + sceneHud(s, "weekend");
   var joy = s.notes.filter(function (n) { return n.type === "joy"; });
@@ -784,26 +857,26 @@ function renderHomeScene() {
   h += "</div>";
   h += '<div class="scene-stage-wrap"><div class="scene-stage">' + svg;
   if (!G.weekendDone) {
-    var spots = { rest: ["休息", "left:3%;top:44%;width:47%;height:22%"], social: ["见朋友", "left:52%;top:50%;width:46%;height:16%"],
-      learn: ["学习", "left:37%;top:68%;width:26%;height:14%"], cook: ["做饭", "left:3%;top:72%;width:32%;height:14%"] };
+    var spots = { rest: [L("休息", "Rest"), "left:3%;top:44%;width:47%;height:22%"], social: [L("见朋友", "Friends"), "left:52%;top:50%;width:46%;height:16%"],
+      learn: [L("学习", "Learn"), "left:37%;top:68%;width:26%;height:14%"], cook: [L("做饭", "Cook"), "left:3%;top:72%;width:32%;height:14%"] };
     ["rest", "social", "learn", "cook"].forEach(function (k) {
       var o = s.weekend_opt(k) || {}, lab = spots[k][0];
       if (o.M) lab += " " + (o.M < 0 ? "−" : "+") + moneyNum(Math.abs(o.M));
       var poor = o.M < 0 && s.M < -o.M;
-      h += '<button class="hotspot' + (poor ? " poor" : "") + '" data-act="wk" data-w="' + k + '" style="' + spots[k][1] + '" aria-label="' + esc(W.opts[k][0]) + '"' + (poor ? " disabled" : "") + '><span class="lab">' + esc(lab + (poor ? "（钱不够）" : "")) + "</span></button>";
+      h += '<button class="hotspot' + (poor ? " poor" : "") + '" data-act="wk" data-w="' + k + '" style="' + spots[k][1] + '" aria-label="' + esc(W.opts[k][0]) + '"' + (poor ? " disabled" : "") + '><span class="lab">' + esc(lab + (poor ? L("（钱不够）", " (can't afford)") : "")) + "</span></button>";
     });
     if (s.P.v14) {
       var outs = ["feast", "trip"].map(function (k) { return s.weekend_opt(k); }).filter(Boolean), cheapest = outs.length ? Math.min.apply(null, outs.map(function (o) { return -o.M; })) : 0;
-      h += '<button class="hotspot" data-act="wk_out" style="left:9%;top:11%;width:21%;height:24%" aria-label="' + esc(W.outTitle) + '"><span class="lab">' + esc(W.outTitle + " " + moneyNum(cheapest) + "起") + "</span></button>";
+      h += '<button class="hotspot" data-act="wk_out" style="left:9%;top:11%;width:21%;height:24%" aria-label="' + esc(W.outTitle) + '"><span class="lab">' + esc(W.outTitle + " " + L(moneyNum(cheapest) + "起", "from " + moneyNum(cheapest))) + "</span></button>";
     }
     h += "</div></div>";
-    h += '<div class="homehint">点屋里的东西来选，不用花行动。<b>存款 ' + moneyNum(s.M) + "</b></div>";
+    h += '<div class="homehint">' + esc(L("点屋里的东西来选，不用花行动。", "Tap something in the room to choose. No actions needed.")) + "<b>" + esc(T.moneyNow) + " " + moneyNum(s.M) + "</b></div>";
   } else {
     h += "</div></div>";
     var d = G.weekendDone;
     var line = W.resultN && W.resultN[d.choice] ? W.resultN[d.choice][(d.n - 1) % W.resultN[d.choice].length] : (W.result[d.choice] || "");
     if (d.spent > 0) line += fmt(W.spent, { m: moneyNum(d.spent) });
-    h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>周末</h3>' + p(line) +
+    h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>' + esc(L("周末", "Weekend")) + "</h3>" + p(line) +
       '<div class="kv money-line"><span>' + esc(T.moneyNow) + "</span><b>" + moneyNum(s.M) + "</b></div></div>" +
       '<div class="sheet-actions">' + btn("wk_next", T.nextWeek, "", ' class="btn primary"') + "</div></div></div>";
   }
@@ -813,7 +886,7 @@ function renderHomeScene() {
       var o = s.weekend_opt(k), nm = W.opts[k];
       if (!o) { h += btn("noop", nm[0], W.outLocked, "", true); return; }
       var poor = s.M < -o.M;
-      h += btn("wk", nm[0] + "  −" + moneyNum(-o.M), poor ? "钱不够" : nm[1], ' data-w="' + k + '"', poor);
+      h += btn("wk", nm[0] + "  −" + moneyNum(-o.M), poor ? T.shop.noMoney : nm[1], ' data-w="' + k + '"', poor);
     });
     h += '</div><div class="sheet-actions">' + btn("wk_out_close", W.outBack) + "</div></div></div>";
   }
@@ -825,13 +898,17 @@ function renderHomeScene() {
 function render() {
   applyBodyUi();
   var h = "";
-  if (G.phase === "intro") h = renderIntro();
+  if (G.phase === "title") h = renderTitle();
+  else if (G.phase === "create") h = renderCreate();
   else if (G.phase === "week") h = renderDeskScene();
   else if (G.phase === "report") h = renderSceneReport();
   else if (G.phase === "weekend") h = renderHomeScene();
   else if (G.phase === "end") h = renderEnd();
   if (G.modal) h += renderModal();
-  if (errors.length) h += '<div class="err">出错了（请把日志导出发回）：<br>' + esc(errors.join("\n")) + "</div>";
+  else if (G.focus === "card" && G.sim && G.phase !== "week") h += renderFocusCard();   // 名片在周报/周末/结束页也能从菜单打开
+  if (G.sim && G.dq && G.dq.length) h += Detail.renderDetail(G.dq[0], whoName, { skip: T.detail.skip, next: T.detail.next, done: T.detail.done });
+  else if (needHire()) h += renderHire();
+  if (errors.length) h += '<div class="err">' + esc(L("出错了（请把日志导出发回）：", "Something went wrong (please export the log and send it back):")) + "<br>" + esc(errors.join("\n")) + "</div>";
   $("app").innerHTML = h;
   if (Q.focus && G.phase === "week" && !G.focusApplied) {
     G.focusApplied = true;
@@ -841,49 +918,103 @@ function render() {
     render();
     return;
   }
-  if (DEBUG) renderDebug();
+  saveRun();
+  if (DEBUG && G.sim) renderDebug();
   window.scrollTo(0, G.phase === "week" && G.keepScroll ? G.keepScroll : 0);
   if (AUTO) autoStep();
 }
-function header(extra) {
-  return '<header><div><div class="t">' + esc(T.title) + "</div>" + (extra || "") + '</div><button class="menu" data-act="menu">' + esc(T.menu) + "</button></header>";
+function header(extra, noMenu) {
+  return '<header><div><div class="t">' + esc(T.title) + "</div>" + (extra || "") + "</div>" + (noMenu ? "" : '<button class="menu" data-act="menu">' + esc(T.menu) + "</button>") + "</header>";
 }
-function renderIntro() {
-  var s = G.sim, tl = T.talent[s.talent];
-  var h = header('<div class="sub">' + esc(T.subtitle) + "</div>");
-  h += card("", T.intro.map(function (x) { return p(x); }).join(""));
-  h += card(T.talentIntro + tl[0], p(tl[1]));
+// ---------- 开始页 ----------
+function renderTitle() {
+  var X = T.title2, run = Store.loadRun(), leg = Store.loadLegacy();
+  var h = '<div class="title-page"><div class="title-hero"><div class="tt">' + esc(T.title) + '</div><div class="ts">' + esc(T.subtitle) + '</div><p class="tl">' + esc(X.tagline) + "</p></div>";
+  if (run && run.G && run.G.phase) {
+    var where = X.where[run.G.phase] || "";
+    h += btn("continue", X.cont, fmt(X.contSub, { w: run.sim.w || 1, where: where }), ' class="btn primary"');
+    h += btn("new_game", X.newGame, X.newSub);
+  } else h += btn("new_game", X.newGame, X.newSub, ' class="btn primary"');
+  h += '<div class="langrow"><span>' + esc(X.lang) + '</span><button class="pill' + (LANG === "zh" ? " on" : "") + '" data-act="lang" data-l="zh">中文</button><button class="pill' + (LANG === "en" ? " on" : "") + '" data-act="lang" data-l="en">English</button></div>';
+  h += btn("settings", X.settings);
+  if (leg && leg.lives) h += p(fmt(X.lives, { n: leg.lives }), "muted");
   h += p(T.testNote, "muted");
-  h += p("点桌上的电脑、手机、文件夹、台历、咖啡杯来做事。字号在「菜单」里调。", "muted");
-  h += btn("start", T.start, "", ' class="btn primary"');
-  h += p("版本 " + VERSION_SHORT, "muted ver-line");
-  if (G.storeReset) h += p("游戏已更新到 " + VERSION_SHORT + "，旧版本留在这台设备上的记录已清空。", "muted");
-  if (Store.loadPrevLog()) h += btn("export_prev", T.menuExport + "（上一局）");
+  h += p(L("版本 ", "Version ") + VERSION_SHORT, "muted ver-line");
+  if (G.storeReset) h += p(L("游戏已更新到 " + VERSION_SHORT + "，旧版本留在这台设备上的记录已清空。", "The game was updated to " + VERSION_SHORT + "; records from the old version on this device were cleared."), "muted");
+  if (Store.loadPrevLog()) h += btn("export_prev", T.menuExport + L("（上一局）", " (last run)"));
+  h += "</div>";
   return h;
 }
+// ---------- 角色创建：专业 → MBTI（可选）→ 公司类型 → 投简历 → 入职 ----------
+function renderCreate() {
+  var c = G.cr, C = T.create, h = header('<div class="sub">' + esc(fmt(C.step, { a: Math.min(c.step + 1, 4), b: 4 })) + "</div>", true);
+  if (c.step === 0) {
+    h += card(C.majorTitle, p(C.majorIntro, "muted") + ["cs", "math", "arts"].map(function (k) { return btn("cr_major", C.majors[k][0], C.majors[k][1], ' data-v="' + k + '"' + (k === "cs" ? ' class="btn primary"' : "")); }).join(""));
+    var leg = Store.loadLegacy(), last = leg && leg.history && leg.history[0];
+    if (last) h += p(fmt(C.memory, { r: T.levels[last.lv] || "", w: last.w }), "muted memory");
+  } else if (c.step === 1) {
+    var b = p(C.mbtiIntro, "muted") + '<div class="mbti">';
+    MBTI_LETTERS.forEach(function (pair, i) {
+      b += '<div class="mbrow">' + pair.map(function (ch) { return '<button class="pill' + (c.mbti[i] === ch ? " on" : "") + '" data-act="cr_mbti" data-i="' + i + '" data-v="' + ch + '">' + ch + "</button>"; }).join("") + "</div>";
+    });
+    b += "</div>";
+    var full = c.mbti.every(Boolean);
+    if (full) b += p(fmt(C.mbtiPick, { m: c.mbti.join("") }));
+    b += '<div class="row-3">' + btn("cr_mbti_random", C.mbtiRandom) + btn("cr_mbti_skip", C.mbtiSkip) + btn("cr_mbti_ok", C.mbtiOk, "", ' class="btn primary"', !full) + "</div>";
+    h += card(C.mbtiTitle, b);
+  } else if (c.step === 2) {
+    h += card(C.companyTitle, p(C.companyIntro, "muted") + ["big", "startup", "stable"].map(function (k) { return btn("cr_company", C.companies[k][0], C.companies[k][1], ' data-v="' + k + '"' + (k === "big" ? ' class="btn primary"' : "")); }).join(""));
+  } else if (c.step === 3) {
+    var b3 = p(C.resumeIntro, "muted") + '<div class="resume">';
+    c.sent.forEach(function (r) {
+      b3 += '<div class="rs ' + (r.ok ? "ok" : "no") + '">' + p(r.ok ? fmt(C.offer, { c: companyName(r.i), m: moneyNum(profileParams(PARAMS[DD], c.major, c.company).pay[0]) }) : fmt(C.reject[r.v], { c: companyName(r.i) })) + (r.ok ? "" : p(C.comfort[r.i % C.comfort.length], "muted small")) + "</div>";
+    });
+    b3 += "</div>";
+    if (c.offer === null) b3 += btn("cr_send", fmt(C.send, { c: companyName(c.sent.length) }), "", ' class="btn primary"');
+    else b3 += btn("cr_accept", C.accept, "", ' class="btn primary"');
+    h += card(T.create.companies[c.company][0] + " · " + C.resumeTitle, b3);
+  } else {
+    var s = G.sim, tl = T.talent[s.talent];
+    h += card(C.onboardTitle, p(fmt(C.onboard, { c: companyName(c.offer) })) + T.intro.map(function (x) { return p(x); }).join(""));
+    h += card(T.talentIntro + tl[0], p(tl[1]) + (G.prof.mbti ? p(T.card.mbtiLab + L("：", ": ") + G.prof.mbti, "muted") : ""));
+    h += p(L("点桌上的电脑、手机、文件夹、台历、咖啡杯来做事。字号和语言在「菜单」里调。", "Tap the computer, phone, folder, calendar and coffee cup on your desk to do things. Font size and language are in the Menu."), "muted");
+    h += btn("start", C.begin, "", ' class="btn primary"');
+  }
+  return h;
+}
+// ---------- 结束页：这一世 + 名片 + 带到下一世 + 转世 ----------
 function renderEnd() {
-  var s = G.sim, v = vis(s), h = header('<div class="sub">' + T.ending + "</div>");
-  var L = [T.endReason[s.ended] || T.endReason.window_end, fmt(T.endWhere, { lv: T.levels[s.level] })];
-  L.push(T.office[s.level]);
-  L.push(fmt(T.endLaunch, { l: T.launches[Math.min(3, s.completed)] }));
-  L.push(fmt(T.endPeople, { z: v.rel.zhou, l: v.rel.lin, c: v.rel.chen }));
-  L.push(T.endChen[s.chen_tag || "none"] || T.endChen.none);
-  if (s.obs_result) L.push(T.endObs[s.obs_result]);
-  if (s.log.sick_weeks) L.push(T.endSick);
-  if (s.housing) L.push(T.endHousing);
-  if (s.dp_week !== null) L.push(T.endDp);
-  if (s.level === 2) L.push(fmt(T.endTeam, { m: v.morale }));
-  h += card("", L.map(function (x) { return p(x); }).join(""), "report");
+  var s = G.sim, v = vis(s), E2 = T.end2, h = header('<div class="sub">' + esc(T.ending) + "</div>");
+  var Ls = [T.endReason[s.ended] || T.endReason.window_end, fmt(T.endWhere, { lv: T.levels[s.level] })];
+  Ls.push(T.office[s.level]);
+  Ls.push(fmt(T.endLaunch, { l: T.launches[Math.min(3, s.completed)] }));
+  Ls.push(fmt(T.endPeople, { z: v.rel.zhou, l: v.rel.lin, c: v.rel.chen }));
+  Ls.push(T.endChen[s.chen_tag || "none"] || T.endChen.none);
+  if (s.obs_result) Ls.push(T.endObs[s.obs_result]);
+  if (s.log.sick_weeks) Ls.push(T.endSick);
+  if (s.housing) Ls.push(T.endHousing);
+  if (s.dp_week !== null) Ls.push(T.endDp);
+  if (s.level === 2) Ls.push(fmt(T.endTeam, { m: v.morale }));
+  if (s.team && s.team.length) Ls.push(fmt(T.people.hired, { list: s.team.map(function (x) { return T.people.names[x.id]; }).join(L("、", ", ")) }));
+  h += card(E2.lifeTitle, Ls.map(function (x) { return p(x); }).join(""), "report");
+  h += cardHtml(s, false);
   var msl = Object.keys(G.ms).map(function (k) { return p("★ " + T.ms[k]); }).join("");
   if (msl) h += card(T.milestone, msl, "ms");
+  var leg = Store.loadLegacy() || { lives: 1, unlocked: {} }, carry = "";
+  (G.unlockedNow || []).forEach(function (u) { carry += p("✦ " + fmt(E2.newUnlock, { x: E2.unlockNames[u] })); });
+  if (!(G.unlockedNow || []).length) carry += p(E2.noNew, "muted");
+  var have = Object.keys(leg.unlocked || {}).filter(function (u) { return (G.unlockedNow || []).indexOf(u) < 0; }).map(function (u) { return E2.unlockNames[u]; });
+  if (have.length) carry += p(fmt(E2.have, { x: have.join(L("、", ", ")) }), "muted");
+  carry += p(fmt(E2.lives, { n: leg.lives || 1 }), "muted") + p(E2.carryNote, "muted small");
+  h += card(E2.carryTitle, carry, "carry");
   h += p(T.endThanks);
   h += renderSurvey();
   h += renderSendBox();
-  h += p("如果上面的发送不可用，再下载或复制日志。", "muted");
+  h += p(L("如果上面的发送不可用，再下载或复制日志。", "If sending above doesn't work, download or copy the log instead."), "muted");
   h += btn("download", T.exportDownload, T.exportDownloadSub);
   h += btn("copy", T.exportCopy, T.exportCopySub);
   h += '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>";
-  h += btn("restart", T.restart);
+  h += btn("rebirth", E2.rebirth, E2.rebirthSub, ' class="btn primary"');
   return h;
 }
 function surveyVal(id) { return (G.log.survey || {})[id] || ""; }
@@ -932,7 +1063,7 @@ function eventOpts(s, e) {
   if (e.kind === "expense" && !e.worsened) return s.M >= e.cost ? [["pay", T.choice.expense.pay], ["skip", T.choice.expense.skip]] : [["skip", T.choice.expense.cant]];
   if (e.kind === "generic" && e.did && !e.worsened) return s.avail_opts(e).map(function (o) {
     var tx = T.daily[e.did].o[o.id];
-    return [o.id, tx[0] + (tx[1] ? "（" + tx[1] + "）" : ""), o.need ? fmt(T.unlockTag, { t: o.need }) : ""];
+    return [o.id, tx[0] + (tx[1] ? L("（" + tx[1] + "）", " (" + tx[1] + ")") : ""), o.need ? fmt(T.unlockTag, { t: talName(o.need) }) : ""];
   });
   return null;
 }
@@ -953,6 +1084,8 @@ function weekendChoose(w) {
   G.outOpen = false;
   var ch = s.weekend_scene(w);
   G.weekendDone = { choice: ch, spent: m0 - s.M, M: s.M, n: (s.log.weekend[ch] || 1) };
+  if (G.monthStart && (ch === "feast" || ch === "trip")) G.monthStart.outings += 1;
+  queueScene(ch === "social" ? "wk_social" : ch === "feast" ? "wk_feast" : ch === "trip" ? "wk_trip" : (ch === "rest" || ch === "cook") ? "wk_family" : null);
   if (m0 !== s.M) { G.bankHist = G.bankHist || []; G.bankHist.push({ w: s.w, k: "weekend", d: s.M - m0 }); }
   G.weekLog.weekend = { choice: ch, money_before: m0, money_after: s.M };
   var jn = s.notes.filter(function (n) { return n.type === "joy"; });
@@ -998,15 +1131,21 @@ function renderModal() {
     h += p(fmt(T.pickCount, { k: chosen.length, n: slots }), "muted");
     h += '<div class="sheet-actions">' + btn("do_event", T.confirm, "", ' class="btn primary"', !ready) + "</div>";
   } else if (m.type === "confirm_end") {
-    h += p("还有 " + s.ap_left + " 件事没做，确定下班？");
-    h += '<div class="row-2">' + btn("endweek_look", "去看看") + btn("endweek_yes", "下班", "", ' class="btn primary"') + "</div>";
-  } else if (m.type === "menu") {
-    h += '<div class="mhead"><h3>' + T.menu + ' <span class="ver">' + esc(VERSION_SHORT) + '</span></h3><button class="mclose" data-act="close" aria-label="关闭">✕</button></div>';
-    h += '<div class="kv"><span>字号</span><b>' + ({ s: "小", m: "中", l: "大" }[G.font] || "中") + "</b></div>";
-    h += '<div class="tabs"><button data-act="font" data-f="s">小</button><button data-act="font" data-f="m">中</button><button data-act="font" data-f="l">大</button></div>';
-    h += renderSendBox();
-    h += p(T.exportHint, "muted") + btn("download", T.exportDownload, T.exportDownloadSub) + btn("copy", T.exportCopy, T.exportCopySub) + '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>" + btn("restart", T.restart);
-    h += p("版本 " + VERSION_SHORT + "（" + VERSION + "）", "muted ver-line");
+    h += p(L("还有 " + s.ap_left + " 件事没做，确定下班？", "You still have " + s.ap_left + " thing" + (s.ap_left > 1 ? "s" : "") + " you could do. Leave anyway?"));
+    h += '<div class="row-2">' + btn("endweek_look", L("去看看", "Take a look")) + btn("endweek_yes", L("下班", "Leave work"), "", ' class="btn primary"') + "</div>";
+  } else if (m.type === "menu" || m.type === "settings") {
+    h += '<div class="mhead"><h3>' + esc(m.type === "settings" ? T.title2.settings : T.menu) + ' <span class="ver">' + esc(VERSION_SHORT) + '</span></h3><button class="mclose" data-act="close" aria-label="' + esc(T.close) + '">✕</button></div>';
+    h += settingsHtml();
+    if (m.type === "menu" && G.sim) {
+      h += btn("focus", T.card.title, T.card.edit, ' data-obj="card"');
+      h += renderSendBox();
+      h += p(T.exportHint, "muted") + btn("download", T.exportDownload, T.exportDownloadSub) + btn("copy", T.exportCopy, T.exportCopySub) + '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>";
+      h += btn("to_title", L("回到开始页", "Back to title"), L("进度已自动保存，可以从「继续」回来。", "Progress is saved automatically; come back with \"Continue\"."));
+      h += btn("restart", L("放弃这局，重新开始", "Abandon this run and start over"));
+    } else if (m.prev) {
+      h += p(T.exportHint, "muted") + btn("download", T.exportDownload, T.exportDownloadSub) + btn("copy", T.exportCopy, T.exportCopySub) + '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>";
+    }
+    h += p(L("版本 ", "Version ") + VERSION_SHORT + "（" + VERSION + "）", "muted ver-line");
   }
   if (m.msg) h += p(m.msg, "muted");
   if (m.type !== "confirm_end") h += btn("close", T.close);
@@ -1029,10 +1168,207 @@ function renderDebug() {
     "\nqueue=" + JSON.stringify(s.queue.map(function (e) { return e.kind[0] + (e.dtype || e.name || e.who || "") + (e.worsened ? "!" : "") + (e.opp ? "*" : ""); }));
 }
 
+
+// =====================================================================
+// 0.9 新增：设置、存档、细节场景、面试、名片、月报、转世继承
+// =====================================================================
+function settingsHtml() {
+  var h = '<div class="kv"><span>' + esc(L("字号", "Font size")) + "</span><b>" + esc((LANG === "en" ? { s: "Small", m: "Medium", l: "Large" } : { s: "小", m: "中", l: "大" })[G.font] || "") + "</b></div>";
+  h += '<div class="tabs"><button data-act="font" data-f="s">' + esc(L("小", "S")) + '</button><button data-act="font" data-f="m">' + esc(L("中", "M")) + '</button><button data-act="font" data-f="l">' + esc(L("大", "L")) + "</button></div>";
+  h += '<div class="kv"><span>' + esc(T.title2.lang) + "</span><b>" + (LANG === "en" ? "English" : "中文") + "</b></div>";
+  h += '<div class="tabs"><button data-act="lang" data-l="zh" class="' + (LANG === "zh" ? "on" : "") + '">中文</button><button data-act="lang" data-l="en" class="' + (LANG === "en" ? "on" : "") + '">English</button></div>';
+  return h;
+}
+function svgLabels() { return { week: L("周", "WK"), dp: L("首付", "Home"), congrats: L("恭喜升职", "Promoted!"), from: L("— 组里", "— the team") }; }
+
+// ---------- 中途存档：整局（含随机数进度）+ 界面状态；每次渲染后写一次 ----------
+var KEEP_G = ["phase", "stage", "ms", "bankHist", "report", "ended", "weekLog", "startNotes", "startNotesN", "lastVis", "weekendDone", "feedback",
+  "guideDone", "lastEnergyLine", "tiredStreak", "cr", "prof", "dq", "dc", "dWeek", "dLowW", "dWkW", "monthStart", "legacyDone", "unlockedNow", "hiredW", "sendState"];
+function saveRun() {
+  if (!G || !G.sim || Q.nosave) return;
+  var g = {}; KEEP_G.forEach(function (k) { if (G[k] !== undefined) g[k] = G[k]; });
+  try { Store.saveRun({ v: VERSION_SHORT, dd: DD, sim: G.sim.dump(), G: g, seed: G.log.meta.seed, saved: Date.now() }); } catch (e) { /* 存不下就算了，不影响本局 */ }
+}
+function restoreRun() {
+  var r = Store.loadRun(); if (!r || !r.sim) return false;
+  var g = r.G, h = human();
+  var P = profileParams(PARAMS[r.dd] || PARAMS[DD], g.prof && g.prof.major, g.prof && g.prof.company);
+  var sim = Eng.Sim.restore(P, h, r.sim);
+  var log = Store.loadLog();
+  if (!log || !log.meta || log.meta.seed !== r.seed) log = { meta: { game: "再上一次班", version: VERSION, rules: RULES, seed: r.seed, dd: r.dd, restored_without_log: true }, weeks: [], end: null };
+  G = { sim: sim, human: h, modal: null, log: log };
+  KEEP_G.forEach(function (k) { if (g[k] !== undefined) G[k] = g[k]; });
+  G.dq = G.dq || []; G.dc = G.dc || {}; G.dWeek = G.dWeek || {};
+  var byId = {}; sim.queue.forEach(function (e) { byId[e.id] = e; });
+  (G.startNotes || []).forEach(function (n) { if (n.ev && byId[n.ev.id]) n.ev = byId[n.ev.id]; });
+  initUi();
+  uiLog().resumes = (uiLog().resumes || []).concat([{ t: Date.now(), w: sim.w, phase: G.phase }]);
+  if (G.phase === "week") { G.weekStartedAt = Date.now(); G.weekFirstTap = {}; }
+  return true;
+}
+
+// ---------- 细节场景：节奏控制（每周最多 2 个；次要的隔周、周末的隔 3 周），变体轮换，可跳过 ----------
+var SCENE_META = {
+  first_day: { place: "office", cast: ["zhou"], hi: 1 }, obs_talk: { place: "meeting", cast: ["lin"], hi: 1 },
+  obs_success: { place: "meeting", cast: ["lin"], hi: 1 }, obs_fail: { place: "meeting", cast: ["lin"], hi: 1 },
+  promo1: { place: "office", cast: ["lin", "zhou"], hi: 1 }, promo2: { place: "meeting", cast: ["lin"], hi: 1 },
+  chen_help: { place: "corridor", cast: ["chen"], hi: 1 }, chen_steal: { place: "corridor", cast: ["chen"], hi: 1 },
+  chen_block: { place: "office", cast: ["chen"], hi: 1 }, chen_fixed: { place: "corridor", cast: ["chen"], hi: 1 },
+  launch: { place: "meeting", cast: ["lin", "zhou"] }, eval_miss: { place: "meeting", cast: ["lin"] }, team: { place: "office", cast: [] },
+  wk_social: { place: "cafe", cast: ["friend"], wk: 1 }, wk_feast: { place: "cafe", cast: [], wk: 1 }, wk_trip: { place: "outdoor", cast: [], wk: 1 }, wk_family: { place: "home", cast: ["family"], wk: 1, rare: 1 }
+};
+function whoName(w) { return T.detail.who[w] || (T.people.names[w]) || w; }
+function youColor() { return Detail.STYLE_COLORS[cardPrefs().style] || "#5c9bd6"; }
+function queueScene(kind, vars, extra) {
+  if (!kind || !G.sim) return false;
+  var meta = SCENE_META[kind] || {}, w = G.sim.w, wkN = (G.dWeek[w] || 0);
+  if (!meta.hi) {
+    if (wkN >= 2) return false;
+    if (G.dLowW !== undefined && w - G.dLowW < 2) return false;
+    if (meta.wk && G.dWkW !== undefined && w - G.dWkW < (meta.rare ? 4 : 3)) return false;
+  }
+  var vars0 = T.detail.scenes[kind]; if (!vars0) return false;
+  var n = G.dc[kind] || 0, lines = vars0[n % vars0.length];
+  G.dc[kind] = n + 1;
+  lines = lines.map(function (ln) { var who = ln[0] === "sub" && extra && extra.sub ? extra.sub : ln[0]; return [who, fmt(ln[1], vars || {})]; });
+  var cast = (extra && extra.cast) || meta.cast.slice();
+  if (extra && extra.sub && cast.indexOf(extra.sub) < 0) cast.push(extra.sub);
+  G.dq.push({ kind: kind, place: meta.place || "office", cast: cast, lines: lines, i: 0, after: extra && extra.after, focusCast: extra && extra.focusCast, youColor: youColor() });
+  G.dWeek[w] = wkN + 1;
+  if (!meta.hi) G.dLowW = w;
+  if (meta.wk) G.dWkW = w;
+  return true;
+}
+function sceneTriggersWeekStart(s) {
+  if (s.w === 1) queueScene("first_day");
+  (G.startNotes || []).forEach(function (n) {
+    if (n.type === "obs_start") queueScene("obs_talk");
+    else if (n.type === "chen_w6") queueScene(n.tag === "help" ? "chen_help" : n.tag === "steal" ? "chen_steal" : null);
+    else if (n.type === "chen_block") queueScene("chen_block");
+  });
+}
+function sceneTriggersWeekEnd(s, nl0) {
+  var ns = s.notes.slice(nl0), has = function (t) { return ns.filter(function (n) { return n.type === t; })[0]; };
+  var pr = has("promote");
+  if (pr && pr.to === 1) queueScene("promo1");
+  if (pr && pr.to === 2) { queueScene("promo2"); queueInterview(s); }
+  if (has("obs_success")) queueScene("obs_success");
+  if (has("obs_fail")) queueScene("obs_fail");
+  var all = s.notes.filter(function (n) { return n.type === "launch"; });
+  if (all.length) queueScene("launch", { p: projName(s, all[all.length - 1].n - 1) });
+  var em = has("eval_miss");
+  if (em) queueScene("eval_miss", { list: missList(s, em.to === 2 ? s.P.eval2 : s.P.eval1) });
+  var tt = has("team_trouble");
+  if (tt && tt.sub) queueScene("team", {}, { sub: tt.sub });
+}
+function missList(s, e) {
+  var m = [];
+  if (s.completed < e.proj) m.push(T.notes.missing.proj);
+  if (s.recog_count() < e.recog) m.push(recogMissLine(s));
+  if (s.Pr < e.P) m.push(T.notes.missing.P);
+  if (s.C < e.C) m.push(T.notes.missing.C);
+  if (s.S >= e.S) m.push(T.notes.missing.S);
+  var t = m.join(L("；", "; "));
+  return LANG === "en" ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+function queueInterview(s) {
+  var c = s.candidates(), D = T.detail.scenes, lines = D.interview_open.slice();
+  c.forEach(function (x, i) { lines = lines.concat([[x.id, T.people.say[x.pers][i % 2]]]); });
+  lines = lines.concat(D.interview_close);
+  G.dq.push({ kind: "interview", place: "meeting", cast: ["hr"], lines: lines.map(function (l) { return [l[0], l[1]]; }), i: 0, focusCast: true, youColor: youColor() });
+  G.dWeek[s.w] = (G.dWeek[s.w] || 0) + 1;
+  G.hirePick = [];
+}
+function detailDone(skipped) {
+  var d = G.dq.shift();
+  var u = uiLog(); u.details = u.details || []; u.details.push({ w: G.sim ? G.sim.w : 0, kind: d.kind, skipped: !!skipped, at: d.i, of: d.lines.length });
+}
+// ---------- 面试挑人（升小主管后；2–3 人） ----------
+function needHire() { return G.sim && G.sim.level === 2 && !G.sim.hired && G.phase !== "title"; }
+function renderHire() {
+  var s = G.sim, P2 = T.people, pick = G.hirePick || (G.hirePick = []);
+  var h = '<div class="mask"><div class="modal hire"><h3>' + esc(P2.hireTitle) + "</h3>" + p(P2.hireIntro, "muted");
+  s.candidates().forEach(function (x) {
+    var on = pick.indexOf(x.id) >= 0;
+    h += '<button class="cand' + (on ? " on" : "") + '" data-act="hire_pick" data-id="' + x.id + '">' + Detail.avatarSvg(x.id, P2.names[x.id], 40) +
+      '<span class="cb"><b>' + esc(P2.names[x.id]) + "</b> · " + esc(P2.roles[x.role]) + ' <span class="tag">' + esc(P2.pers[x.pers]) + "</span><small>" + esc(P2.persHint[x.pers]) + '</small></span><span class="ck">' + (on ? "☑" : "☐") + "</span></button>";
+  });
+  h += p(fmt(P2.hireCount, { k: pick.length }), "muted");
+  h += '<div class="sheet-actions">' + btn("hire_ok", P2.hireOk, "", ' class="btn primary"', pick.length < 2 || pick.length > 3) + "</div></div></div>";
+  return h;
+}
+function subMood(x, alt) {
+  var s = G.sim, t = s.morale === null ? 1 : tier.Mo(s.morale), arr = alt ? T.people.moodAlt : (T.people.mood[x.pers] || T.people.mood.steady);
+  return fmt(arr[t], { n: T.people.names[x.id] });
+}
+function teamListHtml(s) {
+  if (!s.team || !s.team.length) return p(T.people.teamEmpty, "muted");
+  var seen = {};
+  return '<div class="team">' + s.team.map(function (x) {
+    var alt = !!seen[x.pers]; seen[x.pers] = 1;   // 同性格的第二个人换一句，避免两行一样
+    return '<div class="mate">' + Detail.avatarSvg(x.id, T.people.names[x.id], 38) + '<div><b>' + esc(T.people.names[x.id]) + "</b> · " + esc(T.people.roles[x.role]) + ' <span class="tag">' + esc(T.people.pers[x.pers]) + '</span><p class="muted small">' + esc(subMood(x, alt)) + "</p></div></div>";
+  }).join("") + "</div>";
+}
+// ---------- 名片（弹层；名字、一句话、样式；样式可由前世解锁） ----------
+function cardPrefs() { var pr = Store.loadPrefs(); return Object.assign({ name: "", motto: 0, style: "sky" }, pr.card || {}); }
+function setCardPrefs(o) { var pr = Store.loadPrefs(); pr.card = Object.assign(cardPrefs(), o); Store.savePrefs(pr); }
+function styleUnlocked(st) { if (["paper", "sky", "mint"].indexOf(st) >= 0) return true; var lg = Store.loadLegacy(); return !!(lg && lg.unlocked && lg.unlocked[st]); }
+function cardHtml(s, editable) {
+  var C = T.card, cp = cardPrefs(), name = cp.name || C.defaultName, st = styleUnlocked(cp.style) ? cp.style : "sky", pf = G.prof || {};
+  var hl = [fmt(C.hl.weeks, { w: s.w })];
+  if (s.completed) hl.push(fmt(C.hl.launches, { n: s.completed }));
+  var rec = NPCS.filter(function (n) { return s.r[n] >= s.P.gate_need; }).map(function (n) { return T.npc[n]; });
+  if (rec.length) hl.push(fmt(C.hl.recog, { list: rec.join(L("、", ", ")) }));
+  if (s.team && s.team.length) hl.push(fmt(C.hl.team, { n: s.team.length }));
+  if (s.dp_week !== null) hl.push(C.hl.dp);
+  if (s.housing) hl.push(C.hl.house);
+  var h = '<div class="bizcard st-' + st + '"><div class="bc-top"><span class="bc-firm">' + esc(companyName(pf.firm || 0)) + '</span><span class="bc-lv">' + esc(plateText(s.level)) + "</span></div>";
+  h += '<div class="bc-name">' + esc(name) + '</div><div class="bc-motto">' + esc(C.mottos[cp.motto % C.mottos.length]) + "</div>";
+  h += '<div class="bc-meta">' + esc(C.majorLab + L("：", ": ") + T.create.majors[pf.major || "cs"][0]) + (pf.mbti ? " · " + esc(pf.mbti) : "") + " · " + esc(talName(s.talent)) + "</div>";
+  h += '<div class="bc-hl">' + hl.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div>";
+  if (editable) {
+    h += '<label class="field">' + esc(C.name) + '<input id="cardname" maxlength="14" value="' + esc(cp.name || "") + '" placeholder="' + esc(C.defaultName) + '"></label>';
+    h += '<div class="field">' + esc(C.motto) + '<div class="pills">' + C.mottos.map(function (m, i) { return '<button class="pill' + (cp.motto === i ? " on" : "") + '" data-act="card_motto" data-i="' + i + '">' + esc(m) + "</button>"; }).join("") + "</div></div>";
+    h += '<div class="field">' + esc(C.style) + '<div class="pills">' + Object.keys(C.styles).map(function (k) {
+      var ok = styleUnlocked(k);
+      return '<button class="pill sw st-' + k + (st === k ? " on" : "") + '" data-act="card_style" data-v="' + k + '"' + (ok ? "" : " disabled") + ' title="' + esc(ok ? "" : C.unlockWhy[k]) + '">' + esc(C.styles[k] + (ok ? "" : " 🔒")) + "</button>";
+    }).join("") + "</div></div>";
+  }
+  return h;
+}
+// ---------- 月报（每 4 周，挂在周报上） ----------
+function monthReport(s) {
+  var m = G.monthStart; if (!m || s.w % 4 !== 0) return null;
+  var M = T.month, lines = [], d = s.M - m.M;
+  lines.push(fmt(M.money, { a: moneyNum(m.M), b: moneyNum(s.M), d: (d >= 0 ? "+" : "−") + moneyNum(Math.abs(d)) }));
+  var ln = s.completed - m.completed;
+  lines.push(ln > 0 ? fmt(M.launches, { n: ln }) : M.noLaunch);
+  var best = null; Object.keys(m.acts).forEach(function (k) { if (!best || m.acts[k] > m.acts[best]) best = k; });
+  if (best && T.actName[best]) lines.push(fmt(M.most, { a: T.actName[best] }));
+  if (m.outings) lines.push(fmt(M.outings, { n: m.outings }));
+  var tired = s.E < 30 || s.S >= 60, pool = tired ? M.close.tired : M.close.good;
+  lines.push(pool[Math.floor(s.w / 4) % pool.length]);
+  return { title: fmt(M.title, { m: Math.floor((s.w - 1) / 4) + 1 }), lines: lines };
+}
+// ---------- 转世继承：只有解锁（名片样式 + 前世记录），不带能力和存款 ----------
+function recordLegacy() {
+  if (G.legacyDone) return;
+  var s = G.sim, lg = Store.loadLegacy() || { lives: 0, unlocked: {}, history: [] }, now = [];
+  lg.unlocked = lg.unlocked || {}; lg.history = lg.history || [];
+  function un(k, ok) { if (ok && !lg.unlocked[k]) { lg.unlocked[k] = { w: s.w, at: Date.now() }; now.push(k); } }
+  un("night", s.level >= 1); un("gold", s.level >= 2); un("amber", s.dp_week !== null);
+  lg.lives = (lg.lives || 0) + 1;
+  lg.history.unshift({ lv: s.level, w: s.w, ended: s.ended, dp: s.dp_week !== null, major: (G.prof || {}).major, company: (G.prof || {}).company });
+  lg.history = lg.history.slice(0, 5);
+  Store.saveLegacy(lg);
+  G.legacyDone = true; G.unlockedNow = now;
+  if (G.log.end) G.log.end.legacy = { lives: lg.lives, new_unlocks: now };
+}
+
 // ---------- 输入 ----------
 // ---------- 0.7.2 发送反馈（Web3Forms；页面里不写收件邮箱） ----------
 // 官方免费套餐未公布 JSON 体积上限；付费附件示例按 1MB 校验。邮件网关常见限制更严，这里把整包保守限制在 90KB。超限则先去掉逐次点击时间戳等明细，保留汇总与问卷。
-var FB = createFeedback({ get G() { return G; }, Q: Q, exportText: exportText, uiLog: uiLog, save: save, render: function () { render(); }, flash: function (m) { flash(m); } });
+var FB = createFeedback({ get G() { return G; }, get T() { return T; }, lang: function () { return LANG; }, Q: Q, exportText: exportText, uiLog: uiLog, save: save, render: function () { render(); }, flash: function (m) { flash(m); } });
 var renderSendBox = FB.renderSendBox, postFeedback = FB.postFeedback, shareLog = FB.shareLog;
 
 function surveyWarn() { return G.phase === "end" && T.survey && !surveyFilled().ok ? T.survey.incomplete : ""; }
@@ -1045,7 +1381,7 @@ function copyLog() {
 function flash(msg) { var f = document.createElement("div"); f.className = "flash"; f.textContent = msg; document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1800); }
 function download() {
   var blob = new Blob([exportText()], { type: "application/json" }), a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "再上一次班-日志-" + (G.modal && G.modal.prev ? "上一局" : G.log.meta.seed) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  a.href = URL.createObjectURL(blob); a.download = L("再上一次班-日志-", "one-more-career-log-") + (G.modal && G.modal.prev ? L("上一局", "last-run") : G.log.meta.seed) + ".json"; document.body.appendChild(a); a.click(); a.remove();
   var w = surveyWarn(); if (w) flash(w);
 }
 var lpTimer = null;
@@ -1070,11 +1406,32 @@ document.addEventListener("pointercancel", cancelLp);
 document.addEventListener("click", function (ev) {
 
   var el = ev.target.closest("[data-act]"); if (!el || el.disabled) return;
+  var stopEl = ev.target.closest("[data-stop]"); if (stopEl && stopEl !== el && el.contains(stopEl)) return;   // 点在卡片里（不是按钮）不关闭卡片
   var a = el.getAttribute("data-act"), s = G.sim;
   G.keepScroll = window.scrollY;
   try {
     switch (a) {
       case "start": beginWeek(); render(); break;
+      case "continue": if (restoreRun()) render(); else { G.storeReset = false; render(); } break;
+      case "new_game": if (AUTO || !Store.loadRun() || window.confirm(T.title2.newConfirm)) { startCreate(); render(); } break;
+      case "settings": G.modal = { type: "settings" }; render(); break;
+      case "lang": setLang(el.getAttribute("data-l")); render(); break;
+      case "to_title": G.modal = null; saveRun(); freshG("title"); render(); break;
+      case "cr_major": G.cr.major = el.getAttribute("data-v"); G.cr.step = 1; render(); break;
+      case "cr_mbti": G.cr.mbti[+el.getAttribute("data-i")] = el.getAttribute("data-v"); G.cr.mbtiMode = "pick"; render(); break;
+      case "cr_mbti_random": { var rr2 = new Eng.Mulberry((G.cr.seed * 31 + Date.now()) >>> 0); G.cr.mbti = MBTI_LETTERS.map(function (pr) { return pr[Math.floor(rr2.random() * 2)]; }); G.cr.mbtiMode = "random"; render(); break; }
+      case "cr_mbti_skip": G.cr.mbti = [null, null, null, null]; G.cr.mbtiMode = "skip"; G.cr.step = 2; render(); break;
+      case "cr_mbti_ok": G.cr.step = 2; render(); break;
+      case "cr_company": G.cr.company = el.getAttribute("data-v"); G.cr.step = 3; render(); break;
+      case "cr_send": { var c3 = G.cr, ok = c3.sent.length >= c3.fails; c3.sent.push({ i: c3.sent.length, ok: ok, v: c3.sent.length % 3 }); if (ok) c3.offer = c3.sent.length - 1; render(); break; }
+      case "cr_accept": finishCreate(); render(); break;
+      case "detail_next": { var d0 = G.dq[0]; if (!d0) break; d0.i += 1; if (d0.i >= d0.lines.length) detailDone(false); render(); break; }
+      case "detail_skip": detailDone(true); render(); break;
+      case "hire_pick": { var hid = el.getAttribute("data-id"), hp = G.hirePick || (G.hirePick = []), hx = hp.indexOf(hid); if (hx >= 0) hp.splice(hx, 1); else if (hp.length < 3) hp.push(hid); render(); break; }
+      case "hire_ok": { var team = G.sim.hire(G.hirePick || []); G.hiredW = G.sim.w; G.hirePick = []; uiLog().hire = { w: G.sim.w, ids: team.map(function (x) { return x.id; }), offered: G.sim.candidates().map(function (x) { return x.id; }) }; flash(fmt(T.people.hired, { list: team.map(function (x) { return T.people.names[x.id]; }).join(L("、", ", ")) })); save(); render(); break; }
+      case "card_motto": setCardPrefs({ motto: +el.getAttribute("data-i") }); render(); break;
+      case "card_style": setCardPrefs({ style: el.getAttribute("data-v") }); render(); break;
+      case "rebirth": if (AUTO || G.sendState === "sent" || window.confirm(T.end2.rebirthConfirm)) { Store.savePrevLog(G.log); Store.clearRun(); startCreate(); render(); } break;
       case "project": doAction("project"); break;
       case "manage": doAction("manage"); break;
       case "event": G.human.pickedIds = null; G.modal = { type: "event", sel: {}, pick: s.default_pick().map(function (e) { return e.id; }) }; render(); break;
@@ -1119,6 +1476,7 @@ document.addEventListener("click", function (ev) {
           G.modal = { type: "event", sel: {}, pick: s.default_pick().map(function (e) { return e.id; }) };
         } else {
           G.focus = obj;
+          if (obj === "card") G.modal = null;
           if (obj === "phone" && !G.phoneTab) G.phoneTab = "chat";
         }
         render(); break;
@@ -1137,18 +1495,18 @@ document.addEventListener("click", function (ev) {
       }
       case "guide_skip": G.guideOn = false; G.guideDone = true; uiLog().guide.skipped = true; render(); break;
       case "next": beginWeek(); render(); break;
-      case "toend": G.phase = "end"; render(); break;
+      case "toend": G.phase = "end"; recordLegacy(); save(); render(); break;
       case "menu": G.modal = { type: "menu" }; render(); break;
       case "close": G.modal = null; render(); break;
       case "copy": copyLog(); break;
       case "download": download(); break;
       case "send_feedback": postFeedback(); break;
       case "send_again":
-        if (window.confirm("已经发送过了，确定再发一次吗？")) { G.sendState = "idle"; postFeedback(); }
+        if (window.confirm(L("已经发送过了，确定再发一次吗？", "Already sent. Send again?"))) { G.sendState = "idle"; postFeedback(); }
         break;
       case "share_log": shareLog(); break;
       case "export_prev": G.modal = { type: "menu", prev: true }; render(); break;
-      case "restart": if (G.phase === "end" || window.confirm(T.restartConfirm)) { Store.savePrevLog(G.log); newGame(); render(); } break;
+      case "restart": if (G.phase === "end" || window.confirm(T.restartConfirm)) { Store.savePrevLog(G.log); Store.clearRun(); startCreate(); render(); } break;
     }
   } catch (e) { reportErr(e); }
 });
@@ -1162,6 +1520,7 @@ document.addEventListener("change", function (ev) {
 });
 document.addEventListener("input", function (ev) {
   var el = ev.target; if (el && el.matches && el.matches("textarea.ans[data-qid]")) setSurvey(el.getAttribute("data-qid"), el.value);
+  if (el && el.id === "cardname") { setCardPrefs({ name: el.value.slice(0, 14) }); var nm = document.querySelector(".bizcard .bc-name"); if (nm) nm.textContent = el.value || T.card.defaultName; }
 });
 function reportErr(e) { errors.push(String(e && e.stack || e)); try { G.log.errors = errors.slice(); save(); } catch (x) {} document.title = "ERROR"; var d = document.createElement("div"); d.className = "err"; d.textContent = String(e && e.stack || e); document.body.appendChild(d); }
 window.addEventListener("error", function (e) { reportErr(e.error || e.message); });
@@ -1170,20 +1529,39 @@ window.addEventListener("error", function (e) { reportErr(e.error || e.message);
 var autoPol = !AUTO ? null : Q.autopol === "random" ? new Po.RandomP() : Q.autopol === "projfirst" ? new Po.ProjectFirst({ ot: OT }) : new Po.Balanced({ ot: OT }), autoTimer = null, autoPlan = null;
 function click(sel) { var el = document.querySelector(sel); if (!el) throw new Error("autoplay: 找不到按钮 " + sel); if (el.disabled) throw new Error("autoplay: 按钮不可用 " + sel); el.click(); }
 function sig(s) { return [s.talent, s.E.toFixed(2), s.S.toFixed(2), s.Pr.toFixed(2), s.C.toFixed(2), s.M, s.r.zhou, s.r.lin, s.r.chen, s.progress.toFixed(2), s.completed, s.level, s.log.events_handled, Object.keys(s.owned).length, s.dp_week].join(","); }
+function autoStop() { document.title = "AUTOPLAY_STOP"; AUTO = false; }   // 停下后交给截图脚本手动点，不再自动走
 function autoStep() {
   clearTimeout(autoTimer);
   autoTimer = setTimeout(function () {
     try {
       var s = G.sim;
-      if (G.phase === "intro") return click('[data-act="start"]');
+      if (G.phase === "title") return click('[data-act="new_game"]');
+      if (G.phase === "create") {
+        var c = G.cr;   // 自动试玩走标准开局：计算机 / 跳过 MBTI / 大厂（= 0.8.1 默认局，和引擎对拍一致）
+        if (c.step === 0) return click('[data-act="cr_major"][data-v="' + (Q.major || "cs") + '"]');
+        if (c.step === 1) return click('[data-act="cr_mbti_skip"]');
+        if (c.step === 2) return click('[data-act="cr_company"][data-v="' + (Q.company || "big") + '"]');
+        if (c.step === 3) return click(c.offer === null ? '[data-act="cr_send"]' : '[data-act="cr_accept"]');
+        return click('[data-act="start"]');
+      }
+      if (G.dq && G.dq.length) {
+        if (Q.stopdetail && G.dq[0].kind === Q.stopdetail) { autoStop(); return; }
+        return click(Q.readdetail ? '.detail-actions [data-act="detail_next"]' : '[data-act="detail_skip"]');
+      }
+      if (needHire()) {
+        if (Q.stophire) { autoStop(); return; }
+        var want = autoPol.hire_choice(s, s.candidates()), hp = G.hirePick || [];
+        for (var hi = 0; hi < want.length; hi++) if (hp.indexOf(want[hi]) < 0) return click('[data-act="hire_pick"][data-id="' + want[hi] + '"]');
+        return click('[data-act="hire_ok"]');
+      }
       if (G.phase === "report") {
-        if (Q.stopat && s.w >= +Q.stopat) { document.title = "AUTOPLAY_STOP"; return; }
+        if (Q.stopat && s.w >= +Q.stopat) { autoStop(); return; }
         return click(G.ended ? '[data-act="toend"]' : (s.weekend_pending ? '[data-act="to_weekend"]' : '[data-act="next"]'));
       }
-      if (Q.stopstory && G.phase === "week" && G.feedback.join("").length && s.notes.some(function (n) { return n.type === "story"; }) && !G.modal) { document.title = "AUTOPLAY_STOP"; return; }
+      if (Q.stopstory && G.phase === "week" && G.feedback.join("").length && s.notes.some(function (n) { return n.type === "story"; }) && !G.modal) { autoStop(); return; }
       if (G.phase === "weekend") {
         if (Q.stopwk && s.w < +Q.stopwk) { /* 继续 */ }
-        else if ((Q.stopweekend || Q.stopwkresult) && (Q.stopwkresult ? G.weekendDone : !G.weekendDone)) { document.title = "AUTOPLAY_STOP"; return; }
+        else if ((Q.stopweekend || Q.stopwkresult) && (Q.stopwkresult ? G.weekendDone : !G.weekendDone)) { autoStop(); return; }
         if (G.weekendDone) return click('[data-act="wk_next"]');
         if (s.g("v14", false) && autoPol.shop_choice && !G.outOpen) { var sid = autoPol.shop_choice(s); if (sid && s.buy(sid)) { save(); render(); return; } }
         if (G.autoWcW !== s.w) { G.autoWcW = s.w; G.autoWc = autoPol.weekend_choice ? autoPol.weekend_choice(s) : "rest"; }
@@ -1199,7 +1577,7 @@ function autoStep() {
       }
       if (Q.stopweek && G.phase === "week" && s.w >= +Q.stopweek && (!G.modal || Q.stopmodal) && s.ap_left === (Q.stopmodal ? s.ap_this_week : s.ap_this_week)) {
         if (Q.stopmodal && !G.modal) return click('[data-act="' + Q.stopmodal + '"]');
-        document.title = "AUTOPLAY_STOP"; return;
+        autoStop(); return;
       }
       if (G.modal) {
         var m = G.modal;
@@ -1245,8 +1623,13 @@ function autoStep() {
 }
 
 Store.rotateLastLog();
-newGame();
-G.storeReset = STORE_RESET;
-render();
+(function boot() {
+  var pr = Store.loadPrefs();
+  var lg = Q.lang === "en" || Q.lang === "zh" ? Q.lang : (pr.lang || "zh");
+  LANG = lg; T = TEXTS[lg]; document.documentElement.lang = lg === "en" ? "en" : "zh-CN"; if (lg === "en") document.title = "One More Career · Test build";
+  freshG("title");
+  G.storeReset = STORE_RESET;
+  render();
+})();
 window.__G = function () { return G; };
 window.__fbPayload = function () { return FB.buildMailPayload(); }; // 自测用：查看将要发送的内容（不发送）

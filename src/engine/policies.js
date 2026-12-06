@@ -28,6 +28,11 @@ Base.prototype.chen_choice = function () { return "help"; };
 Base.prototype.wants_overtime = function () { return false; };
 Base.prototype.expense_choice = function (s, ev) { return s.M >= ev.cost ? "pay" : "skip"; };
 Base.prototype.rent_choice = function () { return "accept"; };
+// v1.5：面试挑人（自动策略）：按「士气影响 + 3×帮忙推进」挑前两位，同分按候选顺序
+Base.prototype.hire_choice = function (s, cands) {
+  return cands.map(function (c, i) { return { id: c.id, v: c.mo + 3 * c.out, i: i }; })
+    .sort(function (a, b) { return b.v - a.v || a.i - b.i; }).slice(0, 2).map(function (x) { return x.id; });
+};
 Base.prototype.disturb_choice = function (s) { return (s.E >= 50 && s.S < 50 && s.ap_left >= 1) ? "take" : "pass"; };
 
 function Balanced(o) { o = o || {}; this.ot = !!o.ot; this.keep = o.keep === undefined ? 1500 : o.keep; this.shop_keep = o.shop_keep === undefined ? 2000 : o.shop_keep; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }

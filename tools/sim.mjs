@@ -2,9 +2,10 @@
 // 用法：node tools/sim.mjs [局数=300] [难度=D1] [--json]
 //   例：node tools/sim.mjs 1000        node tools/sim.mjs 300 D2
 // 改参数做对比：node tools/sim.mjs 300 D1 --set rent_up_accept=60 --set e_regen=14
-import { Sim } from "../src/engine/sim.js?v=0.8.1";
-import * as Po from "../src/engine/policies.js?v=0.8.1";
-import { PARAMS } from "../src/content/params.js?v=0.8.1";
+import { Sim } from "../src/engine/sim.js?v=0.9.0";
+import * as Po from "../src/engine/policies.js?v=0.9.0";
+import { PARAMS } from "../src/content/params.js?v=0.9.0";
+import { profileParams, MAJORS, COMPANIES } from "../src/content/profile.js?v=0.9.0";
 
 const args = process.argv.slice(2);
 const N = +(args.find((a) => /^\d+$/.test(a)) || 300);
@@ -12,6 +13,11 @@ const DD = args.find((a) => /^(D1|D2|off)$/.test(a)) || "D1";
 const P = Object.assign({}, PARAMS[DD]);
 args.forEach((a, i) => { if (a === "--set") { const [k, v] = args[i + 1].split("="); if (!(k in P)) console.error("警告：参数 " + k + " 不存在（拼写？）"); P[k] = JSON.parse(v); } });
 
+// 0.9 开局：--major=cs|math|arts --company=big|startup|stable；--mix = 每局按种子轮换 9 种组合（近似真人各种选法）
+const optv = (k) => { const a = args.find((x) => x.startsWith("--" + k + "=")); return a ? a.split("=")[1] : null; };
+const MAJ = optv("major") || "cs", COM = optv("company") || "big", MIX = args.includes("--mix");
+const MK = Object.keys(MAJORS), CK = Object.keys(COMPANIES);
+const profP = (seed) => MIX ? profileParams(P, MK[seed % 3], CK[Math.floor(seed / 3) % 3]) : profileParams(P, MAJ, COM);
 const KEEP = process.env.KEEP ? JSON.parse(process.env.KEEP) : undefined;   // 调参用：KEEP='{"keep":2000,"shop_keep":1800}'
 const GOAL = +((args.find((a) => a.startsWith("--goal=")) || "").slice(7)) || P.dp_goal || 5000;
 const hard = () => { const p = new Po.Noisy(0.2); p.inner.rest_E = 15; p.inner.rest_S = 72; return p; };  // 近似真人测试者：两成随手点、透支或压力≥72 才休息
@@ -28,7 +34,7 @@ for (const [name, mk] of Object.entries(POLS)) {
   const obs = [], l1 = [], l2 = [], sick = [], minM = [], finM = [], zero = [], tight = [], rent = [], dft = [], late9 = [], wsp = [], bought = [], dpHit = [], peakHit = [], dpWk = [], outs = [], shopSp = [];
   let late = 0;
   for (let seed = 1; seed <= N; seed++) {
-    const s = new Sim(P, mk(), { seed, weeks: 20 });
+    const s = new Sim(profP(seed), mk(), { seed, weeks: 20 });
     let mM = Infinity, prevM = P.m_start, peak = 0;
     for (let w = 1; w <= 20; w++) {
       s.w = w; s.start_week();
@@ -68,7 +74,7 @@ for (const [name, mk] of Object.entries(POLS)) {
 const ms = Date.now() - t0;
 if (args.includes("--json")) console.log(JSON.stringify({ dd: DD, n: N, rows, ms }, null, 1));
 else {
-  console.log(`== ${P.name}  每策略 ${N} 局`);
+  console.log(`== ${P.name}  每策略 ${N} 局  开局 ${MIX ? "9 种组合轮换" : MAJ + "/" + COM}`);
   for (const r of rows) console.log(` ${r.name.padEnd(8)} 精力[${r.E}] 压力[${r.S}]\n          ${r.q} ${r.obs} ${r.lv}\n          ${r.money}\n          ${r.money2}`);
   console.log(`用时 ${ms} ms（${4 * N} 局 / ${totalWeeks} 周，约 ${Math.round((4 * N) / (ms / 1000))} 局/秒）`);
 }
