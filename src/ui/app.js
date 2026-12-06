@@ -757,8 +757,10 @@ function renderFocusCard() {
         body += '<div class="chat"><div class="av" style="background:' + colors[n] + '">' + esc(T.npc[n].slice(0, 1)) + '</div><div><div class="who">' + esc(T.npc[n]) + " · " + esc(vis(s).rel[n]) + '</div><div class="bub">' + esc(relTone(n, s)) + "</div></div></div>";
         if (s.ap_left > 0) body += btn("do_interact", L("和" + T.npc[n] + "聊聊", "Talk to " + T.npc[n]), npcRole(n), ' data-npc="' + n + '"');
       });
+      var seenP = {};
       (s.team || []).forEach(function (x) {
-        body += '<div class="chat">' + Detail.avatarSvg(x.id, T.people.names[x.id], 34) + '<div><div class="who">' + esc(T.people.names[x.id]) + " · " + esc(T.people.roles[x.role]) + '</div><div class="bub">' + esc(subMood(x)) + "</div></div></div>";
+        var altP = !!seenP[x.pers]; seenP[x.pers] = 1;
+        body += '<div class="chat">' + Detail.avatarSvg(x.id, T.people.names[x.id], 34) + '<div><div class="who">' + esc(T.people.names[x.id]) + " · " + esc(T.people.roles[x.role]) + '</div><div class="bub">' + esc(subMood(x, altP)) + "</div></div></div>";
       });
       body += '<div class="chat"><div class="av" style="background:#8a7a62">' + esc(L("家", "♥")) + '</div><div><div class="who">' + esc(L("家人", "Family")) + '</div><div class="bub">' + esc(L("周末记得吃饭，别总点外卖。", "Remember to eat properly this weekend. Not takeout again.")) + "</div></div></div>";
       var chain = s.queue.filter(function (e) { return e.kind === "chain"; })[0];
@@ -1295,14 +1297,16 @@ function renderHire() {
   h += '<div class="sheet-actions">' + btn("hire_ok", P2.hireOk, "", ' class="btn primary"', pick.length < 2 || pick.length > 3) + "</div></div></div>";
   return h;
 }
-function subMood(x) {
-  var s = G.sim, t = s.morale === null ? 1 : tier.Mo(s.morale), arr = T.people.mood[x.pers] || T.people.mood.steady;
+function subMood(x, alt) {
+  var s = G.sim, t = s.morale === null ? 1 : tier.Mo(s.morale), arr = alt ? T.people.moodAlt : (T.people.mood[x.pers] || T.people.mood.steady);
   return fmt(arr[t], { n: T.people.names[x.id] });
 }
 function teamListHtml(s) {
   if (!s.team || !s.team.length) return p(T.people.teamEmpty, "muted");
+  var seen = {};
   return '<div class="team">' + s.team.map(function (x) {
-    return '<div class="mate">' + Detail.avatarSvg(x.id, T.people.names[x.id], 38) + '<div><b>' + esc(T.people.names[x.id]) + "</b> · " + esc(T.people.roles[x.role]) + ' <span class="tag">' + esc(T.people.pers[x.pers]) + '</span><p class="muted small">' + esc(subMood(x)) + "</p></div></div>";
+    var alt = !!seen[x.pers]; seen[x.pers] = 1;   // 同性格的第二个人换一句，避免两行一样
+    return '<div class="mate">' + Detail.avatarSvg(x.id, T.people.names[x.id], 38) + '<div><b>' + esc(T.people.names[x.id]) + "</b> · " + esc(T.people.roles[x.role]) + ' <span class="tag">' + esc(T.people.pers[x.pers]) + '</span><p class="muted small">' + esc(subMood(x, alt)) + "</p></div></div>";
   }).join("") + "</div>";
 }
 // ---------- 名片（弹层；名字、一句话、样式；样式可由前世解锁） ----------

@@ -33,6 +33,7 @@ const ZH = {
       picky: ["「我会把边界条件都测一遍。有时候会和开发吵起来，但都是对事不对人。」", "「我看了你们的接口文档，有三处和实际返回不一致。我列出来了。」"],
       cheerful: ["「我上份工作最大的收获？学会了上线失败的时候先去买奶茶。」", "「压力大的时候我会讲冷笑话。你要不要先听一个？」"]
     },
+    moodAlt: ["{n}这几天话少了，消息回得也慢。", "{n}按部就班地干着，偶尔抬头跟你对一下进度。", "{n}主动把下周的活也排好了，看起来干得挺起劲。"],
     mood: {
       steady: ["{n}这两天话更少了，提交记录也稀了。", "{n}按部就班，活一件没落下。", "{n}主动把下周的排期也理好了。"],
       driven: ["{n}憋着一股气，像是觉得自己被埋没了。", "{n}催你要更难的活。", "{n}这周又提前提测了，眼睛发亮。"],
@@ -159,6 +160,7 @@ const EN = {
       picky: ["\"I test every edge case. Sometimes I end up arguing with the devs, but it's about the work, never the person.\"", "\"I read your API docs. Three places don't match what the API actually returns. I listed them.\""],
       cheerful: ["\"Biggest thing I learned at my last job? When a launch fails, go get bubble tea first.\"", "\"When things get stressful, I tell terrible jokes. Want to hear one now?\""]
     },
+    moodAlt: ["{n} has gone quiet lately and is slow to answer messages.", "{n} is plugging away, looking up now and then to sync with you.", "{n} already lined up next week's work — clearly in the zone."],
     mood: {
       steady: ["{n} has gone quieter lately, and the commits have thinned out.", "{n} is plugging along; nothing's slipped.", "{n} went ahead and sorted out next week's schedule too."],
       driven: ["{n} seems to be stewing, like they feel overlooked.", "{n} keeps asking you for harder work.", "{n} handed off to QA early again this week, eyes shining."],
@@ -227,13 +229,13 @@ const EN = {
     styles: { paper: "Paper", sky: "Clear sky", mint: "Mint", night: "Night flight", gold: "Gold trim", amber: "Amber" },
     unlockWhy: { night: "Unlocks when you start owning features", gold: "Unlocks when you become a team lead", amber: "Unlocks when you save a down payment" },
     plate: ["Software Engineer", "Senior Software Engineer", "Team Lead (trial)"],
-    hl: { weeks: "Week {w}", launches: "Shipped {n}×", recog: "Backed by {list}", team: "Leading {n}", dp: "Down payment saved", house: "Found a decent place" },
+    hl: { weeks: "Week {w}", launches: "Shipped: {n}", recog: "Backed by {list}", team: "Leading {n}", dp: "Down payment saved", house: "Found a decent place" },
     majorLab: "Major", companyLab: "Company", mbtiLab: "Type"
   },
   month: {
     title: "Month {m} · Monthly report",
     money: "Savings this month: {a} → {b} ({d}).",
-    launches: "You shipped {n}× this month.", noLaunch: "Nothing shipped this month yet.",
+    launches: "Features shipped this month: {n}.", noLaunch: "Nothing shipped this month yet.",
     most: "Where most of your time went: {a}.",
     outings: "Weekends you spent money going out: {n}.",
     close: { good: ["All in all, a steady month.", "Looking back, this month went better than you expected."], tired: ["This month ran you down. Leave yourself some slack next month.", "You were wound tight all month. Remember to schedule some rest, too."] }
