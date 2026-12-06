@@ -1,12 +1,14 @@
 /* 反馈发送：把问卷摘要 + 日志 JSON 经 Web3Forms 发给开发者。页面和仓库里都不写收件邮箱；
  * Access Key 在 index.html 的 WEB3FORMS_KEY（Web3Forms 的 key 本来就设计成可以放在前端）。
  * ?mocksend=ok|fail 只模拟结果，不真发。 */
-import { VERSION, VERSION_SHORT } from "../version.js?v=0.8.1";
-import T from "../content/text_zh.js?v=0.8.1";
-import { fmt, esc, btn, p } from "../ui/util.js?v=0.8.1";
+import { VERSION, VERSION_SHORT } from "../version.js?v=0.9.0";
+import T from "../content/text_zh.js?v=0.9.0";
+import { fmt, esc, btn, p } from "../ui/util.js?v=0.9.0";
 
-/** ctx: { G (getter), Q, exportText(), uiLog(), save(), render(), flash(msg) } */
+/** ctx: { G (getter), T (getter, 当前语言包), lang(), Q, exportText(), uiLog(), save(), render(), flash(msg) }
+ * 邮件标题和摘要固定用中文（收件筛选按标题），界面按当前语言。 */
 export function createFeedback(ctx) {
+  function L(zh, en) { return ctx.lang && ctx.lang() === "en" ? en : zh; }
   var WEB3_URL = "https://api.web3forms.com/submit";
   var WEB3_PLACEHOLDER = "PASTE_KEY_HERE";
   var WEB3_MAX = 90 * 1024;
@@ -21,8 +23,9 @@ export function createFeedback(ctx) {
   function weeksReached() { return (ctx.G.log.weeks && ctx.G.log.weeks.length) || (ctx.G.sim ? ctx.G.sim.w : 0); }
   function feedbackSummary() {
     var lines = ["再上一次班 测试反馈", "版本：" + VERSION, "测试者：" + testerId(), "种子：" + (ctx.G.log.meta && ctx.G.log.meta.seed), "结局：" + endingLabel() + "（" + endingKey() + "）", "进行周数：" + weeksReached(), "", "问卷："];
-    var sv = ctx.G.log.survey || {}, i;
-    ((T.survey && T.survey.q) || []).forEach(function (q) { var v = sv[q.id]; lines.push(q.id + "：" + (v != null && String(v).trim() !== "" ? String(v) : "（未填）")); });
+    var sv = ctx.G.log.survey || {}, i, m0 = ctx.G.log.meta || {};
+    lines.splice(6, 0, "语言：" + (ctx.lang ? ctx.lang() : "zh") + "　开局：" + JSON.stringify({ major: m0.major, company: m0.company, mbti: m0.mbti, fails: m0.resume_fails }));
+    ((ctx.T.survey && ctx.T.survey.q) || []).forEach(function (q) { var v = sv[q.id]; lines.push(q.id + "：" + (v != null && String(v).trim() !== "" ? String(v) : "（未填）")); });
     return lines.join("\n");
   }
   function trimLogForMail(log) {
@@ -82,14 +85,14 @@ export function createFeedback(ctx) {
     var st = ctx.G.sendState || "idle";
     var h = '<div class="sendbox">';
     if (st === "sent") {
-      h += p("已发送，谢谢！", "send-ok");
-      h += btn("send_again", "再次发送");
+      h += p(L("已发送，谢谢！", "Sent — thank you!"), "send-ok");
+      h += btn("send_again", L("再次发送", "Send again"));
     } else if (st === "sending") {
-      h += '<button class="btn primary" disabled>正在发送…</button>';
+      h += '<button class="btn primary" disabled>' + L("正在发送…", "Sending…") + "</button>";
     } else {
-      h += btn("send_feedback", "发送反馈给开发者", "填完问卷后点一下即可，不用再自己发文件。", ' class="btn primary"');
+      h += btn("send_feedback", L("发送反馈给开发者", "Send feedback to the developer"), L("填完问卷后点一下即可，不用再自己发文件。", "Tap once after the survey — no need to send any files yourself."), ' class="btn primary"');
       if (st === "failed" || st === "fallback") {
-        h += p(ctx.G.sendNote || "现在还不能直接发到邮箱，请用下面任一方式把日志发出去。", "badtxt");
+        h += p(ctx.G.sendNote || L("现在还不能直接发到邮箱，请用下面任一方式把日志发出去。", "Can't send by email right now. Please send the log another way below."), "badtxt");
         h += sendFallbacks();
       }
     }
@@ -98,9 +101,9 @@ export function createFeedback(ctx) {
   }
   function sendFallbacks() {
     var h = '<div class="send-fallbacks">';
-    if (typeof navigator.share === "function") h += btn("share_log", "用系统分享发出去（可用邮件）", "iPhone 上一般会打开分享菜单，可选邮件。");
-    h += btn("download", "下载日志文件");
-    h += btn("copy", "复制日志文本");
+    if (typeof navigator.share === "function") h += btn("share_log", L("用系统分享发出去（可用邮件）", "Share via your phone (email works)"), L("iPhone 上一般会打开分享菜单，可选邮件。", "On iPhone this opens the share sheet; pick Mail."));
+    h += btn("download", L("下载日志文件", "Download log file"));
+    h += btn("copy", L("复制日志文本", "Copy log text"));
     h += "</div>";
     return h;
   }
@@ -109,9 +112,9 @@ export function createFeedback(ctx) {
     var file, data = { title: name, text: "再上一次班测试日志" };
     try { file = new File([text], name, { type: "application/json" }); } catch (e) { file = null; }
     var go = function (payload) {
-      return navigator.share(payload).then(function () { ctx.flash("已打开分享菜单"); recordSend({ ok: true, via: "share" }); }).catch(function (e) {
+      return navigator.share(payload).then(function () { ctx.flash(L("已打开分享菜单", "Share sheet opened")); recordSend({ ok: true, via: "share" }); }).catch(function (e) {
         if (e && e.name === "AbortError") return;
-        ctx.flash("分享没成功，请改用下载或复制。");
+        ctx.flash(L("分享没成功，请改用下载或复制。", "Sharing didn't work. Please download or copy instead."));
         recordSend({ ok: false, via: "share", err: String(e && e.message || e) });
       });
     };
@@ -127,13 +130,13 @@ export function createFeedback(ctx) {
     if (ctx.G.sendState === "sent") return;
     if (!keyConfigured() && !ctx.Q.mocksend) {
       ctx.G.sendState = "fallback";
-      ctx.G.sendNote = "当前还不能直接发到邮箱，请用下面任一方式把日志发出去。";
+      ctx.G.sendNote = L("当前还不能直接发到邮箱，请用下面任一方式把日志发出去。", "Can't send by email right now. Please send the log another way below.");
       recordSend({ ok: false, via: "placeholder" });
       ctx.render();
       return;
     }
     var payload;
-    try { payload = buildMailPayload(); } catch (e) { ctx.G.sendState = "failed"; ctx.G.sendNote = "准备日志时出错。"; recordSend({ ok: false, via: "build", err: String(e) }); ctx.render(); return; }
+    try { payload = buildMailPayload(); } catch (e) { ctx.G.sendState = "failed"; ctx.G.sendNote = L("准备日志时出错。", "Something went wrong preparing the log."); recordSend({ ok: false, via: "build", err: String(e) }); ctx.render(); return; }
     ctx.G.sendState = "sending";
     ctx.render();
     var mock = ctx.Q.mocksend;
@@ -148,13 +151,13 @@ export function createFeedback(ctx) {
         recordSend({ ok: true, via: mock ? "mock" : "web3forms", trimmed: payload.log_trimmed, bytes: payload.log_bytes });
       } else {
         ctx.G.sendState = "failed";
-        ctx.G.sendNote = "发送没成功" + (x.j && x.j.message ? "（" + x.j.message + "）" : "") + "。请用下面的方式把日志发出去。";
+        ctx.G.sendNote = L("发送没成功", "Sending failed") + (x.j && x.j.message ? " (" + x.j.message + ")" : "") + L("。请用下面的方式把日志发出去。", ". Please send the log another way below.");
         recordSend({ ok: false, via: mock ? "mock" : "web3forms", trimmed: payload.log_trimmed, bytes: payload.log_bytes, err: (x.j && x.j.message) || ("http " + (x.res && x.res.status)) });
       }
       ctx.render();
     }).catch(function (e) {
       ctx.G.sendState = "failed";
-      ctx.G.sendNote = "发送没成功（网络或接口不可用）。请用下面的方式把日志发出去。";
+      ctx.G.sendNote = L("发送没成功（网络或接口不可用）。请用下面的方式把日志发出去。", "Sending failed (network or service unavailable). Please send the log another way below.");
       recordSend({ ok: false, via: mock ? "mock" : "web3forms", err: String(e && e.message || e) });
       ctx.render();
     });

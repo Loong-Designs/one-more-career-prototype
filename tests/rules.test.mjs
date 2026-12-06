@@ -1,8 +1,8 @@
 // v1.4 规则小测：搬家重算房租、花钱选项分档、持久物品、首付。用法：node tests/rules.test.mjs
 import assert from "node:assert/strict";
-import { Sim } from "../src/engine/sim.js?v=0.8.1";
-import * as Po from "../src/engine/policies.js?v=0.8.1";
-import { PARAMS } from "../src/content/params.js?v=0.8.1";
+import { Sim } from "../src/engine/sim.js?v=0.9.0";
+import * as Po from "../src/engine/policies.js?v=0.9.0";
+import { PARAMS } from "../src/content/params.js?v=0.9.0";
 
 const mk = (seed = 1) => { const s = new Sim(PARAMS.D1, new Po.Balanced(), { seed, weeks: 20 }); s.w = 1; s.start_week(); s.begin_play(); return s; };
 let n = 0; const ok = (name, f) => { f(); n++; };
@@ -46,5 +46,28 @@ ok("首付：存款到目标就算攒够，之后花掉也不撤销，也不扣�
   const s = mk(); s.M = PARAMS.D1.dp_goal; s.check_dp();
   assert.equal(s.dp_week, 1); assert.equal(s.M, PARAMS.D1.dp_goal);
   s.M = 0; s.w = 5; s.check_dp(); assert.equal(s.dp_week, 1);
+});
+ok("0.9 存档：中途 dump → JSON → restore 后继续，结果与不中断完全一致（含随机数进度）", () => {
+  const step = (s, w) => { s.w = w; s.start_week(); s.play_week(); s.end_week(); const e = s.check_end(); if (!e) { s.joy_week(); s.weekend_scene(); } return e; };
+  for (let seed = 1; seed <= 40; seed++) {
+    const a = new Sim(PARAMS.D1, new Po.Balanced(), { seed, weeks: 20 }); a.run();
+    let b = new Sim(PARAMS.D1, new Po.Balanced(), { seed, weeks: 20 }), w = 1, ended = false;
+    for (; w <= 20 && !ended; w++) {
+      ended = step(b, w);
+      if (w === 6 || w === 13) b = Sim.restore(PARAMS.D1, new Po.Balanced(), JSON.parse(JSON.stringify(b.dump())));
+    }
+    if (b.ended === null) b.ended = "window_end";
+    assert.equal(JSON.stringify(b.snap()), JSON.stringify(a.snap()), "seed " + seed);
+    assert.equal(b.ended, a.ended); assert.deepEqual(b.team.map((x) => x.id), a.team.map((x) => x.id));
+  }
+});
+ok("0.9 面试：5 个候选人、每局固定；只能招 2–3 人；招 3 人士气略低", () => {
+  const s = mk(7); s.level = 2;
+  const c1 = s.candidates().map((x) => x.id), c2 = s.candidates().map((x) => x.id);
+  assert.equal(c1.length, 5); assert.deepEqual(c1, c2);
+  const s2 = mk(7); s2.level = 2; s2.morale = 60; s2.hire(c1.slice(0, 2));
+  const s3 = mk(7); s3.level = 2; s3.morale = 60; s3.hire(c1.slice(0, 3));
+  assert.equal(s2.team.length, 2); assert.equal(s3.team.length, 3); assert.ok(s3.team_out > s2.team_out);
+  assert.equal(s2.hired, true);
 });
 console.log(`规则小测 ${n} 项通过`);

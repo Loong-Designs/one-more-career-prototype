@@ -217,3 +217,66 @@ p.small{font-size:12px;margin:2px 0 4px}
 .dpbox{margin:8px 0 10px;padding:8px 10px;background:#f4f9f6;border-radius:10px}
 .dpbar{height:10px;border-radius:6px;background:#dde8e1;overflow:hidden;margin:6px 0}
 .dpbar i{display:block;height:100%;background:#6aa7d8;border-radius:6px}
+
+/* ---------- 0.9：开始页 / 角色创建 / 名片 / 面试 / 组员 / 月报 / 继承 / 细节场景 ---------- */
+.title-page{padding-top:28px}
+.title-hero{text-align:center;padding:26px 8px 18px}
+.title-hero .tt{font-size:30px;font-weight:800;letter-spacing:2px;color:#3a332c}
+.title-hero .ts{font-size:14px;color:#8a7d70;margin-top:4px}
+.title-hero .tl{color:#6d6258;font-size:15px;margin:14px 0 0}
+.langrow{display:flex;align-items:center;gap:8px;margin:12px 0;color:#666;font-size:14px}
+.pill{border:1px solid #d6d6d6;background:#fff;border-radius:999px;padding:7px 14px;font-size:15px;min-height:38px;color:#333}
+.pill.on{border-color:#2d6cdf;background:#eaf1ff;color:#2d6cdf;font-weight:600}
+.pill:disabled{opacity:.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mbti{display:flex;justify-content:center;gap:10px;margin:10px 0}
+.mbrow{display:flex;flex-direction:column;gap:6px}
+.mbrow .pill{min-width:46px;font-weight:700}
+.row-3{display:flex;gap:6px}
+.row-3 .btn{text-align:center;padding:10px 6px;font-size:15px}
+.resume .rs{border-radius:10px;padding:8px 10px;margin:6px 0}
+.resume .rs.no{background:#f6f3ef}
+.resume .rs.ok{background:#eef7ee;border:1px solid #cfe7cf}
+.small{font-size:13px}
+.memory{font-style:italic}
+.bizcard{border-radius:12px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.12);background:#fffdf7;color:#3a332c;border:1px solid #e9e1d4}
+.bizcard .bc-top{display:flex;justify-content:space-between;font-size:12px;color:inherit;opacity:.75;gap:8px}
+.bizcard .bc-name{font-size:22px;font-weight:800;margin:10px 0 2px}
+.bizcard .bc-motto{font-size:14px;opacity:.85}
+.bizcard .bc-meta{font-size:12px;opacity:.7;margin-top:8px}
+.bizcard .bc-hl{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.bizcard .bc-hl span{font-size:12px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.06)}
+.st-paper{background:#fffdf7;color:#3a332c}
+.st-sky{background:linear-gradient(135deg,#eaf3ff,#fff);color:#23456e;border-color:#cfe0f5}
+.st-mint{background:linear-gradient(135deg,#e8f7ef,#fff);color:#1f5a3e;border-color:#cbe8d7}
+.st-night{background:linear-gradient(135deg,#27304a,#3c4766);color:#eef1ff;border-color:#27304a}
+.st-gold{background:linear-gradient(135deg,#fff4d6,#f3d98f);color:#5a4210;border-color:#e6c56a}
+.st-amber{background:linear-gradient(135deg,#ffe8d6,#f7b98a);color:#6a3410;border-color:#f0a874}
+.bizcard.st-night .bc-hl span{background:rgba(255,255,255,.14)}
+.pill.sw.st-night,.pill.sw.st-gold,.pill.sw.st-amber,.pill.sw.st-sky,.pill.sw.st-mint{border-width:2px}
+.field{display:block;margin:10px 0;font-size:14px;color:#666}
+.field input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:16px;padding:9px 10px;border:1px solid #d6d6d6;border-radius:8px}
+.cand{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #ddd;background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:15px;color:#222}
+.cand.on{border-color:#2d6cdf;background:#f3f7ff}
+.cand .cb{flex:1;min-width:0}
+.cand .cb small{display:block;color:#888;font-size:13px;margin-top:2px}
+.cand .ck{font-size:20px;color:#2d6cdf}
+.avatar{flex:none;border-radius:50%}
+.modal.hire{max-height:90vh}
+.team .mate{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.team .mate p{margin:2px 0 0}
+.monthbox{background:#fff8ec;border:1px solid #f0dfbf;border-radius:12px;padding:10px 12px;margin:10px 0}
+.monthbox h3{margin:0 0 6px;font-size:15px;color:#8a5a12}
+.card.carry{background:#f6f2ff;border:1px solid #e1d8f7}
+.ver-line{text-align:center;margin-top:18px}
+.btn.ghost{background:transparent;border-color:rgba(0,0,0,.18);text-align:center}
+.detail-layer{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#2b2622}
+.detail-stage{flex:1 1 auto;min-height:0;overflow:hidden}
+.detail-stage svg{display:block;width:100%;height:100%}
+.detail-box{flex:none;background:#fffdf8;border-radius:16px 16px 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));font-size:var(--fs,16px);box-shadow:0 -6px 18px rgba(0,0,0,.2)}
+.detail-who{font-size:13px;font-weight:700;color:#8a5a12;margin-bottom:2px}
+.detail-box p{margin:2px 0 8px;min-height:3em;line-height:1.5}
+.detail-actions{display:flex;gap:8px}
+.detail-actions .btn{margin:0;text-align:center}
+.detail-actions .btn.ghost{flex:0 0 34%}
+.detail-dots{text-align:center;color:#b0a597;letter-spacing:3px;font-size:12px;margin-top:6px}

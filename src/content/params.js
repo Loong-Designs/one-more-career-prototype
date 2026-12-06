@@ -1,7 +1,8 @@
 /* 数值参数（规则 v1.4）。原由 Python 模拟器导出，0.8 起这里就是唯一来源，直接改这里。
  * 金额已是真实金额（×10 后）。D1 = 默认（轻度动态难度）；D2 = 动态难度更强；off = 关闭动态难度（对照用）。
- * 改完跑 tests/run_all.sh；数值有意改变时更新 tests/golden_v14.json（见 README）。 */
-import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.8.1";
+ * 改完跑 tests/run_all.sh；数值有意改变时更新 tests/golden_v15.json（见 README）。 */
+import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.9.0";
+import { CANDIDATES } from "./profile.js?v=0.9.0";
 
 const BASE = {
   name: "v1.4-D1",
@@ -241,6 +242,13 @@ const BASE = {
   tight_M: 300,
   a3_cutoff: 16,
   weeks: 20,
+  // v1.5 下属面试：候选 5 人，挑 2–3 人
+  cand_pool: CANDIDATES,
+  cand_n: 5,
+  hire_min: 2,
+  hire_max: 3,
+  hire3_mo: 4,
+  team_out_k: 1,
   ev_pool: EV_POOL,
   joy_pool: JOY_POOL,
   story_pool: STORY_POOL,

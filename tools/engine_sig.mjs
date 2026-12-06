@@ -1,7 +1,7 @@
 // 引擎直接跑一局（与界面自动试玩同策略），输出与界面 AUTOTEST 同格式的签名。ui_vs_engine.sh 用。
-import { Sim } from "../src/engine/sim.js?v=0.8.1";
-import * as Po from "../src/engine/policies.js?v=0.8.1";
-import { PARAMS } from "../src/content/params.js?v=0.8.1";
+import { Sim } from "../src/engine/sim.js?v=0.9.0";
+import * as Po from "../src/engine/policies.js?v=0.9.0";
+import { PARAMS } from "../src/content/params.js?v=0.9.0";
 const seed = +process.argv[2], q = new URLSearchParams(process.argv[3] || "");
 const dd = q.get("dd") || "D1", ot = q.get("ot") === "1";
 const pol = q.get("autopol") === "projfirst" ? new Po.ProjectFirst({ ot }) : new Po.Balanced({ ot });
