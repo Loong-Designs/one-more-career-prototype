@@ -10,6 +10,8 @@
 
 ```
 index.html              入口：样式 + src/main.js（都带 ?v=版本 防缓存混用）
+docs/
+  scene_design.md       场景设计（只保留最新版本）
 src/
   version.js            版本号唯一来源
   main.js               模块入口
@@ -41,6 +43,10 @@ tests/
   golden_v14.json
   run_all.sh            全部自测
 ```
+
+## 设计文档
+
+- [场景设计](docs/scene_design.md)：主场景、细节场景、跳转和实现状态（相对当前版本）。只保留最新版本。
 
 ## 本地运行
 
