@@ -903,6 +903,7 @@ function render() {
   else if (G.phase === "weekend") h = renderHomeScene();
   else if (G.phase === "end") h = renderEnd();
   if (G.modal) h += renderModal();
+  else if (G.focus === "card" && G.sim && G.phase !== "week") h += renderFocusCard();   // 名片在周报/周末/结束页也能从菜单打开
   if (G.sim && G.dq && G.dq.length) h += Detail.renderDetail(G.dq[0], whoName, { skip: T.detail.skip, next: T.detail.next, done: T.detail.done });
   else if (needHire()) h += renderHire();
   if (errors.length) h += '<div class="err">' + esc(L("出错了（请把日志导出发回）：", "Something went wrong (please export the log and send it back):")) + "<br>" + esc(errors.join("\n")) + "</div>";
@@ -1471,6 +1472,7 @@ document.addEventListener("click", function (ev) {
           G.modal = { type: "event", sel: {}, pick: s.default_pick().map(function (e) { return e.id; }) };
         } else {
           G.focus = obj;
+          if (obj === "card") G.modal = null;
           if (obj === "phone" && !G.phoneTab) G.phoneTab = "chat";
         }
         render(); break;
@@ -1523,6 +1525,7 @@ window.addEventListener("error", function (e) { reportErr(e.error || e.message);
 var autoPol = !AUTO ? null : Q.autopol === "random" ? new Po.RandomP() : Q.autopol === "projfirst" ? new Po.ProjectFirst({ ot: OT }) : new Po.Balanced({ ot: OT }), autoTimer = null, autoPlan = null;
 function click(sel) { var el = document.querySelector(sel); if (!el) throw new Error("autoplay: 找不到按钮 " + sel); if (el.disabled) throw new Error("autoplay: 按钮不可用 " + sel); el.click(); }
 function sig(s) { return [s.talent, s.E.toFixed(2), s.S.toFixed(2), s.Pr.toFixed(2), s.C.toFixed(2), s.M, s.r.zhou, s.r.lin, s.r.chen, s.progress.toFixed(2), s.completed, s.level, s.log.events_handled, Object.keys(s.owned).length, s.dp_week].join(","); }
+function autoStop() { document.title = "AUTOPLAY_STOP"; AUTO = false; }   // 停下后交给截图脚本手动点，不再自动走
 function autoStep() {
   clearTimeout(autoTimer);
   autoTimer = setTimeout(function () {
@@ -1538,23 +1541,23 @@ function autoStep() {
         return click('[data-act="start"]');
       }
       if (G.dq && G.dq.length) {
-        if (Q.stopdetail && G.dq[0].kind === Q.stopdetail) { document.title = "AUTOPLAY_STOP"; return; }
+        if (Q.stopdetail && G.dq[0].kind === Q.stopdetail) { autoStop(); return; }
         return click(Q.readdetail ? '.detail-actions [data-act="detail_next"]' : '[data-act="detail_skip"]');
       }
       if (needHire()) {
-        if (Q.stophire) { document.title = "AUTOPLAY_STOP"; return; }
+        if (Q.stophire) { autoStop(); return; }
         var want = autoPol.hire_choice(s, s.candidates()), hp = G.hirePick || [];
         for (var hi = 0; hi < want.length; hi++) if (hp.indexOf(want[hi]) < 0) return click('[data-act="hire_pick"][data-id="' + want[hi] + '"]');
         return click('[data-act="hire_ok"]');
       }
       if (G.phase === "report") {
-        if (Q.stopat && s.w >= +Q.stopat) { document.title = "AUTOPLAY_STOP"; return; }
+        if (Q.stopat && s.w >= +Q.stopat) { autoStop(); return; }
         return click(G.ended ? '[data-act="toend"]' : (s.weekend_pending ? '[data-act="to_weekend"]' : '[data-act="next"]'));
       }
-      if (Q.stopstory && G.phase === "week" && G.feedback.join("").length && s.notes.some(function (n) { return n.type === "story"; }) && !G.modal) { document.title = "AUTOPLAY_STOP"; return; }
+      if (Q.stopstory && G.phase === "week" && G.feedback.join("").length && s.notes.some(function (n) { return n.type === "story"; }) && !G.modal) { autoStop(); return; }
       if (G.phase === "weekend") {
         if (Q.stopwk && s.w < +Q.stopwk) { /* 继续 */ }
-        else if ((Q.stopweekend || Q.stopwkresult) && (Q.stopwkresult ? G.weekendDone : !G.weekendDone)) { document.title = "AUTOPLAY_STOP"; return; }
+        else if ((Q.stopweekend || Q.stopwkresult) && (Q.stopwkresult ? G.weekendDone : !G.weekendDone)) { autoStop(); return; }
         if (G.weekendDone) return click('[data-act="wk_next"]');
         if (s.g("v14", false) && autoPol.shop_choice && !G.outOpen) { var sid = autoPol.shop_choice(s); if (sid && s.buy(sid)) { save(); render(); return; } }
         if (G.autoWcW !== s.w) { G.autoWcW = s.w; G.autoWc = autoPol.weekend_choice ? autoPol.weekend_choice(s) : "rest"; }
@@ -1570,7 +1573,7 @@ function autoStep() {
       }
       if (Q.stopweek && G.phase === "week" && s.w >= +Q.stopweek && (!G.modal || Q.stopmodal) && s.ap_left === (Q.stopmodal ? s.ap_this_week : s.ap_this_week)) {
         if (Q.stopmodal && !G.modal) return click('[data-act="' + Q.stopmodal + '"]');
-        document.title = "AUTOPLAY_STOP"; return;
+        autoStop(); return;
       }
       if (G.modal) {
         var m = G.modal;

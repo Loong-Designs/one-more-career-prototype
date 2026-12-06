@@ -39,16 +39,26 @@ function placeSvg(place) {
 }
 
 // 人物层：头 + 头发 + 身体，扁平剪影。dim = 不在说话的人淡一点
-export function figure(x, y, scale, color, dim, back) {
-  var s = scale || 1, o = dim ? 0.5 : 1;
+export function figure(x, y, scale, color, dim, back, hair) {
+  var s = scale || 1, o = dim ? 0.55 : 1, hc = "#3a3330";
   var g = '<g transform="translate(' + x + " " + y + ") scale(" + s + ')" opacity="' + o + '">';
+  if (!back && hair === 1) g += '<path d="M-38 20 Q-40 75 -30 86 L30 86 Q40 75 38 20z" fill="' + hc + '"/>';   // 长发（在身体后面）
   g += '<path d="M-58 150 Q-58 70 0 66 Q58 70 58 150 Z" fill="' + color + '"/>';
   g += '<rect x="-12" y="48" width="24" height="22" fill="#e8c9a8"/>';
-  g += '<circle cx="0" cy="22" r="34" fill="' + (back ? "#3a3330" : "#f0d3b4") + '"/>';
-  if (!back) g += '<path d="M-35 18 Q-30 -18 0 -14 Q32 -18 35 18 Q26 0 0 2 Q-22 0 -35 18z" fill="#3a3330"/>';
+  g += '<circle cx="0" cy="22" r="34" fill="' + (back ? hc : "#f0d3b4") + '"/>';
+  if (!back) {
+    g += '<path d="M-35 18 Q-30 -18 0 -14 Q32 -18 35 18 Q26 0 0 2 Q-22 0 -35 18z" fill="' + hc + '"/>';
+    if (hair === 2) g += '<circle cx="0" cy="-16" r="13" fill="' + hc + '"/>';   // 发髻
+    if (hair === 3) g += '<rect x="-30" y="16" width="24" height="15" rx="6" fill="none" stroke="#3a3330" stroke-width="2.5"/><rect x="6" y="16" width="24" height="15" rx="6" fill="none" stroke="#3a3330" stroke-width="2.5"/><path d="M-6 22 h12" stroke="#3a3330" stroke-width="2.5"/>';   // 眼镜
+    g += '<circle cx="-12" cy="24" r="3.2" fill="#3a3330"/><circle cx="12" cy="24" r="3.2" fill="#3a3330"/>';
+    g += '<path d="M-8 38 Q0 ' + (dim ? 40 : 44) + ' 8 38" fill="none" stroke="#a0644f" stroke-width="2.5" stroke-linecap="round"/>';
+  }
   g += "</g>";
   return g;
 }
+// 每个角色一个固定发型（占位美术，避免人人长一样）
+export var HAIR = { zhou: 3, lin: 0, chen: 0, hr: 1, friend: 2, family: 1, xu: 0, tang: 1, he: 2, song: 3, luo: 0, fang: 1, gu: 3, jiang: 0, bai: 2, ye: 1 };
+var WALL = { meeting: "#e9eef3", corridor: "#efe9df", home: "#f2e9dc", cafe: "#f4e2c9", outdoor: "#cfe7f7", office: "#efe6da" };
 
 export function avatarSvg(id, label, size) {
   var c = COLORS[id] || "#888", z = size || 44;
@@ -60,14 +70,14 @@ export function avatarSvg(id, label, size) {
 /** d = { place, cast: [ids 除了 you], lines: [[who, text]], i, youColor }；names(who) → 显示名 */
 export function renderDetail(d, names, labels) {
   var line = d.lines[d.i] || d.lines[d.lines.length - 1], who = line[0];
-  var cast = d.cast.slice(), h = '<div class="detail-layer" data-act="detail_next"><div class="detail-stage"><svg viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+  var cast = d.cast.slice(), h = '<div class="detail-layer" data-act="detail_next"><div class="detail-stage" style="background:' + (WALL[d.place] || WALL.office) + '"><svg viewBox="0 0 390 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">';
   h += placeSvg(d.place);
   // 说话的候选人（面试）只画当前这一位，避免一排人挤在画面里
   if (d.focusCast) cast = who === "you" ? [d.cast[0]] : [who];
   var n = cast.length;
   cast.forEach(function (c, k) {
     var x = n === 1 ? 250 : 170 + k * (180 / Math.max(1, n - 1));
-    h += figure(x, 150, 1, COLORS[c] || "#888", who !== c, false);
+    h += figure(x, 150, 1, COLORS[c] || "#888", who !== c, false, HAIR[c] || 0);
   });
   h += figure(70, 250, 1.35, d.youColor || "#5c9bd6", who !== "you", true);
   h += "</svg></div>";

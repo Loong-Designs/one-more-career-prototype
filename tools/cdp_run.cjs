@@ -1,4 +1,4 @@
-// 用法：node tools/cdp_run.cjs <url> [截图.png] ['[{"click":"选择器"},{"eval":"表达式"}]'] [宽] [高]
+// 用法：node tools/cdp_run.cjs <url> [截图.png] ['[{"click":"选择器"},{"eval":"表达式"},{"shot":"a.png"},{"nav":"url"},{"until":1}]'] [宽] [高]
 // 需先启动：google-chrome --headless=new --remote-debugging-port=9223 --user-data-dir=/tmp/cdp about:blank
 const [url, out, clicksJson, w, h] = process.argv.slice(2);
 const fs = require("fs");
@@ -10,6 +10,7 @@ const W=+(w||390), H=+(h||844);
   let id=0; const pend={}; const errs=[];
   const send=(method,params={})=>new Promise(res=>{const i=++id;pend[i]=res;ws.send(JSON.stringify({id:i,method,params}))});
   ws.onmessage=ev=>{const m=JSON.parse(ev.data); if(m.id&&pend[m.id])pend[m.id](m);
+    if(m.method==="Page.javascriptDialogOpening"){ console.log("dialog>", m.params.message.slice(0,200)); ws.send(JSON.stringify({id:++id,method:"Page.handleJavaScriptDialog",params:{accept:true}})); }
     if(m.method==="Runtime.exceptionThrown") errs.push((m.params.exceptionDetails.exception||{}).description||m.params.exceptionDetails.text);
     if(m.method==="Runtime.consoleAPICalled"&&m.params.type==="error") errs.push(JSON.stringify(m.params.args.map(a=>a.value)));};
   await new Promise(r=>ws.onopen=r);
@@ -28,7 +29,10 @@ const W=+(w||390), H=+(h||844);
   for(const c of clicks){
     if(c.eval) console.log("eval>", String(await ev(c.eval)).slice(0,1500));
     if(c.click){ await ev("document.querySelector("+JSON.stringify(c.click)+").click()"); await new Promise(r=>setTimeout(r,c.wait||300)); }
-    if(c.wait) await new Promise(r=>setTimeout(r,c.wait));
+    if(c.wait&&!c.click) await new Promise(r=>setTimeout(r,c.wait));
+    if(c.nav){ await send("Page.navigate",{url:c.nav}); await new Promise(r=>setTimeout(r,c.navWait||1500)); }
+    if(c.until){ for(let i=0;i<150;i++){ const t=await ev("document.title"); if(t==="AUTOPLAY_DONE"||t==="AUTOPLAY_STOP") break; await new Promise(r=>setTimeout(r,400)); } }
+    if(c.shot){ const s=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false}); fs.writeFileSync(c.shot, Buffer.from(s.result.data,"base64")); console.log("saved",c.shot); }
   }
   if(out){ const s=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false}); fs.writeFileSync(out, Buffer.from(s.result.data,"base64")); console.log("saved",out); }
   console.log("errors:",errs.length, errs.slice(0,4).join(" | "));

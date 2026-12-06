@@ -126,7 +126,7 @@ const ZH = {
 };
 
 const EN = {
-  title2: { cont: "Continue", contSub: "Week {w} · {where}", where: { week: "at your desk", report: "weekly report", weekend: "at home", end: "ending" }, newGame: "New game", newSub: "Pick a major, send résumés, start at a junior desk", newConfirm: "Starting a new game will overwrite your current progress. Are you sure?", settings: "Settings", lang: "Language / 语言", lives: "You've gone to work {n} times.", tagline: "Monday again. The elevator doors open." },
+  title2: { cont: "Continue", contSub: "Week {w} · {where}", where: { week: "at your desk", report: "weekly report", weekend: "at home", end: "ending" }, newGame: "New game", newSub: "Pick a major, send résumés, start at a junior desk", newConfirm: "Starting a new game will overwrite your current progress. Are you sure?", settings: "Settings", lang: "Language / 语言", lives: "Careers lived on this device: {n}", tagline: "Monday again. The elevator doors open." },
   create: {
     step: "Step {a} of {b}",
     majorTitle: "What did you study?", majorIntro: "It's the same developer job either way — you just start from a slightly different place.",
@@ -240,7 +240,7 @@ const EN = {
   },
   end2: {
     lifeTitle: "This life", carryTitle: "Carried into the next life", carryNote: "Only unlocks carry over: card styles and memories of past lives. No skills, no savings — every life starts again at a junior desk.",
-    newUnlock: "New unlock: {x}", noNew: "No new unlocks this life.", have: "You have: {x}", lives: "This was trip to the office #{n}.",
+    newUnlock: "New unlock: {x}", noNew: "No new unlocks this life.", have: "You have: {x}", lives: "That was career number {n} on this device.",
     rebirth: "Be reborn · One more career", rebirthSub: "Back to the start: a different major, a different company, one more try.",
     rebirthConfirm: "Did you send the survey and feedback? Rebirth starts a new run.",
     unlockNames: { night: "Card style \"Night flight\"", gold: "Card style \"Gold trim\"", amber: "Card style \"Amber\"" }
