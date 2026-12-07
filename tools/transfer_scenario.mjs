@@ -6,7 +6,7 @@ import { PARAMS, V15_OVERRIDE } from "../src/content/params.js?v=0.9.2";
 import { profileParams } from "../src/content/profile.js?v=0.9.2";
 const args = process.argv.slice(2), N = +(args.find((a) => /^\d+$/.test(a)) || 1000), v15 = args.includes("--v15");
 const P = Object.assign({}, PARAMS.D1, v15 ? V15_OVERRIDE : {});
-// 强玩家：均衡策略，但观察期内从不主动找林总（模拟 tester07 的第一次失败）；失败调组后恢复正常（会找人聊）
+// 强玩家：均衡策略，但观察期内从不主动找林总（模拟新手试玩者的第一次失败）；失败调组后恢复正常（会找人聊）
 function Strong() { Po.Balanced.call(this, { ot: true }); }
 Strong.prototype = Object.create(Po.Balanced.prototype);
 Strong.prototype.choose = function (s) {
