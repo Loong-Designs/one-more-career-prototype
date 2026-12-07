@@ -1,9 +1,9 @@
 /* 反馈发送：把问卷摘要 + 日志 JSON 经 Web3Forms 发给开发者。页面和仓库里都不写收件邮箱；
  * Access Key 在 index.html 的 WEB3FORMS_KEY（Web3Forms 的 key 本来就设计成可以放在前端）。
  * ?mocksend=ok|fail 只模拟结果，不真发。 */
-import { VERSION, VERSION_SHORT } from "../version.js?v=0.9.1";
-import T from "../content/text_zh.js?v=0.9.1";
-import { fmt, esc, btn, p } from "../ui/util.js?v=0.9.1";
+import { VERSION, VERSION_SHORT } from "../version.js?v=0.9.2";
+import T from "../content/text_zh.js?v=0.9.2";
+import { fmt, esc, btn, p } from "../ui/util.js?v=0.9.2";
 
 /** ctx: { G (getter), T (getter, 当前语言包), lang(), Q, exportText(), uiLog(), save(), render(), flash(msg) }
  * 邮件标题和摘要固定用中文（收件筛选按标题），界面按当前语言。 */

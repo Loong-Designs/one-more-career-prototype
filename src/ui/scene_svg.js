@@ -180,6 +180,20 @@ function deskSvg(o) {
   h += '<path d="M308 536 c-4 -10 6 -14 2 -24"/>';
   h += '<path d="M322 534 c-4 -10 6 -14 2 -24"/>';
   h += '</g>';
+  // 0.9.2：咖啡杯 = 「找人聊」，杯边飘一个小对话气泡（有人有话说的感觉）
+  h += '<g class="obj-chatbubble" transform="translate(-86 -2)"><path d="M346 520 h26 a8 8 0 0 1 8 8 v10 a8 8 0 0 1 -8 8 h-14 l-8 8 v-8 h-4 a8 8 0 0 1 -8 -8 v-10 a8 8 0 0 1 8 -8 z" fill="#fff" stroke="#d9d0c6" stroke-width="1.5"/>' +
+    '<circle cx="353" cy="533" r="2.2" fill="#9a8f84"/><circle cx="360" cy="533" r="2.2" fill="#9a8f84"/><circle cx="367" cy="533" r="2.2" fill="#9a8f84"/></g>';
+  h += '</g>';
+
+  // 0.9.2：抱枕 + 叠好的小毯子 = 「休息」入口（左下，手机下面）。占位美术，之后可换。
+  h += '<g class="obj-rest" transform="translate(0 28)">';
+  h += '<ellipse cx="72" cy="702" rx="52" ry="9" fill="#000" opacity="0.08"/>';
+  h += '<rect x="26" y="664" width="92" height="38" rx="17" fill="#9fb8a8" stroke="#86a091" stroke-width="2"/>';
+  h += '<path d="M38 676 q34 -8 70 0" fill="none" stroke="#b9cfc0" stroke-width="2.5" stroke-linecap="round"/>';
+  h += '<circle cx="72" cy="684" r="3" fill="#86a091"/>';
+  h += '<g transform="rotate(-5 72 658)"><rect x="40" y="640" width="62" height="26" rx="8" fill="#e8c9a0" stroke="#d3b283" stroke-width="2"/>' +
+    '<rect x="40" y="648" width="62" height="4" fill="#d9ad7a"/><rect x="40" y="657" width="62" height="4" fill="#d9ad7a"/></g>';
+  h += '<g class="anim steam" fill="#7d94a6" font-family="sans-serif" font-weight="700" opacity="0.8"><text x="100" y="636" font-size="12">z</text><text x="110" y="624" font-size="9">z</text></g>';
   h += '</g>';
 
   // drink left by colleague (trace), only sometimes — always a small cup as colleague trace? Design: sticky notes, drink left. Show a small paper cup if joy or story? Show always subtle second cup when stress mid, or when colleague trace. I'll show a small takeaway cup when o.traceDrink.

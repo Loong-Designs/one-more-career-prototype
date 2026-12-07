@@ -3,19 +3,21 @@
 //       node tests/golden.test.mjs --write    有意改规则/数值后重写对照表（并在 README「规则变更」里记一笔）
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { Sim } from "../src/engine/sim.js?v=0.9.1";
-import * as Po from "../src/engine/policies.js?v=0.9.1";
-import { PARAMS } from "../src/content/params.js?v=0.9.1";
+import { Sim } from "../src/engine/sim.js?v=0.9.2";
+import * as Po from "../src/engine/policies.js?v=0.9.2";
+import { PARAMS, V15_OVERRIDE } from "../src/content/params.js?v=0.9.2";
 
-const FILE = new URL("./golden_v15.json", import.meta.url);
+// 0.9.2 / 规则 v1.6：金样重写为 golden_v16.json；旧的 golden_v15.json 保留，用「V15 兼容参数」（v16:false 等）回放，证明新引擎里旧规则没被改坏。
+const FILE = new URL("./golden_v16.json", import.meta.url);
+const FILE15 = new URL("./golden_v15.json", import.meta.url);
 const CASES = [["D1", "balanced"], ["D1", "noisy30"], ["D1", "random"], ["D1", "projfirst"], ["D1", "balanced_ot"], ["D2", "balanced"], ["off", "noisy15"], ["D1", "spender"], ["D1", "saver"]];
 const mk = { spender: () => new Po.Balanced({ keep: 300, shop_keep: 300 }), saver: () => new Po.Balanced({ keep: 4000, shop_keep: 2500 }), balanced: () => new Po.Balanced(), noisy30: () => new Po.Noisy(0.3), noisy15: () => new Po.Noisy(0.15),
   random: () => new Po.RandomP(), projfirst: () => new Po.ProjectFirst(), balanced_ot: () => new Po.Balanced({ ot: true }) };
 const FIELDS = ["E", "S", "Pr", "C", "M", "progress", "level", "completed", "q", "focus", "sick", "obs", "obs_active", "dd_streak", "housing", "morale", "chen_tag", "chen_block", "talent"];
 const h = (x) => createHash("sha1").update(JSON.stringify(x)).digest("hex").slice(0, 10);
 
-export function runCase(dd, pol, seed) {
-  const s = new Sim(PARAMS[dd], mk[pol](), { seed, overtime: pol === "balanced_ot", weeks: 20 });
+export function runCase(dd, pol, seed, compat) {
+  const s = new Sim(compat ? Object.assign({}, PARAMS[dd], V15_OVERRIDE) : PARAMS[dd], mk[pol](), { seed, overtime: pol === "balanced_ot", weeks: 20 });
   const wk = [];
   for (let w = 1; w <= 20; w++) {
     s.w = w; s.start_week(); s.play_week(); s.end_week();
@@ -29,21 +31,24 @@ export function runCase(dd, pol, seed) {
 
 const write = process.argv.includes("--write");
 const N = 300, t0 = Date.now();
-const ref = write ? null : JSON.parse(readFileSync(FILE, "utf8"));
-const out = { note: ref ? ref.note : "rules golden per-week hashes", cases: {} };
-let bad = 0, weeks = 0, first = null;
-for (const [dd, pol] of CASES) for (let seed = 1; seed <= N; seed++) {
-  const key = `${dd}|${pol}|${seed}`, r = runCase(dd, pol, seed);
-  out.cases[key] = r; weeks += r.weeks.length;
-  if (ref) {
-    const g = ref.cases[key];
+function check(file, compat, label) {
+  const ref = JSON.parse(readFileSync(file, "utf8"));
+  let bad = 0, weeks = 0, first = null, total = 0;
+  for (const [dd, pol] of CASES) for (let seed = 1; seed <= N; seed++) {
+    const key = `${dd}|${pol}|${seed}`, r = runCase(dd, pol, seed, compat), g = ref.cases[key];
+    weeks += r.weeks.length; total++;
     const i = g ? r.weeks.findIndex((x, k) => x !== g.weeks[k]) : 0;
     if (!g || i >= 0 || g.weeks.length !== r.weeks.length || g.ended !== r.ended) { bad++; if (!first) first = { key, week: i >= 0 ? i + 1 : "len/ended" }; }
   }
-}
-if (write) { writeFileSync(FILE, JSON.stringify(out)); console.log(`已重写对照表：${Object.keys(out.cases).length} 局`); }
-else {
-  console.log(`引擎对照：${Object.keys(out.cases).length} 局，${weeks} 周，不一致 ${bad} 局（${Date.now() - t0} ms）`);
+  console.log(`${label}：${total} 局，${weeks} 周，不一致 ${bad} 局（${Date.now() - t0} ms）`);
   if (first) console.log("首个不一致：", JSON.stringify(first));
+  return bad;
+}
+if (write) {
+  const out = { note: "rules v1.6 golden per-week hashes", cases: {} };
+  for (const [dd, pol] of CASES) for (let seed = 1; seed <= N; seed++) out.cases[`${dd}|${pol}|${seed}`] = runCase(dd, pol, seed, false);
+  writeFileSync(FILE, JSON.stringify(out)); console.log(`已重写对照表：${Object.keys(out.cases).length} 局`);
+} else {
+  const bad = check(FILE, false, "引擎对照（规则 v1.6）") + check(FILE15, true, "旧规则回放（v1.5 兼容参数 vs golden_v15）");
   process.exit(bad ? 1 : 0);
 }

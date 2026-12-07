@@ -14,7 +14,7 @@ const W=+(w||390), H=+(h||844);
     if(m.method==="Runtime.exceptionThrown") errs.push((m.params.exceptionDetails.exception||{}).description||m.params.exceptionDetails.text);
     if(m.method==="Runtime.consoleAPICalled"&&m.params.type==="error") errs.push(JSON.stringify(m.params.args.map(a=>a.value)));};
   await new Promise(r=>ws.onopen=r);
-  await send("Page.enable"); await send("Runtime.enable");
+  await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable"); await send("Network.setCacheDisabled",{cacheDisabled:true});   // 改了文件但版本号没变时也能拿到最新的
   await send("Emulation.setDeviceMetricsOverride",{width:W,height:H,deviceScaleFactor:1,mobile:true});
   await send("Page.navigate",{url});
   // wait for autoplay done or load

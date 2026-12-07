@@ -53,6 +53,7 @@ Balanced.prototype.choose = function (s) {
   if (P.housing_cost && !s.housing && s.M >= P.housing_cost + msc(s, this.housing_reserve) && sum(s.week_ap) >= 1) return "housing";
   if (s.recog_count() < 2 && s.cnt("interact") < 1) {
     var c = NPCS.filter(function (n) { return s.r[n] < P.gate_need; });
+    if (s.v16()) c = c.filter(function (n) { return !!s.topics[n]; });   // v1.6：只在有由头的时候聊（刚一起做过事 / 有误会 / 刚上线……）
     if (c.length) { var b = c[0]; c.forEach(function (n) { if (s.r[n] > s.r[b]) b = n; }); return "interact:" + b; }
   }
   if (s.cnt("project") >= 2) return (s.queue.length && s.cnt("event") < 2) ? "event" : "rest";
@@ -74,6 +75,24 @@ Balanced.prototype.shop_choice = function (s) {
   var it = s.P.shop_items || {}, order = ["kbd", "lamp", "phones", "bed"], self = this;
   for (var i = 0; i < order.length; i++) { var id = order[i]; if (it[id] && !s.owned[id] && s.level >= (it[id].min_level || 0) && s.M >= it[id].cost + self.shop_keep) return id; }
   return null;
+};
+
+// 老手（强）：和「均衡」同样看话题聊天，但更早休息、冲刺周加班，几乎不犯错。用来看后期是不是还能轻松滑过去。
+function Veteran(o) { Balanced.call(this, Object.assign({ ot: true, keep: 1500 }, o || {})); this.rest_E = 45; this.rest_S = 58; }
+Veteran.prototype = Object.create(Balanced.prototype);
+
+// 新手（弱）：不懂话题，每周轮流找一个人聊；有事就堆着，累到见底才休息；从不加班、不攒钱。
+function Rookie() { this.rest_E = 28; this.rest_S = 64; }
+Rookie.prototype = Object.create(Base.prototype);
+Rookie.prototype.dmode = "cost";
+Rookie.prototype.choose = function (s) {
+  var P = s.P;
+  if (s.sick) return s.M >= P.treat_cost ? "treat" : "rest";
+  if (s.E < this.rest_E || s.S >= this.rest_S) return "rest";
+  if (s.cnt("interact") < 1) return "interact:" + NPCS[(s.w + s.cnt("project")) % 3];   // 每周轮流找一个人，不看话题
+  if (s.worsened_count() >= 2 && s.cnt("event") < 1) return "event";
+  if (s.cnt("project") >= 1 && s.queue.length && s.cnt("event") < 1) return "event";
+  return "project";
 };
 
 function RandomP() {}
@@ -138,4 +157,4 @@ Base.prototype.weekend_choice = function (s) {
   return s.M >= msc(s, 40) ? "cook" : "rest";
 };
 
-export { Base, Balanced, RandomP, ProjectFirst, Noisy };
+export { Base, Balanced, RandomP, ProjectFirst, Noisy, Veteran, Rookie };

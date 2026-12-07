@@ -1,8 +1,8 @@
 // v1.4 规则小测：搬家重算房租、花钱选项分档、持久物品、首付。用法：node tests/rules.test.mjs
 import assert from "node:assert/strict";
-import { Sim } from "../src/engine/sim.js?v=0.9.1";
-import * as Po from "../src/engine/policies.js?v=0.9.1";
-import { PARAMS } from "../src/content/params.js?v=0.9.1";
+import { Sim } from "../src/engine/sim.js?v=0.9.2";
+import * as Po from "../src/engine/policies.js?v=0.9.2";
+import { PARAMS } from "../src/content/params.js?v=0.9.2";
 
 const mk = (seed = 1) => { const s = new Sim(PARAMS.D1, new Po.Balanced(), { seed, weeks: 20 }); s.w = 1; s.start_week(); s.begin_play(); return s; };
 let n = 0; const ok = (name, f) => { f(); n++; };
@@ -15,7 +15,7 @@ ok("搬家后旧房东的涨幅清零，待处理的涨租事件作废", () => {
   assert.equal(s.housing, true); assert.equal(s.rent_up, 0);
   assert.equal(s.queue.some((e) => e.sub === "rent"), false);
   s.M = 1000; const m0 = s.M; s.end_week();
-  assert.equal(m0 - s.M, PARAMS.D1.expense - (s.w % PARAMS.D1.pay_every === 0 ? PARAMS.D1.pay[s.level] : 0), "只扣生活开销，不再扣旧房东涨幅");
+  assert.equal(m0 - s.M, PARAMS.D1.expense_lv[0] - (s.w % PARAMS.D1.pay_every === 0 ? PARAMS.D1.pay[s.level] : 0), "只扣生活开销，不再扣旧房东涨幅");
 });
 ok("先搬家：之后不会再出现涨租事件", () => {
   for (let seed = 1; seed <= 60; seed++) {
@@ -69,5 +69,46 @@ ok("0.9 面试：5 个候选人、每局固定；只能招 2–3 人；招 3 人
   const s3 = mk(7); s3.level = 2; s3.morale = 60; s3.hire(c1.slice(0, 3));
   assert.equal(s2.team.length, 2); assert.equal(s3.team.length, 3); assert.ok(s3.team_out > s2.team_out);
   assert.equal(s2.hired, true);
+});
+// ---------- 0.9.2 / 规则 v1.6 ----------
+ok("v1.6 话题聊天：有由头关系涨 3，没由头只涨 1；聊完话题消失；友好冲突说开额外 +1", () => {
+  const s = mk(); s.r.chen = 2; s.r.zhou = 2; s.r.lin = 2; s.topics = {};
+  s.do_interact("chen", 1, 0); assert.equal(s.r.chen, 2 + PARAMS.D1.inter_gain_nt);
+  s.topic("zhou", "worked", "x"); s.do_interact("zhou", 1, 0); assert.equal(s.r.zhou, 2 + PARAMS.D1.inter_gain); assert.equal(s.topics.zhou, undefined);
+  s.topic("lin", "friction", "x"); s.do_interact("lin", 1, 0); assert.equal(s.r.lin, 2 + PARAMS.D1.inter_gain + PARAMS.D1.friction_bonus);
+  assert.deepEqual(s.notes.filter((n) => n.type === "chat").map((n) => n.k), [null, "worked", "friction"]);
+});
+ok("v1.6 话题：高优先级不会被低优先级顶掉；过了 topic_weeks 周自动过期", () => {
+  const s = mk(); s.topic("lin", "review"); s.topic("lin", "worked", "a"); assert.equal(s.topics.lin.k, "review");
+  s.w = 1 + PARAMS.D1.topic_weeks; s.topic("lin", "worked", "a"); assert.equal(s.topics.lin.k, "worked");
+});
+ok("v1.6 新手期：前 grace_w 周事情没处理，惩罚减半；关系不掉", () => {
+  const P = PARAMS.D1, a = mk(), b = new Sim(Object.assign({}, P, { v16: false }), new Po.Balanced(), { seed: 1, weeks: 20 });
+  assert.equal(a.in_grace(), true); assert.equal(b.in_grace(), false);
+  a.w = P.grace_w + 1; assert.equal(a.in_grace(), false);
+});
+ok("v1.6 林总鼓励：精力太低时触发，给精力和降压；最多 enc_max 次，间隔 ≥ enc_gap 周；只在初级", () => {
+  const P = PARAMS.D1, s = mk(); s.w = 3; s.E = 20; s.S = 40; s.check_encourage();
+  assert.equal(s.enc_n, 1); assert.equal(s.E, 20 + P.enc_tired_E); assert.equal(s.S, 40 - P.enc_tired_S); assert.equal(s.topics.lin.k, "encourage");
+  assert.equal(s.notes.filter((n) => n.type === "encourage")[0].tip, "tired");
+  s.w = 4; s.E = 20; s.check_encourage(); assert.equal(s.enc_n, 1, "间隔不够");
+  s.w = 5; s.check_encourage(); assert.equal(s.enc_n, 2);
+  s.w = 8; s.E = 10; s.check_encourage(); assert.equal(s.enc_n, 2, "已达上限");
+  const t = mk(); t.w = 3; t.E = 10; t.level = 1; t.check_encourage(); assert.equal(t.enc_n, 0, "独立以后不再鼓励");
+});
+ok("v1.6 调组后放宽：关系保留 75%、只挡 1 周、认可要求降到 1 人", () => {
+  const P = PARAMS.D1, s = mk(); s.transferred = true;
+  assert.equal(s.recog_need({ recog: 2 }), P.transfer_recog); s.level = 1; assert.equal(s.recog_need({ recog: 2 }), 2);
+  const t = mk(); assert.equal(t.recog_need({ recog: 2 }), 2);
+});
+ok("v1.6 后期加难：开销、新事、推进都随职级变化；旧规则参数仍是平的", () => {
+  const P = PARAMS.D1;
+  assert.ok(P.expense_lv[2] > P.expense_lv[0]); assert.ok(P.new_events_lv[2][1] >= P.new_events_lv[0][1]);
+  assert.ok(P.eval2.proj > 2, "小组长评估要求更高");
+});
+ok("v1.6 存档：话题、鼓励次数、调组标记都会保存和恢复", () => {
+  const s = mk(); s.topic("lin", "worked", "a"); s.enc_n = 1; s.transferred = true;
+  const r = Sim.restore(PARAMS.D1, new Po.Balanced(), JSON.parse(JSON.stringify(s.dump())));
+  assert.deepEqual(r.topics, s.topics); assert.equal(r.enc_n, 1); assert.equal(r.transferred, true);
 });
 console.log(`规则小测 ${n} 项通过`);

@@ -98,9 +98,9 @@ const TEXT = {
   act: {
     project: ["Push the sprint", "Code, integrate, hand off to QA"],
     event: ["Handle things", "Up to two at a time"],
-    interact: ["Talk to someone", "Zhou / Lin / Chen Ran"],
+    interact: ["Talk to someone", "Zhou / Lin / Chen Ran: see what's happened lately"],
     manage: ["Lead the team", "One-on-ones, splitting work, feedback"],
-    personal: ["Personal stuff", "Rest, see a doctor, spend to live better"]
+    personal: ["Take a break", "Rest a while, spend to unwind, see a doctor"]
   },
   noEvents: "Nothing on your plate right now",
   personal: {
@@ -271,7 +271,7 @@ const TEXT = {
   hints: {
     block: "Your sprint is stuck — {n} is the one who can unblock it.",
     sick: "You're still sick.",
-    tired: "You're worn out. Next week, make resting under \"Personal stuff\" a priority.",
+    tired: "You're worn out. Next week, make resting on the cushion on your desk a priority.",
     exhausted: "You're running on empty. Push any harder and something will break — rest first next week.",
     stressed: "Too much stress. Keep this up and you might get sick.",
     pile: "A few things you missed last week are still waiting for you.",
@@ -330,7 +330,7 @@ const TEXT = {
       { id: "q13", type: "text", text: "Which characters do you remember? Roughly how did they feel about you? Did anything from early on come back later?" },
       { id: "q14", type: "text", text: "If you went through a \"performance watch\", what were you thinking? Was there a moment you wanted to quit? What got you out (or didn't)?" },
       { id: "q15", type: "text", text: "Any words you didn't understand, things that didn't feel like a real workplace, or anything that made you uncomfortable? Anything else, too." },
-      { id: "q16", type: "scale", text: "The game takes place at your desk: the computer, phone, folder, calendar and coffee cup are all tappable. Could you tell where to tap?", opts: ["Couldn't find anything", "Not easily", "So-so", "Fairly easily", "Very easily"] },
+      { id: "q16", type: "scale", text: "The game takes place at your desk: the computer, phone, folder, calendar, coffee cup (to talk to people) and cushion (to rest) are all tappable. Could you tell where to tap?", opts: ["Couldn't find anything", "Not easily", "So-so", "Fairly easily", "Very easily"] },
       { id: "q17", type: "scale", text: "Did the office scene feel alive — did it pull you in?", opts: ["Not at all", "A little", "So-so", "Fairly", "Very much"] },
       { id: "q18", type: "text", text: "Did rent raises and living costs make you feel your money was really shrinking? Which moment hit hardest? (Skip if you didn't run into them.)" },
       { id: "q19", type: "text", text: "Was anything in the interface annoying, hard to find, or hard to read?" },

@@ -3,24 +3,32 @@
  *   ?autoplay=1 自动试玩（按「均衡」策略点真实按钮，冒烟测试用；&autopol=random|projfirst 换策略）
  *   ?stopat=N 自动试玩停在第 N 周周报  ?stopweek=N 停在第 N 周开头（&stopmodal=event|interact|personal）  ?speed=ms
  *   ?mocksend=ok|fail 反馈发送自测（不真发）  ?guide=0|1 */
-import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.1";
-import * as Eng from "../engine/sim.js?v=0.9.1";
-import * as Po from "../engine/policies.js?v=0.9.1";
-import { PARAMS } from "../content/params.js?v=0.9.1";
-import TZ from "../content/text_zh.js?v=0.9.1";
-import TE from "../content/text_en.js?v=0.9.1";
-import TX from "../content/text_v09.js?v=0.9.1";
-import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.1";
-import * as Scene from "./scene_svg.js?v=0.9.1";
-import * as Detail from "./detail.js?v=0.9.1";
-import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.1";
-import * as Store from "../state/storage.js?v=0.9.1";
-import { createFeedback } from "../telemetry/feedback.js?v=0.9.1";
+import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.2";
+import * as Eng from "../engine/sim.js?v=0.9.2";
+import * as Po from "../engine/policies.js?v=0.9.2";
+import { PARAMS } from "../content/params.js?v=0.9.2";
+import TZ from "../content/text_zh.js?v=0.9.2";
+import TE from "../content/text_en.js?v=0.9.2";
+import TX from "../content/text_v09.js?v=0.9.2";
+import T16 from "../content/text_v16.js?v=0.9.2";
+import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.2";
+import * as Scene from "./scene_svg.js?v=0.9.2";
+import * as Detail from "./detail.js?v=0.9.2";
+import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.2";
+import * as Store from "../state/storage.js?v=0.9.2";
+import { createFeedback } from "../telemetry/feedback.js?v=0.9.2";
 
 var STORE_RESET = Store.checkVersion(VERSION_SHORT);
 // 0.9 语言：中文 / English。T 是当前语言包（模块级变量，切换语言时整体换掉）；app.js 里零散的界面字用 L(中, 英)。
 function mergeText(base, x) { var o = Object.assign({}, base, x); o.survey = Object.assign({}, base.survey, { q: base.survey.q.concat(x.survey2) }); return o; }
-var TEXTS = { zh: mergeText(TZ, TX.zh), en: mergeText(TE, TX.en) };
+// 0.9.2：并入 text_v16（桌上物件、话题聊天、林总鼓励、新引导）；notes / 场景 / 精力提示并进原有的键
+function addV16(t, x) {
+  t.chat = x.chat; t.rest = x.rest; t.housingIntro = x.housingIntro; t.guide = x.guide; t.energyTip = x.energyTip;
+  t.notes = Object.assign({}, t.notes, { encourage: x.notes16.encourage, obs_fail: x.notes16.obs_fail, grace: x.notes16.grace });
+  t.detail = Object.assign({}, t.detail, { scenes: Object.assign({}, t.detail.scenes, x.scenes) });
+  return t;
+}
+var TEXTS = { zh: addV16(mergeText(TZ, TX.zh), T16.zh), en: addV16(mergeText(TE, TX.en), T16.en) };
 var LANG = "zh", T = TEXTS.zh;
 function L(zh, en) { return LANG === "en" ? en : zh; }
 function setLang(l) {
@@ -208,7 +216,8 @@ function doAction(a, choices) {
     });
   } else if (kind === "interact") {
     var n = a.split(":")[1];
-    fb.push(fmt(T.fb.interact, { n: T.npc[n] }));
+    var chatN = newNotes.filter(function (x) { return x.type === "chat"; })[0];
+    fb.push(fmt((chatN && T.chat.fb[chatN.k || "none"]) || T.chat.fb.none, { n: T.npc[n] }));
     newNotes.forEach(function (x) { if (x.type === "story" && T.story[x.id]) fb.push(T.story[x.id]); });
     newNotes.forEach(function (x) { if (x.type === "chen_try") fb.push(T.fb.chenTry); if (x.type === "chen_fixed") fb.push(T.fb.chenFixed); if (x.type === "obs_lowered") fb.push(T.notes.obs_lowered); if (x.type === "obs_mentor") fb.push(T.notes.obs_mentor); });
   } else if (kind === "manage") fb.push(T.fb.manage);
@@ -302,10 +311,13 @@ function buildReport(a, b, s, stageUp) {
     else if (n.type === "promote") txt = n.to === 1 ? T.notes.promote1 : T.notes.promote2;
     else if (n.type === "eval_miss") txt = evalMissText(s, n.to === 2 ? s.P.eval2 : s.P.eval1);
     else if (n.type === "recovered") txt = T.notes.recovered;
+    else if (n.type === "encourage") txt = (T.notes.encourage || {})[n.tip];
+    else if (n.type === "chat") txt = null;
     else txt = (typeof T.notes[n.type] === "string") ? T.notes[n.type] : noteStoryText(n);
     if (txt && !seen[k]) { seen[k] = 1; Lines.push(txt); }
   });
   var eEnd = tier.E(s.E);
+  if (s.w === 1 && s.v16()) Lines.push(T.notes.grace);   // 新手期的一句提示，不写具体数字
   if (a.prog !== b.prog && s.notes.slice(G.startNotesN || 0).every(function (n) { return n.type !== "launch"; })) Lines.push(fmt(T.repProg, { p: b.proj, a: a.prog, b: b.prog }));
   NPCS.forEach(function (n) { if (a.rel[n] !== b.rel[n]) Lines.push(fmt(T.repRel, { n: T.npc[n], a: a.rel[n], b: b.rel[n] })); });
   if (a.E !== b.E) Lines.push(fmt(T.repE, { a: a.E, b: b.E }));
@@ -386,7 +398,7 @@ function recogMissLine(s) {
 function evalMissText(s, e) {
   var m = [];
   if (s.completed < e.proj) m.push(T.notes.missing.proj);
-  if (s.recog_count() < e.recog) m.push(recogMissLine(s));
+  if (s.recog_count() < s.recog_need(e)) m.push(recogMissLine(s));
   if (s.Pr < e.P) m.push(T.notes.missing.P);
   if (s.C < e.C) m.push(T.notes.missing.C);
   if (s.S >= e.S) m.push(T.notes.missing.S);
@@ -503,31 +515,9 @@ function apDots(s) {
   for (var i = 0; i < s.ap_this_week; i++) dots += i < s.ap_left ? "●" : "○";
   return dots;
 }
-var GUIDE_ZH = [
-  { obj: "apbanner", text: "先看左上角：本周还能做几件事。不同的事要点桌上不同的物件，物件上的数字表示那边有几件可做的。" },
-  { obj: "goalbar", text: "横幅下面这一行是本周重点；观察期时还会列出要做到的目标和进度。点它看详细说明。" },
-  { obj: "computer", text: "电脑：看这周的安排，推进迭代。下班后的周报也会出现在这块屏幕上。" },
-  { obj: "phone", text: "手机：同事的消息，还有银行里的存款。" },
-  { obj: "folder", text: "文件夹和便利贴：处理待办的事，一次最多两件。" },
-  { obj: "calendar", text: "台历：现在第几周，离晋升评估还有多久。每周撕掉一页，一个月四周。" },
-  { obj: "coffee", text: "咖啡杯：想休息、看病或换租房，点它。左上角的文字是大概的精力状态，不显示数字。" },
-  { obj: "card", text: "桌沿的名牌：点开是你的名片，可以改名字、换样式。" },
-  { obj: "offwork", text: "下班：结束这一周。长按「下班」，或点旁边的「清单」，可以看本周待办。" }
-];
-var GUIDE_EN = [
-  { obj: "apbanner", text: "Top left: how many things you can still do this week. Different things live on different objects on your desk; the badge shows how many are waiting there." },
-  { obj: "goalbar", text: "The line under the banner is this week's focus. During a performance watch it also lists your goals and progress. Tap it for details." },
-  { obj: "computer", text: "Computer: this week's plan, and pushing the sprint. Your weekly report shows up on this screen after work, too." },
-  { obj: "phone", text: "Phone: messages from colleagues, and your savings at the bank." },
-  { obj: "folder", text: "Folder and sticky notes: handle your to-dos, up to two at a time." },
-  { obj: "calendar", text: "Calendar: which week it is and how long until your promotion review. One page a week, four weeks a month." },
-  { obj: "coffee", text: "Coffee cup: tap it to rest, see a doctor or move house. The text at the top left is a rough read of your energy — no numbers." },
-  { obj: "card", text: "The nameplate on the desk edge: tap it for your business card — change your name and style." },
-  { obj: "offwork", text: "Leave work: ends the week. Long-press \"Leave work\", or tap \"List\" next to it, to see this week's to-dos." }
-];
-var GUIDE = GUIDE_ZH;
+var GUIDE = T16.zh.guide;
 function maybeStartGuide() {
-  GUIDE = LANG === "en" ? GUIDE_EN : GUIDE_ZH;
+  GUIDE = T.guide;
   if (G.phase !== "week" || G.sim.w !== 1) return;
   if (G.guideDone) return;
   if (AUTO && Q.guide !== "1") return;
@@ -566,18 +556,20 @@ function moraleChip(s) {
 }
 function trialWeekK(s) { return s.level === 2 ? Math.min(4, s.w - s.level_week[2] + 1) : 0; }
 function energyChip(s) {
-  return '<button type="button" class="energy-lab' + energyCls(s) + '" data-act="energy_tip" aria-label="' + esc(L("精力", "Energy")) + '">' + esc(energyHudText(s)) + "</button>" + moraleChip(s) +
-    (G.energyTip ? '<div class="energytip">' + esc(L("这是大概的精力状态，不显示数字。想休息的话，点桌上的咖啡杯。", "This is a rough read of your energy — no numbers. To rest, tap the coffee cup on your desk.")) + "</div>" : "");
+  var ring = (G.guideOn && GUIDE[G.guideStep] && GUIDE[G.guideStep].obj === "energy") ? " guide-ring" : "";
+  return '<button type="button" class="energy-lab' + energyCls(s) + ring + '" data-act="energy_tip" aria-label="' + esc(L("精力", "Energy")) + '">' + esc(energyHudText(s)) + "</button>" + moraleChip(s) +
+    (G.energyTip ? '<div class="energytip">' + esc(T.energyTip) + "</div>" : "");
 }
 function objectBadges(s) {
-  var ap = s.ap_left > 0, coffee = 0;
+  var ap = s.ap_left > 0, rest = 0, chats = 0;
   if (ap) {
-    coffee = 1;
-    if (s.M >= s.P.restp_cost && !s.broke) coffee++;
-    if (s.sick && s.M >= s.P.treat_cost) coffee++;
-    if (!s.housing && s.M >= s.P.housing_cost) coffee++;
+    rest = 1;
+    if (s.M >= s.P.restp_cost && !s.broke) rest++;
+    if (s.sick && s.M >= s.P.treat_cost) rest++;
+    NPCS.forEach(function (n) { if (s.topics && s.topics[n]) chats++; });   // 咖啡杯：几个人「有由头」
   }
-  return { computer: ap ? 1 : 0, phone: ap ? 1 : 0, folder: s.queue.length, coffee: coffee, whiteboard: (ap && s.level >= 2) ? 1 : 0, calendar: 0 };
+  var chain = s.queue.filter(function (e) { return e.kind === "chain"; }).length;
+  return { computer: ap ? 1 : 0, phone: chain, folder: s.queue.length, coffee: chats, rest: rest, whiteboard: (ap && s.level >= 2) ? 1 : 0, calendar: 0 };
 }
 function hotspot(obj, label, style, n) {
   var ring = (G.guideOn && GUIDE[G.guideStep] && GUIDE[G.guideStep].obj === obj) ? " guide-ring" : "";
@@ -646,9 +638,10 @@ function deskHotspots(s) {
   var b = objectBadges(s), h = "";
   h += hotspot("computer", L("电脑", "Computer"), "left:22%;top:28%;width:46%;height:22%", b.computer);
   h += hotspot("calendar", L("台历", "Calendar"), "left:72%;top:36%;width:24%;height:16%", b.calendar);
-  h += hotspot("phone", L("手机", "Phone"), "left:4%;top:56%;width:26%;height:20%", b.phone);
+  h += hotspot("phone", L("手机", "Phone"), "left:4%;top:56%;width:26%;height:18%", b.phone);
+  h += hotspot("rest", T.rest.spotLab, "left:4%;top:78%;width:27%;height:9%", b.rest);
   h += hotspot("folder", L("待办", "To-dos"), "left:32%;top:60%;width:34%;height:20%", b.folder);
-  h += hotspot("coffee", L("咖啡", "Coffee"), "left:70%;top:60%;width:26%;height:18%", b.coffee);
+  h += hotspot("coffee", L("找人聊", "Chat"), "left:70%;top:60%;width:26%;height:18%", b.coffee);
   h += hotspot("card", T.card.open, "left:33%;top:82%;width:34%;height:5%", 0);
   if (s.level >= 2) h += hotspot("whiteboard", L("白板 · 组员", "Whiteboard · team"), "left:3%;top:10%;width:34%;height:14%", b.whiteboard);
   return h;
@@ -696,7 +689,8 @@ function renderDeskScene() {
 }
 function renderGuide() {
   var g = GUIDE[G.guideStep] || GUIDE[0];
-  return '<div class="guide"><p>' + esc(g.text) + '</p><div class="row">' +
+  var low = ["phone", "folder", "coffee", "rest", "card"].indexOf(g.obj) >= 0;   // 讲桌面下半部分的物件时，说明条放到上面，不挡住它
+  return '<div class="guide' + (low ? " top" : "") + '"><p>' + esc(g.text) + '</p><div class="row">' +
     btn("guide_skip", L("跳过", "Skip")) +
     btn("guide_next", G.guideStep >= GUIDE.length - 1 ? L("知道了", "Got it") : L("下一个", "Next"), "", ' class="btn primary"') +
     "</div></div>";
@@ -711,6 +705,40 @@ function startNotesHtml(s) {
   if (s.broke) ban.push(p(T.brokeBanner, "badtxt"));
   if (s.w === 4 && s.obs_enabled && s.obs_result === null) ban.push(p(T.obsFore.w4_start));
   return ban.join("");
+}
+// ---------- 0.9.2：找人聊（咖啡杯）。由头 = 最近和这个人发生过什么（引擎 s.topics） ----------
+function topicThing(s, n, x) {
+  if (!x) return "";
+  if (T.daily[x]) return T.daily[x].t;
+  if (T.ev.disturb && T.ev.disturb[x]) return fmt(T.ev.disturb[x], { who: T.npc[n] });
+  return "";
+}
+function topicHint(s, n) {
+  var tp = s.topics && s.topics[n];
+  if (!tp) return null;
+  var o = T.chat.hint[tp.k]; if (!o) return null;
+  var thing = (tp.k === "worked" || tp.k === "friction") ? topicThing(s, n, tp.x).replace(/[。.!！?？]+$/, "") : "";
+  if (thing && o.x) return fmt(o.x, { x: thing, n: T.npc[n] });
+  return fmt(o[n] || o._, { n: T.npc[n] });
+}
+function chatListHtml(s, withIntro) {
+  var colors = { zhou: "#6b8f71", lin: "#4d6d9a", chen: "#a56b62" }, h = withIntro ? p(T.chat.intro, "muted") : "";
+  NPCS.forEach(function (n) {
+    var hint = topicHint(s, n);
+    h += '<div class="chat chatrow' + (hint ? " hot" : "") + '"><div class="av" style="background:' + colors[n] + '">' + esc(T.npc[n].slice(0, 1)) + '</div><div><div class="who">' + esc(T.npc[n]) + " · " + esc(vis(s).rel[n]) +
+      (hint ? ' <span class="tag rec">' + esc(T.chat.tag) + "</span>" : "") + '</div><div class="bub">' + esc(hint || T.chat.none) + "</div></div></div>";
+    if (s.ap_left > 0) h += btn("do_interact", fmt(T.chat.btn, { n: T.npc[n] }), npcRole(n), ' data-npc="' + n + '"' + (hint ? ' class="btn primary"' : ""));
+  });
+  return h;
+}
+function restOptsHtml(s) {
+  var P = s.P, h = "";
+  if (s.ap_left > 0) {
+    h += btn("do_p", T.personal.rest[0], T.personal.rest[1], ' data-p="rest"');
+    h += btn("do_p", T.personal.restp[0], s.M >= P.restp_cost ? T.personal.restp[1] : T.personal.noMoney, ' data-p="rest+"', s.M < P.restp_cost || s.broke);
+    if (s.sick) h += btn("do_p", T.personal.treat[0], s.M >= P.treat_cost ? T.personal.treat[1] : T.personal.noMoney, ' data-p="treat"', s.M < P.treat_cost);
+  } else h += p(L("这周的行动已经用完了。", "You've used up this week's actions."), "muted");
+  return h;
 }
 function renderFocusCard() {
   var s = G.sim, f = G.focus, body = "", title = "";
@@ -745,6 +773,10 @@ function renderFocusCard() {
         var dpr = dpRatio(s);
         body += '<div class="dpbox"><div class="kv"><span>' + esc(T.dp.title) + "</span><b>" + (s.dp_week !== null ? esc(fmt(T.dp.reached, { w: s.dp_week })) : esc(fmt(T.dp.goalLine, { a: moneyNum(s.M), b: moneyNum(s.P.dp_goal) }))) + '</b></div><div class="dpbar"><i style="width:' + Math.round(dpr * 100) + '%"></i></div><small class="muted">' + esc(T.dp.sub) + "</small></div>";
       }
+      if (!s.housing && s.ap_left > 0) {
+        body += p(T.housingIntro, "muted");
+        body += btn("do_p", T.personal.housing[0], s.M >= s.P.housing_cost ? T.personal.housing[1] : T.personal.noMoney, ' data-p="housing"', s.M < s.P.housing_cost);
+      }
       var log = (G.bankHist || []).concat((s.money_log || []).filter(function (it) { return it.d; }).map(function (it) { return { w: s.w, k: it.k, d: it.d }; }));
       body += p(log.length ? L("最近的流水：", "Recent transactions:") : L("还没有流水。工资每 4 周发一次，生活开销每周扣。", "No transactions yet. You're paid every 4 weeks; living costs come out weekly."), "muted");
       log.slice(-8).reverse().forEach(function (it) {
@@ -754,9 +786,10 @@ function renderFocusCard() {
     } else {
       var colors = { zhou: "#6b8f71", lin: "#4d6d9a", chen: "#a56b62" };
       NPCS.forEach(function (n) {
-        body += '<div class="chat"><div class="av" style="background:' + colors[n] + '">' + esc(T.npc[n].slice(0, 1)) + '</div><div><div class="who">' + esc(T.npc[n]) + " · " + esc(vis(s).rel[n]) + '</div><div class="bub">' + esc(relTone(n, s)) + "</div></div></div>";
-        if (s.ap_left > 0) body += btn("do_interact", L("和" + T.npc[n] + "聊聊", "Talk to " + T.npc[n]), npcRole(n), ' data-npc="' + n + '"');
+        var th = topicHint(s, n);
+        body += '<div class="chat"><div class="av" style="background:' + colors[n] + '">' + esc(T.npc[n].slice(0, 1)) + '</div><div><div class="who">' + esc(T.npc[n]) + " · " + esc(vis(s).rel[n]) + '</div><div class="bub">' + esc(th || relTone(n, s)) + "</div></div></div>";
       });
+      if (NPCS.some(function (n) { return s.topics && s.topics[n]; })) body += p(T.chat.msgHint, "muted");
       var seenP = {};
       (s.team || []).forEach(function (x) {
         var altP = !!seenP[x.pers]; seenP[x.pers] = 1;
@@ -798,15 +831,12 @@ function renderFocusCard() {
     body += p(L("每周撕掉一页，一个月四周。", "One page a week, four weeks a month."), "muted");
     body += p(T.levels[s.level], "muted");
   } else if (f === "coffee") {
-    title = T.act.personal[0];
-    body += p(L("现在" + energyHudText(s) + "。想休息、看病或换租房，从这里选。", energyHudText(s) + " right now. Rest, see a doctor or move house from here."), "muted");
-    var P = s.P;
-    if (s.ap_left > 0) {
-      body += btn("do_p", T.personal.rest[0], T.personal.rest[1], ' data-p="rest"');
-      body += btn("do_p", T.personal.restp[0], s.M >= P.restp_cost ? T.personal.restp[1] : T.personal.noMoney, ' data-p="rest+"', s.M < P.restp_cost || s.broke);
-      if (s.sick) body += btn("do_p", T.personal.treat[0], s.M >= P.treat_cost ? T.personal.treat[1] : T.personal.noMoney, ' data-p="treat"', s.M < P.treat_cost);
-      if (!s.housing) body += btn("do_p", T.personal.housing[0], s.M >= P.housing_cost ? T.personal.housing[1] : T.personal.noMoney, ' data-p="housing"', s.M < P.housing_cost);
-    } else body += p(L("这周的行动已经用完了。", "You've used up this week's actions."), "muted");
+    title = T.chat.title;
+    body += chatListHtml(s, true);
+  } else if (f === "rest") {
+    title = T.rest.title;
+    body += p(fmt(T.rest.intro, { e: energyHudText(s) }), "muted");
+    body += restOptsHtml(s);
   } else if (f === "todo") {
     title = L("本周清单", "This week's list");
     var q = s.eventOrder().map(function (e) { return "<li>" + esc(evLabel(e)) + " " + evTags(s, e).join(" ") + "</li>"; }).join("");
@@ -815,8 +845,8 @@ function renderFocusCard() {
     if (s.ap_left > 0) {
       body += btn("project", T.act.project[0], T.act.project[1]);
       body += btn("event", T.act.event[0], s.queue.length ? T.act.event[1] : T.noEvents, "", !s.queue.length);
-      body += btn("focus", T.act.interact[0], T.act.interact[1], ' data-obj="phone"');
-      body += btn("focus", T.act.personal[0], T.act.personal[1], ' data-obj="coffee"');
+      body += btn("focus", T.act.interact[0], T.act.interact[1], ' data-obj="coffee"');
+      body += btn("focus", T.act.personal[0], T.act.personal[1], ' data-obj="rest"');
       if (s.level === 2) body += btn("manage", T.act.manage[0], T.act.manage[1]);
     }
   }
@@ -983,7 +1013,7 @@ function renderCreate() {
     var s = G.sim, tl = T.talent[s.talent];
     h += card(C.onboardTitle, p(fmt(C.onboard, { c: companyName(c.offer) })) + T.intro.map(function (x) { return p(x); }).join(""));
     h += card(T.talentIntro + tl[0], p(tl[1]) + (G.prof.mbti ? p(T.card.mbtiLab + L("：", ": ") + G.prof.mbti, "muted") : ""));
-    h += p(L("点桌上的电脑、手机、文件夹、台历、咖啡杯来做事。字号和语言在「菜单」里调。", "Tap the computer, phone, folder, calendar and coffee cup on your desk to do things. Font size and language are in the Menu."), "muted");
+    h += p(L("点桌上的电脑、手机、文件夹、台历、咖啡杯（找人聊）、抱枕（休息）来做事。字号和语言在「菜单」里调。", "Tap the computer, phone, folder, calendar, coffee cup (talk) and cushion (rest) on your desk to do things. Font size and language are in the Menu."), "muted");
     h += btn("start", C.begin, "", ' class="btn primary"');
   }
   return h;
@@ -1130,8 +1160,7 @@ function weekendChoose(w) {
 function renderModal() {
   var m = G.modal, s = G.sim, h = '<div class="mask"><div class="modal' + (m.type === "event" ? " ev" : "") + '">';
   if (m.type === "interact") {
-    h += "<h3>" + T.act.interact[0] + "</h3>";
-    NPCS.forEach(function (n) { h += btn("do_interact", T.npc[n], npcRole(n) + " · " + vis(s).rel[n], ' data-npc="' + n + '"'); });
+    h += "<h3>" + T.chat.title + "</h3>" + chatListHtml(s, true);
   } else if (m.type === "personal") {
     var P = s.P;
     h += "<h3>" + T.act.personal[0] + "</h3>";
@@ -1248,6 +1277,7 @@ var SCENE_META = {
   promo1: { place: "office", cast: ["lin", "zhou"], hi: 1 }, promo2: { place: "meeting", cast: ["lin"], hi: 1 },
   chen_help: { place: "corridor", cast: ["chen"], hi: 1 }, chen_steal: { place: "corridor", cast: ["chen"], hi: 1 },
   chen_block: { place: "office", cast: ["chen"], hi: 1 }, chen_fixed: { place: "corridor", cast: ["chen"], hi: 1 },
+  enc_tired: { place: "office", cast: ["lin"], hi: 1 }, enc_tense: { place: "meeting", cast: ["lin"], hi: 1 }, enc_pile: { place: "office", cast: ["lin"], hi: 1 }, enc_slow: { place: "office", cast: ["lin"], hi: 1 },
   launch: { place: "meeting", cast: ["lin", "zhou"] }, eval_miss: { place: "meeting", cast: ["lin"] }, team: { place: "office", cast: [] },
   wk_social: { place: "cafe", cast: ["friend"], wk: 1 }, wk_feast: { place: "cafe", cast: [], wk: 1 }, wk_trip: { place: "outdoor", cast: [], wk: 1 }, wk_family: { place: "home", cast: ["family"], wk: 1, rare: 1 }
 };
@@ -1288,6 +1318,8 @@ function sceneTriggersWeekEnd(s, nl0) {
   if (pr && pr.to === 2) { queueScene("promo2"); queueInterview(s); }
   if (has("obs_success")) queueScene("obs_success");
   if (has("obs_fail")) queueScene("obs_fail");
+  var enc = has("encourage");
+  if (enc) queueScene("enc_" + enc.tip);
   var all = s.notes.filter(function (n) { return n.type === "launch"; });
   if (all.length) queueScene("launch", { p: projName(s, all[all.length - 1].n - 1) });
   var em = has("eval_miss");
@@ -1298,7 +1330,7 @@ function sceneTriggersWeekEnd(s, nl0) {
 function missList(s, e) {
   var m = [];
   if (s.completed < e.proj) m.push(T.notes.missing.proj);
-  if (s.recog_count() < e.recog) m.push(recogMissLine(s));
+  if (s.recog_count() < s.recog_need(e)) m.push(recogMissLine(s));
   if (s.Pr < e.P) m.push(T.notes.missing.P);
   if (s.C < e.C) m.push(T.notes.missing.C);
   if (s.S >= e.S) m.push(T.notes.missing.S);

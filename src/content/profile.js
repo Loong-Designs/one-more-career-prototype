@@ -11,8 +11,8 @@ export const MAJORS = {
 // 公司类型：工资、机会多少、节奏
 export const COMPANIES = {
   big:     {},                                                                // 大厂：基准（工资最高，按部就班）
-  startup: { pay: [1000, 1380, 1850], opp_prob: 0.45, eval1_start: 7, launch_bonus: 200 },   // 初创：底薪低一点，每次上线有奖金；机会多，第 7 周就有第一次评估
-  stable:  { pay: [1060, 1450, 1950], s_regen: 3, opp_prob: 0.28 }          // 老牌公司：工资略低，节奏慢、压力小一点，机会也少一点
+  startup: { pay: [1100, 1480, 1950], opp_prob: 0.45, eval1_start: 7, launch_bonus: 200 },   // 初创：底薪低一点，每次上线有奖金；机会多，第 7 周就有第一次评估
+  stable:  { pay: [1160, 1550, 2050], s_regen: 3, opp_prob: 0.28 }          // 老牌公司：工资略低，节奏慢、压力小一点，机会也少一点
 };
 
 // MBTI 只影响「你这个人」从哪几个性格里抽（抽签仍只用一次随机数），不改数值。

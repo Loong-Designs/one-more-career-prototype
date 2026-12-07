@@ -55,6 +55,7 @@ function Sim(P, policy, opts) {
   this.queue = []; this.crisis_forced = 0; this.overtime_pending = false;
   this.chen_tag = null; this.chen_block = false; this.chen_attempts = 0; this.chen_fixed = false;
   this.morale = null;
+  this.topics = {}; this.enc_n = 0; this.enc_last = -9; this.transferred = false;   // v1.6：聊天话题（最近发生的事）、林总鼓励次数、是否调过组
   this.team = []; this.team_out = 0; this.hired = false; this._team_n = 0;   // v1.5：具名下属（面试挑选；无分配/培养/资源）
   this.owned = {}; this.dp_week = null;        // v1.4：买到的持久物品 {id: 买入周}；首付达成周
   this.rent_up = 0; this.rent_hiked = false;   // v1.3：房租上涨后每周多付（并入生活开销）
@@ -96,6 +97,7 @@ S_.eff = function () {
   return e;
 };
 S_.recog_count = function () { var c = 0; for (var i = 0; i < 3; i++) if (this.r[NPCS[i]] >= this.P.gate_need) c++; return c; };
+S_.recog_need = function (e) { return (this.v16() && this.transferred && this.level === 0) ? Math.min(e.recog, this.P.transfer_recog) : e.recog; };   // v1.6：调组后新同事还不熟，认可要求降一档
 S_.blocked_reviewer = function () {
   if (this.progress >= 49 && !this.g1 && this.progress < 50) return "zhou";
   if (this.progress >= 99 && this.progress < 100) {
@@ -149,13 +151,48 @@ S_.act = function (a) {
   this.E = clamp(this.E, 0, 100); this.S = clamp(this.S, 0, 100);
 };
 
+// ---------- v1.6：聊天话题。找人聊不再看次数，而看「最近和这个人发生过什么」 ----------
+var TOPIC_PRI = { chain: 5, review: 5, obs: 5, friction: 4, transfer: 4, launch: 3, promo: 3, newbie: 3, encourage: 3, worked: 2 };
+S_.v16 = function () { return this.P.v16 === true; };
+S_.topic = function (n, k, x) {
+  if (!this.v16() || !n) return;
+  var cur = this.topics[n];
+  if (cur && (TOPIC_PRI[cur.k] || 0) > (TOPIC_PRI[k] || 0) && this.w - cur.w < this.P.topic_weeks) return;
+  this.topics[n] = { k: k, w: this.w, x: x === undefined ? null : x };
+};
+S_.requester_of = function (ev) { return ev.kind === "disturb" ? ev.who : ((this.P.requester || {})[ev.did] || null); };
+S_.in_grace = function () { return this.v16() && this.w <= this.P.grace_w; };
+// 林总的鼓励：前期（初级、第 2–10 周）状态或进度出了问题时，给一句具体的建议，并带一点实际的帮助。最多两次，不用随机数。
+S_.check_encourage = function () {
+  var P = this.P, w = this.w;
+  if (!this.v16() || this.level > 0 || w < 2 || w > P.enc_to || this.enc_n >= P.enc_max || w - this.enc_last < P.enc_gap) return;
+  var tip = null;
+  if (this.E < P.enc_E) tip = "tired";
+  else if (this.S >= P.enc_S) tip = "tense";
+  else if (this.worsened_count() >= P.enc_pile) tip = "pile";
+  else if (w >= 3 && (this.completed * 100 + this.progress) < P.enc_pace * (w - 1)) tip = "slow";
+  if (!tip) return;
+  if (tip === "tired") { this.E += P.enc_tired_E; this.S -= P.enc_tired_S; }
+  else if (tip === "tense") { this.S -= P.enc_tense_S; }
+  else if (tip === "pile") {
+    var q = this.queue, i;
+    for (i = 0; i < q.length; i++) if (q[i].worsened && q[i].kind === "generic") { q.splice(i, 1); break; }
+    this.S -= 3;
+  } else if (tip === "slow") { this.add_progress(P.enc_slow_prog); }
+  this.E = clamp(this.E, 0, 100); this.S = clamp(this.S, 0, 100);
+  this.enc_n += 1; this.enc_last = w;
+  this.topic("lin", "encourage", tip);
+  this.note("encourage", { tip: tip });
+};
+
 S_.do_project = function (m, xs) {
   var P = this.P, e = this.eff();
   var mult = this.focus === "冲刺周" ? P.sprint_mult : 1.0;
   var tf = this.tf, tm = tf.pm === undefined ? 1.0 : tf.pm;
   if (this.focus === "冲刺周" && tf.sprint !== undefined) mult = tf.sprint;
   else if (this.focus !== "冲刺周" && tf.pm_nonsprint !== undefined) tm *= tf.pm_nonsprint;
-  var gain = P.proj_gain * e * mult * m * tm;
+  var lvm = (this.v16() && P.proj_lv) ? P.proj_lv[this.level] : 1;
+  var gain = P.proj_gain * lvm * e * mult * m * tm;
   var cap = (P.cap_base + P.cap_c * this.C) * mult * this.dd_cap_mult;
   gain = Math.max(0.0, Math.min(gain, cap - this.gain_this_week));
   this.gain_this_week += gain;
@@ -178,6 +215,7 @@ S_.ensure_review_event = function () {
   var rv = this.blocked_reviewer();
   if ((rv === "zhou" || rv === "lin") && !this.queue.some(function (e) { return e.kind === "review"; }))
     this.newEv({ kind: "review", worsened: false, opp: false, born: this.w, who: rv });
+  if (rv) this.topic(rv, "review");
 };
 S_.complete_project = function () {
   this.completed += 1;
@@ -187,6 +225,7 @@ S_.complete_project = function () {
   var lb = this.g("launch_bonus", 0);   // v1.5：初创公司的上线奖金
   if (lb) { this.M += lb; this.money_d("launch_bonus", lb); }
   this.note("launch", { n: this.completed });
+  this.topic("zhou", "launch", this.completed); this.topic("lin", "launch", this.completed);
 };
 S_.regate = function () { if (this.progress >= 49) this.add_progress(this.progress >= 99 ? 1.0 : 0.0); };
 
@@ -226,11 +265,12 @@ S_.do_event = function (m, xs) {
     if (ev.kind === "chain") {
       var ch = self.policy.chen_choice(self);
       res.choice = ch;
-      if (ch === "help") { self.chen_tag = "help"; self.r.chen += 3; self.Pr = Math.min(100, self.Pr + 0); }
+      if (ch === "help") { self.chen_tag = "help"; self.r.chen += 3; self.Pr = Math.min(100, self.Pr + 0); self.topic("chen", "chain", "help"); }
       else if (ch === "steal") {
         self.chen_tag = "steal"; self.r.chen -= 3; self.C -= 2; self.Pr = Math.min(100, self.Pr + 1);
         self.r.lin += self.g("steal_lin", 0);
         if (self.g("steal_prog", 0)) self.add_progress(P.steal_prog);
+        self.topic("chen", "friction", "steal");
       } else self.chen_tag = null;
     } else if (ev.kind === "disturb") {
       if (!ev.worsened) res.choice = self.resolve_disturb(ev); else res.choice = "late";
@@ -252,6 +292,7 @@ S_.do_event = function (m, xs) {
       self.C += 1;
       if (ev.team && self.morale !== null) { self.morale = Math.min(100, self.morale + self.g("team_fix_morale", 0)); res.team = true; }
     }
+    if (ev.kind === "generic" || ev.kind === "disturb") { var rq = self.requester_of(ev); if (rq && (ev.kind !== "disturb" || res.choice === "take")) self.topic(rq, "worked", ev.did || ev.dtype); }
     self.note("handled", res);
   });
   this.E -= P.event_E; this.S += P.event_S + xs;
@@ -334,6 +375,7 @@ S_.resolve_disturb = function (ev) {
     }
   } else {
     this.log.dd_pass += 1;
+    this.topic(who, "friction", t);
     if (this.g("dd_pass_rel", 0)) this.r[who] -= P.dd_pass_rel;
     if (t === "跨组救火") this.r[who] -= 1;
     else if (t === "需求突变") { this.S += P.dd_pass_S; this.r.lin -= 1; }
@@ -344,15 +386,22 @@ S_.resolve_disturb = function (ev) {
 };
 
 S_.do_interact = function (n, m, xs) {
-  var P = this.P, g = P.inter_gain * m;
+  var P = this.P, tp = this.v16() ? (this.topics[n] || null) : null;
+  var g = (this.v16() && !tp ? P.inter_gain_nt : P.inter_gain) * m;   // v1.6：没有由头的闲聊，关系涨得慢
   if (this.focus === "评审周") g *= P.review_mult;
   g = g >= 1 ? pyRound(g) : 1;
   if (this.talent === "玻璃心" && this.r[n] >= P.gate_need) g += 1;
   if (this.tf.inter) g = Math.max(1, g + (this.tf.inter[n] || 0));
   this.r[n] = Math.min(10, this.r[n] + g);
   this.last_inter[n] = this.w;
-  this.C = Math.min(100, this.C + P.inter_C * m);
+  this.C = Math.min(100, this.C + (this.v16() && !tp ? P.inter_C_nt : P.inter_C) * m);
   this.E -= P.inter_E; this.S += P.inter_S + xs;
+  if (this.v16()) {
+    if (tp && tp.k === "friction") this.r[n] = Math.min(10, this.r[n] + P.friction_bonus);   // 把误会说开
+    if (tp && tp.k === "encourage" && this.S > 0) this.S = Math.max(0, this.S - 2);
+    this.note("chat", { who: n, k: tp ? tp.k : null, x: tp ? tp.x : null });
+    delete this.topics[n];
+  }
   this.colleague_story(n);
   if (n === "chen" && this.chen_block) {
     this.chen_attempts += 1;
@@ -412,7 +461,7 @@ S_.start_week = function () {
   this.money_log = [];
   var pre = this.queue.slice();
   if (w > 1) {
-    this.E = Math.min(100, this.E + P.e_regen + (this.housing ? this.g("housing_regen", 0) : 0) + this.sfx("e_regen"));
+    this.E = Math.min(100, this.E + P.e_regen + (this.housing ? this.g("housing_regen", 0) : 0) + this.sfx("e_regen") + (this.in_grace() ? P.grace_e : 0));
     this.S = Math.max(0, this.S - P.s_regen - (this.housing ? this.g("housing_S", 0) : 0) - this.sfx("s_regen"));
   }
   if (this.overtime_pending) { this.E -= P.overtime_E; this.S += P.overtime_S; this.overtime_pending = false; this.note("ot_after"); }
@@ -423,7 +472,8 @@ S_.start_week = function () {
   this.E = clamp(this.E, 0, 100); this.S = clamp(this.S, 0, 100);
   this.focus = this.rng.choices(FOCUS, P.focus_w)[0];
   if (this.focus === "冲刺周") this.S += P.sprint_S;
-  var n = this.rng.randint(P.new_events[0], P.new_events[1]) + (this.focus === "救火周" ? P.firefight_extra : 0);
+  var nev = (this.v16() && P.new_events_lv) ? P.new_events_lv[this.level] : P.new_events;
+  var n = this.rng.randint(nev[0], nev[1]) + (this.focus === "救火周" ? P.firefight_extra : 0);
   for (var i = 0; i < n; i++) { var opp = this.rng.random() < P.opp_prob; this.mk_generic(opp); }
   if (this.g("dd_on", false) && w >= this.g("dd_from", 4) && this.dd_streak >= P.dd_streak && !this.obs_active &&
       !(this.obs_enabled && this.obs_start <= w && w <= this.obs_start + this.obs_len - 1) &&
@@ -451,6 +501,8 @@ S_.start_week = function () {
   }
   if (w === 3) this.newEv({ kind: "chain", worsened: false, opp: false, born: w });
   this.dedupe_week(pre); this.ev_floor(pre);
+  if (w === 1) this.topic("zhou", "newbie");
+  if (w === 2) this.topic("lin", "newbie");
   if (w === 6 && this.chen_tag) this.note("chen_w6", { tag: this.chen_tag });
   if (w === 9) this.note("chen_promoted");
   if (w === 11) {
@@ -466,6 +518,11 @@ S_.start_week = function () {
     this.obs_active = true; this.obs_goals_needed = 3; this.obs_prog_gain = 0.0; this.obs_completed = false;
     this.obs_state_streak = 0; this.obs_end = w + this.obs_len - 1; this._obs_prog_last = this.progress;
     this.note("obs_start");
+  }
+  if (this.v16()) {
+    var rv0 = this.blocked_reviewer(); if (rv0) this.topic(rv0, "review");
+    if (this.chen_block) this.topic("chen", "review");
+    if (this.obs_active) this.topic("lin", "obs");
   }
   this.ap_this_week = this.ap_total() - this.crisis_forced;
   this.crisis_last = this.crisis_forced; this.crisis_forced = 0;
@@ -497,14 +554,16 @@ S_._apply_leave = function (ev, penalty) {
     if (penalty) {
       this.log.left_dl += 1;
       var pen = this.g("dl_leave_rel", 2);
+      if (this.in_grace()) pen = Math.min(pen, P.grace_leave_rel);
       if (pen) this.r[who] = Math.max(-10, this.r[who] - pen);
+      this.topic(who, "friction", ev.did);
     }
     this.note("left_dl", { ev: ev, who: who, crisis: !penalty });
   } else {
     var n2 = null;
     if (ev.kind === "generic" && ev.did && P.soft_leave_rel && (ev.opp || !P.soft_leave_opp_only)) {
       n2 = (P.requester || {})[ev.did] || "lin";
-      if (penalty) this.r[n2] = Math.max(-10, this.r[n2] - P.soft_leave_rel);
+      if (penalty) { this.r[n2] = Math.max(-10, this.r[n2] - (this.in_grace() ? Math.min(P.soft_leave_rel, P.grace_leave_rel) : P.soft_leave_rel)); this.topic(n2, "friction", ev.did); }
     }
     if (penalty) this.log.left_soft += 1;
     if (penalty && ev.team) this.S += this.g("team_leave_S", 0);   // v1.3：组里的状况没人管，最后落到你头上
@@ -531,11 +590,11 @@ S_.end_week = function () {
     if (!ev.worsened) {
       if (self.tf.lucky_save && self.rng.random() < self.tf.lucky_save) { self.note("luck_save", { ev: ev }); return; }
       ev.worsened = true; self.S += (self.tf.worsenS || 0); self.log.events_worsened += 1;
-      var t = self.rng.choice(["S", "rel", "prog"]), who = null;
-      if (t === "S") self.S += P.worsen_S;
-      else if (t === "rel") { who = self.rng.choice(NPCS); self.r[who] -= P.worsen_rel; }
+      var t = self.rng.choice(["S", "rel", "prog"]), who = null, gm = self.in_grace() ? P.grace_mult : 1;
+      if (t === "S") self.S += P.worsen_S * gm;
+      else if (t === "rel") { who = self.rng.choice(NPCS); if (!self.in_grace()) self.r[who] -= P.worsen_rel; self.topic(who, "friction", ev.did); }
       else {
-        self.progress = Math.max(0.0, self.progress - P.worsen_prog);
+        self.progress = Math.max(0.0, self.progress - P.worsen_prog * gm);
         if (self.progress < 49) self.g1 = false;
         if (self.progress < 99) self.g2 = false;
       }
@@ -562,19 +621,22 @@ S_.end_week = function () {
   });
   NPCS.forEach(function (n) {
     var dw = P.decay_weeks + (self.tf.decay || 0);
-    if (w - self.last_inter[n] >= dw && w >= dw) { self.r[n] -= 1; self.last_inter[n] = w; self.note("decay", { who: n }); }
+    // v1.6：不再因为「几周没聊」而掉关系；聊不聊看有没有事，话题过了几周就自然翻篇
+    if (!self.v16() && w - self.last_inter[n] >= dw && w >= dw) { self.r[n] -= 1; self.last_inter[n] = w; self.note("decay", { who: n }); }
     self.r[n] = clamp(self.r[n], -10, 10);
+    var tpc = self.topics[n]; if (tpc && w - tpc.w >= P.topic_weeks) delete self.topics[n];
   });
   if (this.level === 2) {
     var fac = this.morale >= 60 ? 1.0 : (this.morale >= 30 ? 0.5 : 0.0);
     this.add_progress((P.sub_out + (this.team_out || 0)) * fac);
-    this.morale = Math.max(0, this.morale - P.morale_decay);
+    this.morale = Math.max(0, this.morale - (this.v16() ? this.g("morale_decay_v16", P.morale_decay) : P.morale_decay));
     if (this.morale < 30) {
       var sub = this.team.length ? this.team[this._team_n++ % this.team.length].id : null;   // 轮流落到某个具名下属身上（不用随机数）
       this.newEv({ kind: "generic", worsened: true, opp: false, born: w, team: true, sub: sub }); this.note("team_trouble", { sub: sub });
     }
   }
-  this.M -= P.expense; this.money_d("living", -P.expense);
+  var ex = (this.v16() && P.expense_lv) ? P.expense_lv[this.level] : P.expense;
+  this.M -= ex; this.money_d("living", -ex);
   if (this.rent_up) { this.M -= this.rent_up; this.money_d("rent", -this.rent_up); }
   if (w % P.pay_every === 0) {
     var payAmt = P.pay[this.level];
@@ -589,6 +651,7 @@ S_.end_week = function () {
     (!this.g("dd_clean", false) || this.worsened_count() === 0));
   this.dd_streak = good ? this.dd_streak + 1 : 0;
   this.regate();
+  this.check_encourage();
   if (this.obs_active) {
     var gained = this.progress - this._obs_prog_last;
     this._obs_prog_last = this.progress;
@@ -606,8 +669,10 @@ S_.end_week = function () {
       if (t0 < tCost) { this.money_d("shortfall", tCost - t0); this.M = 0; }
       else this.M = t0 - tCost;
       this.progress = 0.0; this.g1 = false; this.g2 = false;
-      NPCS.forEach(function (n) { self.r[n] = Math.trunc(self.r[n] / 2); });
-      this.eval_block_until = w + 2; this.note("obs_fail");
+      var keep = this.v16() ? P.transfer_keep : 0.5;   // v1.6：调组后关系不再砍半，保留四分之三
+      NPCS.forEach(function (n) { self.r[n] = Math.trunc(self.r[n] * keep); });
+      this.eval_block_until = w + (this.v16() ? P.transfer_block : 2); this.note("obs_fail");
+      if (this.v16()) { this.transferred = true; this.topics = {}; this.topic("lin", "transfer"); this.topic("zhou", "transfer"); }
     }
   }
   if (!this.obs_active && w >= this.eval_block_until) {
@@ -615,15 +680,15 @@ S_.end_week = function () {
     if (this.level === 0) {
       e = P.eval1;
       if (w >= e.start && (w - e.start) % e.every === 0) {
-        if (this.completed >= e.proj && this.recog_count() >= e.recog && this.Pr >= e.P && this.C >= e.C && this.S < e.S) {
-          this.level = 1; this.level_week[1] = w; this.promote_reward(1); this.note("promote", { to: 1 });
+        if (this.completed >= e.proj && this.recog_count() >= this.recog_need(e) && this.Pr >= e.P && this.C >= e.C && this.S < e.S) {
+          this.level = 1; this.level_week[1] = w; this.promote_reward(1); this.note("promote", { to: 1 }); this.topic("lin", "promo"); this.topic("zhou", "promo");
         } else this.note("eval_miss", { to: 1 });
       }
     } else if (this.level === 1) {
       e = P.eval2;
       if (w >= this.level_week[1] + e.min_stage_weeks && (w - this.level_week[1]) % e.every === 0) {
         if (this.completed >= e.proj && this.recog_count() >= e.recog && this.Pr >= e.P && this.C >= e.C && this.S < e.S) {
-          this.level = 2; this.level_week[2] = w; this.morale = P.morale_start; this.promote_reward(2); this.note("promote", { to: 2 });
+          this.level = 2; this.level_week[2] = w; this.morale = P.morale_start; this.promote_reward(2); this.note("promote", { to: 2 }); this.topic("lin", "promo");
         } else this.note("eval_miss", { to: 2 });
       }
     }
