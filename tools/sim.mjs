@@ -2,10 +2,10 @@
 // 用法：node tools/sim.mjs [局数=300] [难度=D1] [--json]
 //   例：node tools/sim.mjs 1000        node tools/sim.mjs 300 D2
 // 改参数做对比：node tools/sim.mjs 300 D1 --set rent_up_accept=60 --set e_regen=14
-import { Sim } from "../src/engine/sim.js?v=0.9.0";
-import * as Po from "../src/engine/policies.js?v=0.9.0";
-import { PARAMS } from "../src/content/params.js?v=0.9.0";
-import { profileParams, MAJORS, COMPANIES } from "../src/content/profile.js?v=0.9.0";
+import { Sim } from "../src/engine/sim.js?v=0.9.1";
+import * as Po from "../src/engine/policies.js?v=0.9.1";
+import { PARAMS } from "../src/content/params.js?v=0.9.1";
+import { profileParams, MAJORS, COMPANIES } from "../src/content/profile.js?v=0.9.1";
 
 const args = process.argv.slice(2);
 const N = +(args.find((a) => /^\d+$/.test(a)) || 300);

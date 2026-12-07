@@ -1,8 +1,8 @@
 /* 数值参数（规则 v1.4）。原由 Python 模拟器导出，0.8 起这里就是唯一来源，直接改这里。
  * 金额已是真实金额（×10 后）。D1 = 默认（轻度动态难度）；D2 = 动态难度更强；off = 关闭动态难度（对照用）。
  * 改完跑 tests/run_all.sh；数值有意改变时更新 tests/golden_v15.json（见 README）。 */
-import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.9.0";
-import { CANDIDATES } from "./profile.js?v=0.9.0";
+import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.9.1";
+import { CANDIDATES } from "./profile.js?v=0.9.1";
 
 const BASE = {
   name: "v1.4-D1",

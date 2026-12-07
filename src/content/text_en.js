@@ -2,7 +2,7 @@
  * {x} are placeholders. Chinese keys (focus, talents, disturbance types, expense names) are internal ids. */
 const TEXT = {
   title: "One More Career",
-  subtitle: "再上一次班 · Test build",
+  subtitle: "A workplace sim · Test build",
   intro: [
     "You step into the office elevator. Again.",
     "This time you're a junior developer at an internet company. Your desk is in the corner by the door, and your business card says nothing but your name and \"Software Engineer\".",

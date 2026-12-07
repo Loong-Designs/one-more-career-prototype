@@ -1,8 +1,8 @@
 // v1.4 规则小测：搬家重算房租、花钱选项分档、持久物品、首付。用法：node tests/rules.test.mjs
 import assert from "node:assert/strict";
-import { Sim } from "../src/engine/sim.js?v=0.9.0";
-import * as Po from "../src/engine/policies.js?v=0.9.0";
-import { PARAMS } from "../src/content/params.js?v=0.9.0";
+import { Sim } from "../src/engine/sim.js?v=0.9.1";
+import * as Po from "../src/engine/policies.js?v=0.9.1";
+import { PARAMS } from "../src/content/params.js?v=0.9.1";
 
 const mk = (seed = 1) => { const s = new Sim(PARAMS.D1, new Po.Balanced(), { seed, weeks: 20 }); s.w = 1; s.start_week(); s.begin_play(); return s; };
 let n = 0; const ok = (name, f) => { f(); n++; };

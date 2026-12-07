@@ -3,19 +3,19 @@
  *   ?autoplay=1 自动试玩（按「均衡」策略点真实按钮，冒烟测试用；&autopol=random|projfirst 换策略）
  *   ?stopat=N 自动试玩停在第 N 周周报  ?stopweek=N 停在第 N 周开头（&stopmodal=event|interact|personal）  ?speed=ms
  *   ?mocksend=ok|fail 反馈发送自测（不真发）  ?guide=0|1 */
-import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.0";
-import * as Eng from "../engine/sim.js?v=0.9.0";
-import * as Po from "../engine/policies.js?v=0.9.0";
-import { PARAMS } from "../content/params.js?v=0.9.0";
-import TZ from "../content/text_zh.js?v=0.9.0";
-import TE from "../content/text_en.js?v=0.9.0";
-import TX from "../content/text_v09.js?v=0.9.0";
-import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.0";
-import * as Scene from "./scene_svg.js?v=0.9.0";
-import * as Detail from "./detail.js?v=0.9.0";
-import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.0";
-import * as Store from "../state/storage.js?v=0.9.0";
-import { createFeedback } from "../telemetry/feedback.js?v=0.9.0";
+import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.1";
+import * as Eng from "../engine/sim.js?v=0.9.1";
+import * as Po from "../engine/policies.js?v=0.9.1";
+import { PARAMS } from "../content/params.js?v=0.9.1";
+import TZ from "../content/text_zh.js?v=0.9.1";
+import TE from "../content/text_en.js?v=0.9.1";
+import TX from "../content/text_v09.js?v=0.9.1";
+import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.1";
+import * as Scene from "./scene_svg.js?v=0.9.1";
+import * as Detail from "./detail.js?v=0.9.1";
+import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.1";
+import * as Store from "../state/storage.js?v=0.9.1";
+import { createFeedback } from "../telemetry/feedback.js?v=0.9.1";
 
 var STORE_RESET = Store.checkVersion(VERSION_SHORT);
 // 0.9 语言：中文 / English。T 是当前语言包（模块级变量，切换语言时整体换掉）；app.js 里零散的界面字用 L(中, 英)。
@@ -908,6 +908,8 @@ function render() {
   else if (G.focus === "card" && G.sim && G.phase !== "week") h += renderFocusCard();   // 名片在周报/周末/结束页也能从菜单打开
   if (G.sim && G.dq && G.dq.length) h += Detail.renderDetail(G.dq[0], whoName, { skip: T.detail.skip, next: T.detail.next, done: T.detail.done });
   else if (needHire()) h += renderHire();
+  // 结束页提交后：正中弹层显示谢谢或失败，避免 render 滚到页顶时结果还在下面看不见
+  if (G.phase === "end" && !G.endResultDismissed && G.sendState && G.sendState !== "idle") h += renderEndResult(true);
   if (errors.length) h += '<div class="err">' + esc(L("出错了（请把日志导出发回）：", "Something went wrong (please export the log and send it back):")) + "<br>" + esc(errors.join("\n")) + "</div>";
   $("app").innerHTML = h;
   if (Q.focus && G.phase === "week" && !G.focusApplied) {
@@ -920,7 +922,11 @@ function render() {
   }
   saveRun();
   if (DEBUG && G.sim) renderDebug();
-  window.scrollTo(0, G.phase === "week" && G.keepScroll ? G.keepScroll : 0);
+  if (G.phase === "end" && (G.sendState === "sent" || G.sendState === "failed" || G.sendState === "fallback") && G.endResultDismissed) {
+    var er = document.getElementById("end-result"); if (er) er.scrollIntoView({ block: "start" });
+  } else if (!(G.phase === "end" && G.sendState && G.sendState !== "idle" && !G.endResultDismissed)) {
+    window.scrollTo(0, G.phase === "week" && G.keepScroll ? G.keepScroll : 0);
+  }
   if (AUTO) autoStep();
 }
 function header(extra, noMenu) {
@@ -985,6 +991,8 @@ function renderCreate() {
 // ---------- 结束页：这一世 + 名片 + 带到下一世 + 转世 ----------
 function renderEnd() {
   var s = G.sim, v = vis(s), E2 = T.end2, h = header('<div class="sub">' + esc(T.ending) + "</div>");
+  var st0 = G.sendState || "idle";
+  if ((st0 === "sent" || st0 === "failed" || st0 === "fallback") && G.endResultDismissed) h += renderEndResult(false);
   var Ls = [T.endReason[s.ended] || T.endReason.window_end, fmt(T.endWhere, { lv: T.levels[s.level] })];
   Ls.push(T.office[s.level]);
   Ls.push(fmt(T.endLaunch, { l: T.launches[Math.min(3, s.completed)] }));
@@ -1007,15 +1015,41 @@ function renderEnd() {
   if (have.length) carry += p(fmt(E2.have, { x: have.join(L("、", ", ")) }), "muted");
   carry += p(fmt(E2.lives, { n: leg.lives || 1 }), "muted") + p(E2.carryNote, "muted small");
   h += card(E2.carryTitle, carry, "carry");
-  h += p(T.endThanks);
-  h += renderSurvey();
-  h += renderSendBox();
-  h += p(L("如果上面的发送不可用，再下载或复制日志。", "If sending above doesn't work, download or copy the log instead."), "muted");
+  var st = G.sendState || "idle";
+  var after = (st === "sent" || st === "failed" || st === "fallback");
+  if (!after) h += p(T.endThanks) + renderSurvey() + renderSendBox();
+  if (!after) h += p(L("如果上面的发送不可用，再下载或复制日志。", "If sending above doesn't work, download or copy the log instead."), "muted");
   h += btn("download", T.exportDownload, T.exportDownloadSub);
   h += btn("copy", T.exportCopy, T.exportCopySub);
   h += '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>";
-  h += btn("rebirth", E2.rebirth, E2.rebirthSub, ' class="btn primary"');
+  if (after && G.endResultDismissed) h += btn("rebirth", E2.rebirth, E2.rebirthSub, ' class="btn primary"');
+  else if (!after) h += btn("rebirth", E2.rebirth, E2.rebirthSub, ' class="btn primary"');
   return h;
+}
+/** 提交反馈后的结果：成功致谢 + 是否再开一局；失败则重试 / 复制日志。overlay=true 时是屏幕正中的弹层（一定在视野里）。 */
+function renderEndResult(overlay) {
+  var E2 = T.end2, st = G.sendState || "idle";
+  var ok = st === "sent", sending = st === "sending", bad = st === "failed" || st === "fallback";
+  var inner = "";
+  if (sending) {
+    inner += "<h2>" + esc(E2.sendingTitle) + "</h2>" + p(E2.sendingBody, "muted");
+    inner += '<button class="btn primary" disabled>' + esc(E2.sendingTitle) + "</button>";
+  } else if (ok) {
+    inner += "<h2>" + esc(E2.thanksTitle) + "</h2>" + p(E2.thanksBody);
+    inner += btn("rebirth", E2.rebirth, E2.rebirthSub, ' class="btn primary"');
+    if (overlay) inner += btn("end_stay", E2.stay, E2.staySub);
+    inner += btn("to_title", E2.toTitle, E2.toTitleSub);
+  } else if (bad) {
+    inner += "<h2>" + esc(E2.failTitle) + "</h2>";
+    inner += p(G.sendNote || E2.failTitle, "badtxt");
+    inner += btn("send_feedback", E2.failRetry, E2.failRetrySub, ' class="btn primary"');
+    inner += btn("copy", T.exportCopy, T.exportCopySub);
+    inner += btn("download", T.exportDownload, T.exportDownloadSub);
+    if (overlay) inner += btn("end_stay", E2.stay, E2.staySub);
+    inner += btn("to_title", E2.toTitle, E2.toTitleSub);
+  }
+  if (overlay) return '<div class="end-result-layer"><div class="end-result ' + (ok ? "ok" : sending ? "wait" : "bad") + '" data-stop="1">' + inner + "</div></div>";
+  return '<div class="card end-result-card ' + (ok ? "ok" : "bad") + '" id="end-result">' + inner + "</div>";
 }
 function surveyVal(id) { return (G.log.survey || {})[id] || ""; }
 function surveyFilled() {
@@ -1183,7 +1217,7 @@ function svgLabels() { return { week: L("周", "WK"), dp: L("首付", "Home"), c
 
 // ---------- 中途存档：整局（含随机数进度）+ 界面状态；每次渲染后写一次 ----------
 var KEEP_G = ["phase", "stage", "ms", "bankHist", "report", "ended", "weekLog", "startNotes", "startNotesN", "lastVis", "weekendDone", "feedback",
-  "guideDone", "lastEnergyLine", "tiredStreak", "cr", "prof", "dq", "dc", "dWeek", "dLowW", "dWkW", "monthStart", "legacyDone", "unlockedNow", "hiredW", "sendState"];
+  "guideDone", "lastEnergyLine", "tiredStreak", "cr", "prof", "dq", "dc", "dWeek", "dLowW", "dWkW", "monthStart", "legacyDone", "unlockedNow", "hiredW", "sendState", "endResultDismissed"];
 function saveRun() {
   if (!G || !G.sim || Q.nosave) return;
   var g = {}; KEEP_G.forEach(function (k) { if (G[k] !== undefined) g[k] = G[k]; });
@@ -1416,7 +1450,8 @@ document.addEventListener("click", function (ev) {
       case "new_game": if (AUTO || !Store.loadRun() || window.confirm(T.title2.newConfirm)) { startCreate(); render(); } break;
       case "settings": G.modal = { type: "settings" }; render(); break;
       case "lang": setLang(el.getAttribute("data-l")); render(); break;
-      case "to_title": G.modal = null; saveRun(); freshG("title"); render(); break;
+      case "to_title": G.modal = null; G.endResultDismissed = true; saveRun(); freshG("title"); render(); break;
+      case "end_stay": G.endResultDismissed = true; render(); break;
       case "cr_major": G.cr.major = el.getAttribute("data-v"); G.cr.step = 1; render(); break;
       case "cr_mbti": G.cr.mbti[+el.getAttribute("data-i")] = el.getAttribute("data-v"); G.cr.mbtiMode = "pick"; render(); break;
       case "cr_mbti_random": { var rr2 = new Eng.Mulberry((G.cr.seed * 31 + Date.now()) >>> 0); G.cr.mbti = MBTI_LETTERS.map(function (pr) { return pr[Math.floor(rr2.random() * 2)]; }); G.cr.mbtiMode = "random"; render(); break; }

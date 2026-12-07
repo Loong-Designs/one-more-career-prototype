@@ -280,3 +280,14 @@ p.small{font-size:12px;margin:2px 0 4px}
 .detail-actions .btn{margin:0;text-align:center}
 .detail-actions .btn.ghost{flex:0 0 34%}
 .detail-dots{text-align:center;color:#b0a597;letter-spacing:3px;font-size:12px;margin-top:6px}
+
+/* 0.9.1：结束页提交后的致谢 / 失败提示（正中弹层，一定在视野里） */
+.end-result-layer{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));background:rgba(43,38,34,.45);box-sizing:border-box}
+.end-result{width:100%;max-width:420px;max-height:90vh;overflow:auto;background:#fffdf8;border-radius:16px;padding:22px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.22);font-size:var(--fs,16px)}
+.end-result h2,.end-result-card h2{margin:0 0 8px;font-size:22px;text-align:center;font-weight:800}
+.end-result.ok h2,.end-result-card.ok h2{color:#2f7a4a}
+.end-result.bad h2,.end-result-card.bad h2{color:#c0392b}
+.end-result.wait h2{color:#555}
+.end-result-card{padding:16px 14px;margin:10px 0 16px}
+.end-result-card.ok{background:#eef7ee;border:1px solid #cfe7cf}
+.end-result-card.bad{background:#fdecea;border:1px solid #f5c6c2}

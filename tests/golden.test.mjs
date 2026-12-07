@@ -3,9 +3,9 @@
 //       node tests/golden.test.mjs --write    有意改规则/数值后重写对照表（并在 README「规则变更」里记一笔）
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { Sim } from "../src/engine/sim.js?v=0.9.0";
-import * as Po from "../src/engine/policies.js?v=0.9.0";
-import { PARAMS } from "../src/content/params.js?v=0.9.0";
+import { Sim } from "../src/engine/sim.js?v=0.9.1";
+import * as Po from "../src/engine/policies.js?v=0.9.1";
+import { PARAMS } from "../src/content/params.js?v=0.9.1";
 
 const FILE = new URL("./golden_v15.json", import.meta.url);
 const CASES = [["D1", "balanced"], ["D1", "noisy30"], ["D1", "random"], ["D1", "projfirst"], ["D1", "balanced_ot"], ["D2", "balanced"], ["off", "noisy15"], ["D1", "spender"], ["D1", "saver"]];
