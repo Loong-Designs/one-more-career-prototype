@@ -1,8 +1,8 @@
 // v1.4 规则小测：搬家重算房租、花钱选项分档、持久物品、首付。用法：node tests/rules.test.mjs
 import assert from "node:assert/strict";
-import { Sim } from "../src/engine/sim.js?v=0.9.2";
-import * as Po from "../src/engine/policies.js?v=0.9.2";
-import { PARAMS } from "../src/content/params.js?v=0.9.2";
+import { Sim } from "../src/engine/sim.js?v=0.9.3";
+import * as Po from "../src/engine/policies.js?v=0.9.3";
+import { PARAMS, V16_OVERRIDE } from "../src/content/params.js?v=0.9.3";
 
 const mk = (seed = 1) => { const s = new Sim(PARAMS.D1, new Po.Balanced(), { seed, weeks: 20 }); s.w = 1; s.start_week(); s.begin_play(); return s; };
 let n = 0; const ok = (name, f) => { f(); n++; };
@@ -110,5 +110,19 @@ ok("v1.6 存档：话题、鼓励次数、调组标记都会保存和恢复", ()
   const s = mk(); s.topic("lin", "worked", "a"); s.enc_n = 1; s.transferred = true;
   const r = Sim.restore(PARAMS.D1, new Po.Balanced(), JSON.parse(JSON.stringify(s.dump())));
   assert.deepEqual(r.topics, s.topics); assert.equal(r.enc_n, 1); assert.equal(r.transferred, true);
+});
+ok("v1.7 免费休息加强：+30/−16，和花钱放松的差距缩小；旧规则仍是 +25/−12", () => {
+  const P = PARAMS.D1; assert.equal(P.v17, true);
+  assert.equal(P.rest_E, 30); assert.equal(P.rest_S, 16);
+  assert.ok(P.restp_E - P.rest_E < 10 && P.restp_S - P.rest_S < 6, "差距比 v1.6 小");
+  const o = Object.assign({}, P, V16_OVERRIDE); assert.equal(o.rest_E, 25); assert.equal(o.rest_S, 12); assert.equal(o.v17, false);
+});
+ok("v1.7 推进被卡住：本周进度到顶 / 放行人不够 → project_block 有原因，pick_action 不会选推进", () => {
+  const s = mk(); s.M = 3000;
+  assert.equal(s.project_block(), null, "开局没被卡");
+  s.gain_this_week = 1e6; assert.deepEqual(s.project_block(), { k: "cap" });
+  const act = s.pick_action({ choose: () => "project" }); assert.notEqual(act, "project");
+  const t = mk(); t.P = Object.assign({}, t.P, { v17: false }); t.gain_this_week = 1e6;
+  assert.equal(t.pick_action({ choose: () => "project" }), "project", "旧规则不改选择");
 });
 console.log(`规则小测 ${n} 项通过`);

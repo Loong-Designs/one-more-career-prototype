@@ -60,6 +60,29 @@ const ZH = {
     enc_pile: [[["lin", "我看了你的待办，堆了几件。"], ["lin", "不是每件事都非你不可。先排个先后：最急的先做，能拜托别人的就拜托。这件我帮你挪给别人了。"], ["you", "好，我以后先排优先级。"]]],
     enc_slow: [[["lin", "迭代的进度我看了，比我预想的慢一点。"], ["lin", "没关系，新人头几周都这样。一个办法：先把最核心的那一块做通，别一上来就追求完整。"], ["lin", "我让老周这周多给你留点评审时间，帮你推一把。"], ["you", "好，我先做核心的。"]]]
   },
+  // ---------- 0.9.3 / 规则 v1.7 ----------
+  v17: {
+    // 休息选项上直接标出效果（只给档位和箭头，不显示数字；只有钱是真实数额）
+    effE: ["精力回复一点", "精力回复较多", "精力回复很多"], arrE: ["↑", "↑↑", "↑↑↑"],
+    effS: ["压力略降", "压力降不少", "压力明显下降"], arrS: ["↓", "↓↓", "↓↓↓"],
+    free: "免费", paid: "¥{m}",
+    calm: "你现在状态挺好（精力足、压力也低）。花钱放松可以先省着，不过想放松一下也完全可以。",
+    block: {
+      gate: { zhou: "卡在代码评审，放行人是老周", lin: "卡在上线评审，放行人是林总", chen: "卡在资源申请，放行人是陈然" },
+      cap: "本周进度已经到头了",
+      hintGate: "去咖啡杯那儿找{n}聊聊，或者先处理{n}的意见。",
+      hintCap: "下周再继续，这周可以做点别的。"
+    },
+    // 评估没过时写清差什么（上线、认可是实打实的次数 / 人数；技术、协作、压力只给大致档位）
+    miss: {
+      proj: "上线 {a}/{b} 次，还差 {d} 次", recog: "认可你的人 {a}/{b}：{who}",
+      P: ["技术只差一点点", "技术还得再扎实些"], C: ["协作只差一点点", "和大家的协作还不够"], S: "状态绷得太紧，压力得降下来"
+    },
+    note: {
+      label: "给开发者留句话（选填，最多 300 字）", ph: "比如：哪里卡住了、哪里没看懂、哪里觉得怪……可以不写。",
+      sub: "留言会跟日志一起发送；不写也能发。"
+    }
+  },
   energyTip: "这是大概的精力状态，不显示数字。想休息的话，点桌上的抱枕。",
   guide: [
     { obj: "apbanner", text: "先看屏幕最上面的横幅：本周还能做几件事。不同的事要点桌上不同的物件，物件上的数字表示那边有几件可做的。" },
@@ -131,6 +154,27 @@ const EN = {
     enc_tense: [[["lin", "Come, sit in the pantry for a minute."], ["lin", "Feeling the pressure is nothing to be ashamed of. When I started, review comments nearly made me quit."], ["lin", "Here's a way through: one thing at a time. Circle today's most urgent thing and set the rest aside. I'll have a word with the others."], ["you", "Thanks, Lin."]]],
     enc_pile: [[["lin", "I looked at your to-dos. A few have piled up."], ["lin", "Not everything has to be you. Put the urgent ones first, and ask others for help where you can. I've handed one of these to someone else."], ["you", "Okay. I'll prioritize first from now on."]]],
     enc_slow: [[["lin", "I checked your sprint progress. It's a little slower than I expected."], ["lin", "That's okay, the first few weeks are like that. One way: get the core piece working first, instead of aiming for the whole thing."], ["lin", "I'll ask Zhou to leave more review time for you this week, to give you a push."], ["you", "Okay. Core first."]]]
+  },
+  // ---------- 0.9.3 / rules v1.7 ----------
+  v17: {
+    effE: ["a little energy back", "decent energy back", "lots of energy back"], arrE: ["↑", "↑↑", "↑↑↑"],
+    effS: ["stress dips a little", "stress drops quite a bit", "stress drops a lot"], arrS: ["↓", "↓↓", "↓↓↓"],
+    free: "Free", paid: "¥{m}",
+    calm: "You're in good shape right now (plenty of energy, low stress). You could save the money — though treating yourself is perfectly fine too.",
+    block: {
+      gate: { zhou: "Stuck in code review; Zhou signs off", lin: "Stuck in release review; Lin signs off", chen: "Stuck on the resource request; Chen Ran signs off" },
+      cap: "This week's progress has hit its limit",
+      hintGate: "Talk to {n} at the coffee cup, or deal with {n}'s comments first.",
+      hintCap: "Pick it up next week; do something else this week."
+    },
+    miss: {
+      proj: "you have {a} of the {b} launches needed", recog: "{a} of the {b} people needed vouch for you ({who})",
+      P: ["your skills are just a touch short", "your skills need to be a bit more solid"], C: ["your teamwork is just a touch short", "your teamwork isn't there yet"], S: "you're wound too tight; stress has to come down"
+    },
+    note: {
+      label: "Leave the developer a note (optional, up to 300 characters)", ph: "E.g. where you got stuck, what you didn't understand, what felt off... or leave it empty.",
+      sub: "The note is sent with the log. You can send without one."
+    }
   },
   energyTip: "This is a rough read of your energy — no numbers. To rest, tap the cushion on your desk.",
   guide: [

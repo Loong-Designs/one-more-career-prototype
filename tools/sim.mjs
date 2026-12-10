@@ -2,15 +2,15 @@
 // 用法：node tools/sim.mjs [局数=300] [难度=D1] [--json]
 //   例：node tools/sim.mjs 1000        node tools/sim.mjs 300 D2
 // 改参数做对比：node tools/sim.mjs 300 D1 --set rent_up_accept=60 --set e_regen=14
-import { Sim } from "../src/engine/sim.js?v=0.9.2";
-import * as Po from "../src/engine/policies.js?v=0.9.2";
-import { PARAMS, V15_OVERRIDE } from "../src/content/params.js?v=0.9.2";
-import { profileParams, MAJORS, COMPANIES } from "../src/content/profile.js?v=0.9.2";
+import { Sim } from "../src/engine/sim.js?v=0.9.3";
+import * as Po from "../src/engine/policies.js?v=0.9.3";
+import { PARAMS, V15_OVERRIDE, V16_OVERRIDE } from "../src/content/params.js?v=0.9.3";
+import { profileParams, MAJORS, COMPANIES } from "../src/content/profile.js?v=0.9.3";
 
 const args = process.argv.slice(2);
 const N = +(args.find((a) => /^\d+$/.test(a)) || 300);
 const DD = args.find((a) => /^(D1|D2|off)$/.test(a)) || "D1";
-const P = Object.assign({}, PARAMS[DD], args.includes("--v15") ? V15_OVERRIDE : {});   // --v15 = 旧规则（0.9.1 / v1.5）对照
+const P = Object.assign({}, PARAMS[DD], args.includes("--v15") ? V15_OVERRIDE : args.includes("--v16") ? V16_OVERRIDE : {});   // --v15 / --v16 = 旧规则（0.9.1 / 0.9.2）对照
 args.forEach((a, i) => { if (a === "--set") { const [k, v] = args[i + 1].split("="); if (!(k in P)) console.error("警告：参数 " + k + " 不存在（拼写？）"); P[k] = JSON.parse(v); } });
 
 // 0.9 开局：--major=cs|math|arts --company=big|startup|stable；--mix = 每局按种子轮换 9 种组合（近似真人各种选法）
@@ -21,7 +21,7 @@ const profP = (seed) => MIX ? profileParams(P, MK[seed % 3], CK[Math.floor(seed 
 const KEEP = process.env.KEEP ? JSON.parse(process.env.KEEP) : undefined;   // 调参用：KEEP='{"keep":2000,"shop_keep":1800}'
 const GOAL = +((args.find((a) => a.startsWith("--goal=")) || "").slice(7)) || P.dp_goal || 5000;
 const hard = () => { const p = new Po.Noisy(0.2); p.inner.rest_E = 15; p.inner.rest_S = 72; return p; };  // 近似真人测试者：两成随手点、透支或压力≥72 才休息
-const POLS = { "均衡": () => new Po.Balanced(KEEP), "均衡+30%随手": () => new Po.Noisy(0.3), "硬扛型": hard, "随机": () => new Po.RandomP(), "爱花钱": () => new Po.Balanced({ keep: 300, shop_keep: 300 }), "攒钱型": () => new Po.Balanced({ keep: 4000, shop_keep: 2500 }), "新手(弱)": () => new Po.Rookie(), "老手(强)": () => new Po.Veteran() };
+const POLS = { "均衡": () => new Po.Balanced(KEEP), "均衡+30%随手": () => new Po.Noisy(0.3), "硬扛型": hard, "随机": () => new Po.RandomP(), "爱花钱": () => new Po.Balanced({ keep: 300, shop_keep: 300 }), "攒钱型": () => new Po.Balanced({ keep: 4000, shop_keep: 2500 }), "新手(弱)": () => new Po.Rookie(), "节俭休息": () => new Po.Balanced({ rest_pay: 2500 }), "老手(强)": () => new Po.Veteran() };
 const tierE = (e) => (e < 15 ? 0 : e < 30 ? 1 : e < 60 ? 2 : 3), tierS = (s) => (s < 40 ? 0 : s < 60 ? 1 : s < 75 ? 2 : 3);
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const median = (a) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };

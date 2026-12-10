@@ -3,27 +3,27 @@
  *   ?autoplay=1 自动试玩（按「均衡」策略点真实按钮，冒烟测试用；&autopol=random|projfirst 换策略）
  *   ?stopat=N 自动试玩停在第 N 周周报  ?stopweek=N 停在第 N 周开头（&stopmodal=event|interact|personal）  ?speed=ms
  *   ?mocksend=ok|fail 反馈发送自测（不真发）  ?guide=0|1 */
-import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.2";
-import * as Eng from "../engine/sim.js?v=0.9.2";
-import * as Po from "../engine/policies.js?v=0.9.2";
-import { PARAMS } from "../content/params.js?v=0.9.2";
-import TZ from "../content/text_zh.js?v=0.9.2";
-import TE from "../content/text_en.js?v=0.9.2";
-import TX from "../content/text_v09.js?v=0.9.2";
-import T16 from "../content/text_v16.js?v=0.9.2";
-import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.2";
-import * as Scene from "./scene_svg.js?v=0.9.2";
-import * as Detail from "./detail.js?v=0.9.2";
-import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.2";
-import * as Store from "../state/storage.js?v=0.9.2";
-import { createFeedback } from "../telemetry/feedback.js?v=0.9.2";
+import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.3";
+import * as Eng from "../engine/sim.js?v=0.9.3";
+import * as Po from "../engine/policies.js?v=0.9.3";
+import { PARAMS } from "../content/params.js?v=0.9.3";
+import TZ from "../content/text_zh.js?v=0.9.3";
+import TE from "../content/text_en.js?v=0.9.3";
+import TX from "../content/text_v09.js?v=0.9.3";
+import T16 from "../content/text_v16.js?v=0.9.3";
+import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.3";
+import * as Scene from "./scene_svg.js?v=0.9.3";
+import * as Detail from "./detail.js?v=0.9.3";
+import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.3";
+import * as Store from "../state/storage.js?v=0.9.3";
+import { createFeedback } from "../telemetry/feedback.js?v=0.9.3";
 
 var STORE_RESET = Store.checkVersion(VERSION_SHORT);
 // 0.9 语言：中文 / English。T 是当前语言包（模块级变量，切换语言时整体换掉）；app.js 里零散的界面字用 L(中, 英)。
 function mergeText(base, x) { var o = Object.assign({}, base, x); o.survey = Object.assign({}, base.survey, { q: base.survey.q.concat(x.survey2) }); return o; }
 // 0.9.2：并入 text_v16（桌上物件、话题聊天、林总鼓励、新引导）；notes / 场景 / 精力提示并进原有的键
 function addV16(t, x) {
-  t.chat = x.chat; t.rest = x.rest; t.housingIntro = x.housingIntro; t.guide = x.guide; t.energyTip = x.energyTip;
+  t.chat = x.chat; t.rest = x.rest; t.v17 = x.v17; t.housingIntro = x.housingIntro; t.guide = x.guide; t.energyTip = x.energyTip;
   t.notes = Object.assign({}, t.notes, { encourage: x.notes16.encourage, obs_fail: x.notes16.obs_fail, grace: x.notes16.grace });
   t.detail = Object.assign({}, t.detail, { scenes: Object.assign({}, t.detail.scenes, x.scenes) });
   return t;
@@ -395,14 +395,18 @@ function recogMissLine(s) {
   if (others.length > 1) return fmt(M.recogWhos, { list: list });
   return M.recog;
 }
+// 评估没过差什么：上线、认可给实打实的次数 / 人数；技术、协作、压力只给大致档位（隐藏数值保持隐藏）
+function missParts(s, e) {
+  var m = [], V = T.v17.miss, need = s.recog_need(e);
+  if (s.completed < e.proj) m.push(fmt(V.proj, { a: s.completed, b: e.proj, d: e.proj - s.completed }));
+  if (s.recog_count() < need) m.push(fmt(V.recog, { a: s.recog_count(), b: need, who: recogMissLine(s) }));
+  if (s.Pr < e.P) m.push(V.P[e.P - s.Pr <= 8 ? 0 : 1]);
+  if (s.C < e.C) m.push(V.C[e.C - s.C <= 8 ? 0 : 1]);
+  if (s.S >= e.S) m.push(V.S);
+  return m;
+}
 function evalMissText(s, e) {
-  var m = [];
-  if (s.completed < e.proj) m.push(T.notes.missing.proj);
-  if (s.recog_count() < s.recog_need(e)) m.push(recogMissLine(s));
-  if (s.Pr < e.P) m.push(T.notes.missing.P);
-  if (s.C < e.C) m.push(T.notes.missing.C);
-  if (s.S >= e.S) m.push(T.notes.missing.S);
-  return fmt(T.notes.eval_miss, { list: m.join(L("；", "; ")) });
+  return fmt(T.notes.eval_miss, { list: missParts(s, e).join(L("；", "; ")) });
 }
 
 // ---------- 渲染 ----------
@@ -731,11 +735,35 @@ function chatListHtml(s, withIntro) {
   });
   return h;
 }
+// ---------- 0.9.3：推进迭代被卡住（放行门槛 / 本周进度到顶）时按钮灰掉，原因写在按钮上；点了不花行动点 ----------
+function projBlock(s) {
+  if (!s.v17()) return null;
+  var b = s.project_block(); if (!b) return null;
+  var V = T.v17.block;
+  if (b.k === "gate") return { short: V.gate[b.who], hint: fmt(V.hintGate, { n: T.npc[b.who] }) };
+  return { short: V.cap, hint: V.hintCap };
+}
+function projBtn(s, primary) {
+  var bl = projBlock(s);
+  if (!bl) return btn("project", T.act.project[0], T.act.project[1], primary ? ' class="btn primary"' : "");
+  return btn("project", T.act.project[0], bl.short, ' class="btn off" aria-disabled="true" data-blocked="1" data-msg="' + esc(bl.short + L("。", ". ") + bl.hint) + '"');
+}
+// ---------- 0.9.3：休息选项上直接标出效果（档位 + 箭头，不显示数字；钱是真实数额） ----------
+function restEffect(e, st) {
+  var V = T.v17, ie = e >= 33 ? 2 : e >= 18 ? 1 : 0, is = st >= 17 ? 2 : st >= 8 ? 1 : 0;
+  return V.effE[ie] + " " + V.arrE[ie] + " · " + V.effS[is] + " " + V.arrS[is];
+}
+function restSub(s, paid) {
+  var P = s.P, V = T.v17;
+  return paid ? restEffect(P.restp_E, P.restp_S) + " · " + fmt(V.paid, { m: Math.round(P.restp_cost) }) : restEffect(P.rest_E, P.rest_S) + " · " + V.free;
+}
+function restCalm(s) { return s.v17() && tier.E(s.E) >= 3 && tier.S(s.S) === 0; }   // 精力充沛、压力轻松：花钱放松给一句温和提示（不拦着）
 function restOptsHtml(s) {
   var P = s.P, h = "";
   if (s.ap_left > 0) {
-    h += btn("do_p", T.personal.rest[0], T.personal.rest[1], ' data-p="rest"');
-    h += btn("do_p", T.personal.restp[0], s.M >= P.restp_cost ? T.personal.restp[1] : T.personal.noMoney, ' data-p="rest+"', s.M < P.restp_cost || s.broke);
+    h += btn("do_p", T.personal.rest[0], restSub(s, false), ' data-p="rest"');
+    if (restCalm(s)) h += p(T.v17.calm, "muted calmnote");
+    h += btn("do_p", T.personal.restp[0], s.M >= P.restp_cost ? restSub(s, true) : T.personal.noMoney, ' data-p="rest+"', s.M < P.restp_cost || s.broke);
     if (s.sick) h += btn("do_p", T.personal.treat[0], s.M >= P.treat_cost ? T.personal.treat[1] : T.personal.noMoney, ' data-p="treat"', s.M < P.treat_cost);
   } else h += p(L("这周的行动已经用完了。", "You've used up this week's actions."), "muted");
   return h;
@@ -752,7 +780,7 @@ function renderFocusCard() {
     body += p(L("剩余行动 ", "Actions left ") + apDots(s), "muted");
     if (s.level === 2) body += '<div class="kv"><span>' + esc(T.team) + "</span><b>" + esc(T.moraleChip[moraleTier(s)]) + "</b></div>";
     if (s.ap_left > 0) {
-      body += btn("project", T.act.project[0], T.act.project[1], ' class="btn primary"');
+      body += projBtn(s, true);
       if (s.level === 2) body += btn("manage", T.act.manage[0], T.act.manage[1]);
     } else body += p(L("这周的行动已经用完了。", "You've used up this week's actions."), "muted");
   } else if (f === "phone") {
@@ -843,7 +871,7 @@ function renderFocusCard() {
     body += q ? "<ul>" + q + "</ul>" : p(T.noEvents, "muted");
     body += p(L("剩余行动 ", "Actions left ") + apDots(s), "muted");
     if (s.ap_left > 0) {
-      body += btn("project", T.act.project[0], T.act.project[1]);
+      body += projBtn(s, false);
       body += btn("event", T.act.event[0], s.queue.length ? T.act.event[1] : T.noEvents, "", !s.queue.length);
       body += btn("focus", T.act.interact[0], T.act.interact[1], ' data-obj="coffee"');
       body += btn("focus", T.act.personal[0], T.act.personal[1], ' data-obj="rest"');
@@ -1164,8 +1192,9 @@ function renderModal() {
   } else if (m.type === "personal") {
     var P = s.P;
     h += "<h3>" + T.act.personal[0] + "</h3>";
-    h += btn("do_p", T.personal.rest[0], T.personal.rest[1], ' data-p="rest"');
-    h += btn("do_p", T.personal.restp[0], s.M >= P.restp_cost ? T.personal.restp[1] : T.personal.noMoney, ' data-p="rest+"', s.M < P.restp_cost || s.broke);
+    h += btn("do_p", T.personal.rest[0], restSub(s, false), ' data-p="rest"');
+    if (restCalm(s)) h += p(T.v17.calm, "muted calmnote");
+    h += btn("do_p", T.personal.restp[0], s.M >= P.restp_cost ? restSub(s, true) : T.personal.noMoney, ' data-p="rest+"', s.M < P.restp_cost || s.broke);
     if (s.sick) h += btn("do_p", T.personal.treat[0], s.M >= P.treat_cost ? T.personal.treat[1] : T.personal.noMoney, ' data-p="treat"', s.M < P.treat_cost);
     if (!s.housing) h += btn("do_p", T.personal.housing[0], s.M >= P.housing_cost ? T.personal.housing[1] : T.personal.noMoney, ' data-p="housing"', s.M < P.housing_cost);
   } else if (m.type === "event") {
@@ -1201,7 +1230,7 @@ function renderModal() {
     h += settingsHtml();
     if (m.type === "menu" && G.sim) {
       h += btn("focus", T.card.title, T.card.edit, ' data-obj="card"');
-      h += renderSendBox();
+      h += renderSendBox({ note: true });   // 0.9.3：中途发送带留言框（问卷末尾的发送不带）
       h += p(T.exportHint, "muted") + btn("download", T.exportDownload, T.exportDownloadSub) + btn("copy", T.exportCopy, T.exportCopySub) + '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>";
       h += btn("to_title", L("回到开始页", "Back to title"), L("进度已自动保存，可以从「继续」回来。", "Progress is saved automatically; come back with \"Continue\"."));
       h += btn("restart", L("放弃这局，重新开始", "Abandon this run and start over"));
@@ -1328,13 +1357,7 @@ function sceneTriggersWeekEnd(s, nl0) {
   if (tt && tt.sub) queueScene("team", {}, { sub: tt.sub });
 }
 function missList(s, e) {
-  var m = [];
-  if (s.completed < e.proj) m.push(T.notes.missing.proj);
-  if (s.recog_count() < s.recog_need(e)) m.push(recogMissLine(s));
-  if (s.Pr < e.P) m.push(T.notes.missing.P);
-  if (s.C < e.C) m.push(T.notes.missing.C);
-  if (s.S >= e.S) m.push(T.notes.missing.S);
-  var t = m.join(L("；", "; "));
+  var t = missParts(s, e).join(L("；", "; "));
   return LANG === "en" ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 function queueInterview(s) {
@@ -1499,7 +1522,9 @@ document.addEventListener("click", function (ev) {
       case "card_motto": setCardPrefs({ motto: +el.getAttribute("data-i") }); render(); break;
       case "card_style": setCardPrefs({ style: el.getAttribute("data-v") }); render(); break;
       case "rebirth": if (AUTO || G.sendState === "sent" || window.confirm(T.end2.rebirthConfirm)) { Store.savePrevLog(G.log); Store.clearRun(); startCreate(); render(); } break;
-      case "project": doAction("project"); break;
+      case "project":
+        if (el.getAttribute("data-blocked") && !AUTO) { flash(el.getAttribute("data-msg") || ""); break; }   // 灰按钮：只提示原因，不花行动点
+        doAction("project"); break;
       case "manage": doAction("manage"); break;
       case "event": G.human.pickedIds = null; G.modal = { type: "event", sel: {}, pick: s.default_pick().map(function (e) { return e.id; }) }; render(); break;
       case "pick": {
@@ -1567,7 +1592,7 @@ document.addEventListener("click", function (ev) {
       case "close": G.modal = null; render(); break;
       case "copy": copyLog(); break;
       case "download": download(); break;
-      case "send_feedback": postFeedback(); break;
+      case "send_feedback": postFeedback(el.getAttribute("data-note") === "1"); break;
       case "send_again":
         if (window.confirm(L("已经发送过了，确定再发一次吗？", "Already sent. Send again?"))) { G.sendState = "idle"; postFeedback(); }
         break;
@@ -1587,6 +1612,7 @@ document.addEventListener("change", function (ev) {
 });
 document.addEventListener("input", function (ev) {
   var el = ev.target; if (el && el.matches && el.matches("textarea.ans[data-qid]")) setSurvey(el.getAttribute("data-qid"), el.value);
+  if (el && el.id === "sendnote") G.noteDraft = el.value.slice(0, 300);   // 0.9.3：中途发送的留言草稿（不重绘，免得输入时丢焦点）
   if (el && el.id === "cardname") { setCardPrefs({ name: el.value.slice(0, 14) }); var nm = document.querySelector(".bizcard .bc-name"); if (nm) nm.textContent = el.value || T.card.defaultName; }
 });
 function reportErr(e) { errors.push(String(e && e.stack || e)); try { G.log.errors = errors.slice(); save(); } catch (x) {} document.title = "ERROR"; var d = document.createElement("div"); d.className = "err"; d.textContent = String(e && e.stack || e); document.body.appendChild(d); }
@@ -1678,7 +1704,7 @@ function autoStep() {
       }
       if (OT && !s.ot_used && s.ap_left === s.ap_this_week && autoPol.wants_overtime(s)) return click('[data-act="overtime"]');
       if (s.ap_left <= 0) return click('[data-act="endweek"]');
-      var a = autoPol.choose(s); autoPlan = a;
+      var a = s.pick_action(autoPol); autoPlan = a;   // v1.7：推进被卡住时不选它（和真人一致）
       if (a === "project" || a === "manage") return click('[data-act="' + a + '"]');
       if (a === "event") return click(s.queue.length ? '[data-act="event"]' : '[data-act="project"]');
       if (a.indexOf("interact") === 0) return click('[data-act="interact"]');

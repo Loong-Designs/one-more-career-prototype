@@ -1,8 +1,8 @@
 /* 数值参数（规则 v1.6）。原由 Python 模拟器导出，0.8 起这里就是唯一来源，直接改这里。
  * 金额已是真实金额（×10 后）。D1 = 默认（轻度动态难度）；D2 = 动态难度更强；off = 关闭动态难度（对照用）。
  * 改完跑 tests/run_all.sh；数值有意改变时更新 tests/golden_v15.json（见 README）。 */
-import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.9.2";
-import { CANDIDATES } from "./profile.js?v=0.9.2";
+import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.9.3";
+import { CANDIDATES } from "./profile.js?v=0.9.3";
 
 const BASE = {
   name: "v1.6-D1",
@@ -41,8 +41,8 @@ const BASE = {
   review_event_gain: 1,
   gate_need: 4,
   decay_weeks: 3,
-  rest_E: 25,
-  rest_S: 12,
+  rest_E: 30,   // v1.7：免费休息 +30 / −16（旧 +25 / −12），和「花钱放松」+35 / −18 拉近
+  rest_S: 16,
   restp_E: 35,
   restp_S: 18,
   restp_cost: 200,
@@ -252,6 +252,7 @@ const BASE = {
   // ---------- v1.6（0.9.2）：话题聊天 / 新手期 / 林总鼓励 / 后期加难 / 调组后放宽 ----------
   // 旧版（v1.5）对照：PARAMS 里的 V15 = 把下面这些改回旧值，用于模拟对比和金样回归（tests/golden.test.mjs 会检查）。
   v16: true,
+  v17: true,             // v1.7（0.9.3）：免费休息加强；推进迭代被卡住时不能选（界面灰掉，自动策略也不选）
   topic_weeks: 3,        // 话题保留几周
   inter_gain_nt: 1,      // 没有话题的闲聊：关系 +1（有话题 = inter_gain 3）
   inter_C_nt: 1,
@@ -276,10 +277,12 @@ const BASE = {
 };
 
 // v1.5 旧规则（对照用）：把 v1.6 新增 / 修改的参数改回旧值
-const V15 = Object.assign({}, BASE, { name: "v1.5-compat", v16: false, pay: [1100, 1500, 2000], expense_lv: null, new_events_lv: null, proj_lv: null,
+const V15 = Object.assign({}, BASE, { name: "v1.5-compat", v16: false, v17: false, rest_E: 25, rest_S: 12, pay: [1100, 1500, 2000], expense_lv: null, new_events_lv: null, proj_lv: null,
   eval2: { "min_stage_weeks": 4, "every": 1, "proj": 2, "recog": 2, "P": 45, "C": 40, "S": 75 } });
-export const V15_OVERRIDE = { v16: false, pay: [1100, 1500, 2000], expense_lv: null, new_events_lv: null, proj_lv: null,
-  eval2: V15.eval2 };
+// v1.6（0.9.2）旧规则：只把 v1.7 改的东西改回去（免费休息 +25/−12；推进被卡住时策略仍会选它）
+export const V16_OVERRIDE = { v17: false, rest_E: 25, rest_S: 12 };
+export const V15_OVERRIDE = Object.assign({ v16: false, pay: [1100, 1500, 2000], expense_lv: null, new_events_lv: null, proj_lv: null,
+  eval2: V15.eval2 }, V16_OVERRIDE);
 export const PARAMS = {
   D1: BASE,
   D2: Object.assign({}, BASE, {"name":"v1.4-D2","dd_p0":0.7,"dd_cap":0.95,"dd_take_E":10,"dd_rework":14,"dd_pass_S":5,"dd_ignore_S":7}),

@@ -1,6 +1,6 @@
 /* 0.9 细节场景（纸人 / 多层立绘占位）：背景层 + 扁平人物剪影 + 对话框。纯展示，不改规则。
  * 换正式美术时只换本文件：placeSvg（背景层）、figure（人物层）、avatarSvg（头像）。 */
-import { esc } from "./util.js?v=0.9.2";
+import { esc } from "./util.js?v=0.9.3";
 
 export var COLORS = { zhou: "#6b8f71", lin: "#4d6d9a", chen: "#a56b62", hr: "#8e7cc3", friend: "#d08b4f", family: "#b5835a",
   xu: "#5b8bd6", tang: "#d0664f", he: "#e0a13a", song: "#4f9a8a", luo: "#8a6bbf", fang: "#e57fa0", gu: "#6f7f8f", jiang: "#3f9fc0", bai: "#9a7a52", ye: "#7bb35a" };

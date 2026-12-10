@@ -445,8 +445,35 @@ S_.spend = function (a) { this.ap_left -= 1; this.act(a); };
 S_.finish_play = function () { this.log.weekly_actions.push(Object.assign({}, this.week_ap)); };
 S_.play_week = function () {
   this.begin_play();
-  while (this.ap_left > 0) { this.ap_left -= 1; this.act(this.policy.choose(this)); }
+  while (this.ap_left > 0) { this.ap_left -= 1; this.act(this.pick_action(this.policy)); }
   this.finish_play();
+};
+// ---------- v1.7：推进迭代被卡住（卡在放行门槛，或本周进度已到顶）时，界面上按钮灰掉、点了不花行动点。
+// 自动策略同样不再选它（和真人一致），改去找放行人聊 / 处理事件 / 休息。
+S_.v17 = function () { return this.P.v17 === true; };
+S_.proj_mult = function () {
+  var P = this.P, tf = this.tf, mult = this.focus === "冲刺周" ? P.sprint_mult : 1.0;
+  if (this.focus === "冲刺周" && tf.sprint !== undefined) mult = tf.sprint;
+  return mult;
+};
+S_.project_block = function () {
+  var rv = this.blocked_reviewer();
+  if (rv) return { k: "gate", who: rv };
+  var P = this.P, cap = (P.cap_base + P.cap_c * this.C) * this.proj_mult() * this.dd_cap_mult;
+  if (cap - this.gain_this_week <= 1e-9) return { k: "cap" };
+  return null;
+};
+S_.pick_action = function (policy) {
+  var a = policy.choose(this);
+  if (a === "project" && this.v17()) {
+    var b = this.project_block();
+    if (b) {
+      if (b.k === "gate" && this.cnt("interact") < 2) return "interact:" + b.who;
+      if (this.queue.length && this.cnt("event") < 2) return "event";
+      return "rest";
+    }
+  }
+  return a;
 };
 S_.finish_week = function () {
   this.finish_play(); this.end_week();

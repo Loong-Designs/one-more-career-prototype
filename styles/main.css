@@ -27,6 +27,10 @@ header .sub{font-size:14px;color:#555}
 .btn{display:block;width:100%;text-align:left;border:1px solid #d6d6d6;background:#fff;border-radius:10px;padding:11px 14px;margin:8px 0;font-size:16px;color:#222;min-height:48px}
 .btn small{display:block;color:#888;font-size:13px;margin-top:2px}
 .btn:disabled{opacity:.45}
+.btn.off{opacity:.8;background:#e4e0d8;color:#6d6258;border-color:#d4cfc4;cursor:not-allowed}
+.btn.off b{opacity:.55}
+.btn.off small{color:#8a4b00;opacity:1;font-weight:600}
+.calmnote{margin:4px 2px 8px}
 .btn.primary{background:#2d6cdf;border-color:#2d6cdf;color:#fff;text-align:center;font-weight:600}
 .btn.primary small{color:#dfe8ff}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:10}
@@ -298,3 +302,5 @@ p.small{font-size:12px;margin:2px 0 4px}
 .chat.chatrow .tag.rec{margin-left:4px}
 .chat.chatrow + .btn{margin-top:-2px}
 .scene-root > .guide.top{top:140px;bottom:auto}
+/* 0.9.3：中途发送的留言框 */
+.notebox textarea{height:84px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;padding:8px 10px;border:1px solid #d6d6d6;border-radius:8px;box-sizing:border-box;margin:4px 0 2px}

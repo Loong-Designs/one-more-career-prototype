@@ -35,14 +35,14 @@ Base.prototype.hire_choice = function (s, cands) {
 };
 Base.prototype.disturb_choice = function (s) { return (s.E >= 50 && s.S < 50 && s.ap_left >= 1) ? "take" : "pass"; };
 
-function Balanced(o) { o = o || {}; this.ot = !!o.ot; this.keep = o.keep === undefined ? 1500 : o.keep; this.shop_keep = o.shop_keep === undefined ? 2000 : o.shop_keep; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }
+function Balanced(o) { o = o || {}; this.rest_pay = o.rest_pay; this.ot = !!o.ot; this.keep = o.keep === undefined ? 1500 : o.keep; this.shop_keep = o.shop_keep === undefined ? 2000 : o.shop_keep; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }
 Balanced.prototype = Object.create(Base.prototype);
 Balanced.prototype.rent_choice = function (s) { return (s.E >= 45 && s.S < 50) ? "haggle" : "accept"; };
 Balanced.prototype.wants_overtime = function (s) { return this.ot && s.E >= 55 && s.S < 50 && (s.focus === "冲刺周" || s.focus === "评审周"); };
 Balanced.prototype.choose = function (s) {
   var P = s.P;
   if (s.sick) return s.M >= P.treat_cost ? "treat" : "rest";
-  if (s.E < this.rest_E || s.S >= this.rest_S) return s.M >= msc(s, 50) ? "rest+" : "rest";
+  if (s.E < this.rest_E || s.S >= this.rest_S) return s.M >= (this.rest_pay !== undefined ? this.rest_pay : msc(s, 50)) ? "rest+" : "rest";   // rest_pay：只在存款够多时才花钱放松（模拟「爱用免费休息」的人）
   if (s.obs_active && s.r.lin < P.gate_need && s.cnt("interact") < 2) return "interact:lin";
   var rv = s.blocked_reviewer();
   if (rv && s.cnt("interact") < 2 && s.r[rv] < P.gate_need) return "interact:" + rv;
