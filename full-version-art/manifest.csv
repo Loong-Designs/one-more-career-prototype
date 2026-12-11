@@ -1,397 +1,396 @@
-﻿id,bundle,scene,layer,kind,size_lu,scale,px,anchor,alpha,priority,spike,status,file,states,notes
-brand.logo.zh_hans,boot,start,logo,logo,300x120,2,600x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/boot/brand.logo.zh_hans@2x.png,,游戏字标（简体）。全项目唯一允许烤进图里的文字，每种语言一张。
-brand.logo.zh_hant,boot,start,logo,logo,300x120,2,600x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/boot/brand.logo.zh_hant@2x.png,,游戏字标（繁体）。全项目唯一允许烤进图里的文字，每种语言一张。
-brand.logo.en,boot,start,logo,logo,300x120,2,600x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/boot/brand.logo.en@2x.png,,游戏字标（英文）。全项目唯一允许烤进图里的文字，每种语言一张。
-start.bg,boot,start,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/boot/start.bg@2x.png,level | time,开始页背景。可用工位图层由 Director 合成（继续游戏时显示当前工位），本图为兜底。
-ui.frame.card,ui,shared,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.frame.card@2x.png,,事件卡片框，九宫格；在 notes 或 rig 中给出九宫格切线（单位 lu）。
-ui.frame.dialog,ui,shared,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.frame.dialog@2x.png,,对话框，九宫格；在 notes 或 rig 中给出九宫格切线（单位 lu）。
-ui.frame.sheet,ui,shared,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.frame.sheet@2x.png,,底部弹层，九宫格；在 notes 或 rig 中给出九宫格切线（单位 lu）。
-ui.icon.settings,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.settings@2x.png,,图标；不含文字。
-ui.icon.close,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.close@2x.png,,图标；不含文字。
-ui.icon.back,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.back@2x.png,,图标；不含文字。
-ui.icon.next,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.next@2x.png,,图标；不含文字。
-ui.icon.skip,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.skip@2x.png,,图标；不含文字。
-ui.icon.money,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.money@2x.png,,图标；不含文字。
-ui.icon.lock,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.lock@2x.png,,图标；不含文字。
-ui.icon.check,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.check@2x.png,,图标；不含文字。
-ui.icon.namecard,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.namecard@2x.png,,图标；不含文字。
-ui.icon.sound_on,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.sound_on@2x.png,,图标；不含文字。
-ui.icon.sound_off,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.sound_off@2x.png,,图标；不含文字。
-ui.icon.language,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.language@2x.png,,图标；不含文字。
-ui.icon.menu,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.menu@2x.png,,图标；不含文字。
-ui.icon.ad_video,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.ad_video@2x.png,,看广告的角标图标。
-ui.icon.calendar,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.coffee,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.rest,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.phone,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.bank,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.mail,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.continue,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.newrun,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-ui.icon.remove_ads,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,图标；不含文字。
-fx.hotspot.ring,ui,shared,fx,fx,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/fx.hotspot.ring@2x.png,,可点物件的提示光环（可只出静帧，脉动由代码做）。
-ui.hint.tap,ui,shared,fx,fx,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,新手引导的点击提示手势。
-common.sky.morning.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P1,true,placeholder,assets/placeholder/scene-common/common.sky.morning.clear@2x.png,time=morning | weather=clear,窗外景色，垫在房间底图后面（房间底图的窗洞是透明的）。
-common.sky.noon.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/scene-common/common.sky.noon.clear@2x.png,time=noon | weather=clear,窗外景色，垫在房间底图后面（房间底图的窗洞是透明的）。
-common.sky.evening.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/scene-common/common.sky.evening.clear@2x.png,time=evening | weather=clear,窗外景色，垫在房间底图后面（房间底图的窗洞是透明的）。
-common.sky.night.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=night | weather=clear,夜间（加班晚、周末晚上）。
-common.sky.morning.cloudy,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=morning | weather=cloudy,
-common.sky.morning.rain,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=morning | weather=rain,
-common.sky.noon.cloudy,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=noon | weather=cloudy,
-common.sky.noon.rain,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=noon | weather=rain,
-common.sky.evening.cloudy,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=evening | weather=cloudy,
-common.sky.evening.rain,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=evening | weather=rain,
-common.sky.night.cloudy,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=night | weather=cloudy,
-common.sky.night.rain,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=night | weather=rain,
-common.sky.tree.spring,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=spring,窗外树/远景的季节层，叠在天空和房间底图之间。
-common.sky.tree.summer,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=summer,窗外树/远景的季节层，叠在天空和房间底图之间。
-common.sky.tree.autumn,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=autumn,窗外树/远景的季节层，叠在天空和房间底图之间。
-common.sky.tree.winter,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=winter,窗外树/远景的季节层，叠在天空和房间底图之间。
-common.light.time.morning,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,false,placeholder,assets/placeholder/scene-common/common.light.time.morning@1x.png,time=morning,整屏光线叠层（可正片叠底/叠加）。若视觉方认为用代码调色就够，可提出取消本条。
-common.light.time.noon,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,false,placeholder,assets/placeholder/scene-common/common.light.time.noon@1x.png,time=noon,整屏光线叠层（可正片叠底/叠加）。若视觉方认为用代码调色就够，可提出取消本条。
-common.light.time.evening,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,true,placeholder,assets/placeholder/scene-common/common.light.time.evening@1x.png,time=evening,整屏光线叠层（可正片叠底/叠加）。若视觉方认为用代码调色就够，可提出取消本条。
-common.light.time.night,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P2,false,todo,,time=night,
-common.light.stress.s2,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,true,placeholder,assets/placeholder/scene-common/common.light.stress.s2@1x.png,stress=S2,压力偏高：光线偏冷、略暗。
-common.light.stress.s3,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,true,placeholder,assets/placeholder/scene-common/common.light.stress.s3@1x.png,stress=S3,压力很高：更暗，边角压暗。不靠颜色单独传达信息（见无障碍）。
-common.light.lamp_glow,scene-common,common,light,overlay,200x200,2,400x400,0.5x0.5,overlay,P2,false,todo,,owned.lamp,
-desk.bg.shell.lv0,scene-desk,desk,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.bg.shell.lv0@2x.png,level=L0,初级：普通格子间。窗洞为透明，露出 common.sky。
-desk.bg.shell.lv1,scene-desk,desk,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.bg.shell.lv1@2x.png,level=L1,独立：靠窗、桌面更大。窗洞为透明，露出 common.sky。
-desk.bg.shell.lv2,scene-desk,desk,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.bg.shell.lv2@2x.png,level=L2,小组长：靠窗角落，墙上有白板位。窗洞为透明，露出 common.sky。
-desk.prop.whiteboard.lv2,scene-desk,desk,L20_wall,prop,150x110,2,300x220,0x0,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.whiteboard.lv2@2x.png,level=L2,小组长才有的白板。
-desk.prop.plant.healthy,scene-desk,desk,L20_wall,prop,90x110,2,180x220,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.plant.healthy@2x.png,plant=ok,
-desk.prop.plant.wilted,scene-desk,desk,L20_wall,prop,90x110,2,180x220,0.5x1,alpha,P2,false,todo,,stress=S3,长期压力高时的蔫了版本；必须有「照顾一下就恢复」的路径（负面有出路）。
-desk.surface.lv0,scene-desk,desk,L30_surface,prop,390x440,2,780x880,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.surface.lv0@2x.png,level=L0,桌面（前景大家具）。
-desk.surface.lv1,scene-desk,desk,L30_surface,prop,390x440,2,780x880,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.surface.lv1@2x.png,level=L1,桌面（前景大家具）。
-desk.surface.lv2,scene-desk,desk,L30_surface,prop,390x440,2,780x880,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.surface.lv2@2x.png,level=L2,桌面（前景大家具）。
-desk.prop.monitor.lv0,scene-desk,desk,L40_props,prop,176x140,2,352x280,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.monitor.lv0@2x.png,level=L0,点击=电脑（日程/任务/周报入口）。屏幕区域留空，由 screen 叠层覆盖。
-desk.prop.monitor.lv1,scene-desk,desk,L40_props,prop,210x150,2,420x300,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.monitor.lv1@2x.png,level=L1,点击=电脑（日程/任务/周报入口）。屏幕区域留空，由 screen 叠层覆盖。
-desk.prop.monitor.lv2,scene-desk,desk,L40_props,prop,210x150,2,420x300,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.monitor.lv2@2x.png,level=L2,点击=电脑（日程/任务/周报入口）。屏幕区域留空，由 screen 叠层覆盖。
-desk.prop.screen.work,scene-desk,desk,L41_screen,overlay,190x118,2,380x236,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.screen.work@2x.png,screen=work,屏幕内容（亮）：不要出现可读文字，用色块/线条示意代码或文档。
-desk.prop.screen.off,scene-desk,desk,L41_screen,overlay,190x118,2,380x236,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.screen.off@2x.png,screen=off,屏幕熄灭（下班/升职仪式）。
-desk.prop.screen.launch,scene-desk,desk,L41_screen,overlay,190x118,2,380x236,0.5x0.5,alpha,P2,false,todo,,proj=launched,上线当周的屏幕（庆祝感）。
-desk.prop.laptop.lv1,scene-desk,desk,L40_props,prop,90x70,2,180x140,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.laptop.lv1@2x.png,level>=L1,独立后多出的第二块屏。
-desk.prop.keyboard.basic,scene-desk,desk,L42_front,prop,140x44,2,280x88,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.keyboard.basic@2x.png,owned.kbd=false,
-desk.item.kbd,scene-desk,desk,L42_front,prop,140x44,2,280x88,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.item.kbd@2x.png,owned.kbd,商城物品：机械键盘（买了之后替换 basic）。
-desk.item.lamp,scene-desk,desk,L42_front,prop,60x120,2,120x240,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.item.lamp@2x.png,owned.lamp,商城物品：护眼台灯。
-desk.item.phones,scene-desk,desk,L42_front,prop,70x60,2,140x120,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.item.phones@2x.png,owned.phones,商城物品：降噪耳机。
-desk.prop.stickies.s1,scene-desk,desk,L43_clutter,prop,210x150,2,420x300,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.stickies.s1@2x.png,stress=S1,显示器边的便签数量随压力增加（无字）。
-desk.prop.stickies.s2,scene-desk,desk,L43_clutter,prop,210x150,2,420x300,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.stickies.s2@2x.png,stress=S2,显示器边的便签数量随压力增加（无字）。
-desk.prop.stickies.s3,scene-desk,desk,L43_clutter,prop,210x150,2,420x300,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.stickies.s3@2x.png,stress=S3,显示器边的便签数量随压力增加（无字）。
-desk.clutter.paper.s1,scene-desk,desk,L43_clutter,prop,390x200,2,780x400,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.clutter.paper.s1@2x.png,stress=S1,桌面杂乱度随压力增加（文件、纸团、杯子）。
-desk.clutter.paper.s2,scene-desk,desk,L43_clutter,prop,390x200,2,780x400,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.clutter.paper.s2@2x.png,stress=S2,桌面杂乱度随压力增加（文件、纸团、杯子）。
-desk.clutter.paper.s3,scene-desk,desk,L43_clutter,prop,390x200,2,780x400,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.clutter.paper.s3@2x.png,stress=S3,桌面杂乱度随压力增加（文件、纸团、杯子）。
-desk.prop.folder.t0,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t0@2x.png,todo=T0,待办很少：只有一个空文件夹。点击=待办事件。
-desk.prop.folder.t1,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t1@2x.png,todo=T1,待办堆积的程度，点击=待办事件。
-desk.prop.folder.t2,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t2@2x.png,todo=T2,待办堆积的程度，点击=待办事件。
-desk.prop.folder.t3,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t3@2x.png,todo=T3,待办堆积的程度，点击=待办事件。
-desk.prop.coffee.cup,scene-desk,desk,L44_interact,prop,50x60,2,100x120,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.cup@2x.png,interact=chat,点击=找人聊。
-desk.prop.coffee.empties.e1,scene-desk,desk,L43_clutter,prop,120x70,2,240x140,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.empties.e1@2x.png,energy=E2,空杯数量随精力下降增加（e1=精力正常偏下 E2，e2=很低 E1，e3=耗尽 E0；E3 充沛时桌上没有空杯）。
-desk.prop.coffee.empties.e2,scene-desk,desk,L43_clutter,prop,120x70,2,240x140,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.empties.e2@2x.png,energy=E1,空杯数量随精力下降增加（e1=精力正常偏下 E2，e2=很低 E1，e3=耗尽 E0；E3 充沛时桌上没有空杯）。
-desk.prop.coffee.empties.e3,scene-desk,desk,L43_clutter,prop,120x70,2,240x140,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.empties.e3@2x.png,energy=E0,空杯数量随精力下降增加（e1=精力正常偏下 E2，e2=很低 E1，e3=耗尽 E0；E3 充沛时桌上没有空杯）。
-desk.prop.chatbubble,scene-desk,desk,L45_fx,fx,44x36,2,88x72,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.chatbubble@2x.png,interact=chat,咖啡杯边的对话气泡（无字）。
-desk.prop.cushion.rest,scene-desk,desk,L44_interact,prop,110x70,2,220x140,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.cushion.rest@2x.png,interact=rest,抱枕+小毯子，点击=休息。
-desk.prop.blanket,scene-desk,desk,L44_interact,prop,110x70,2,220x140,0.5x0.5,alpha,P2,false,todo,,energy<=E1,精力低时毯子摊开。
-desk.prop.phone.idle,scene-desk,desk,L44_interact,prop,78x128,2,156x256,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.phone.idle@2x.png,interact=phone,点击=手机（消息/银行/商城）。
-desk.prop.phone.notify,scene-desk,desk,L44_interact,prop,78x128,2,156x256,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.phone.notify@2x.png,phone=new,有新消息。
-desk.prop.calendar.base,scene-desk,desk,L44_interact,prop,80x98,2,160x196,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.calendar.base@2x.png,phase=weekday,桌历。月份和周数由 DOM 叠加在 text_slots 指定的区域。
-desk.prop.calendar.eval_mark,scene-desk,desk,L45_fx,fx,60x60,2,120x120,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.calendar.eval_mark@2x.png,eval=upcoming,评估前一周：桌历上圈出来的标记。
-desk.prop.calendar.torn.t1,scene-desk,desk,L44_interact,prop,80x98,2,160x196,0.5x0.5,alpha,P2,false,todo,,month_week=1,撕掉的页数（一个月内的进度感）。
-desk.prop.calendar.torn.t2,scene-desk,desk,L44_interact,prop,80x98,2,160x196,0.5x0.5,alpha,P2,false,todo,,month_week=2,撕掉的页数（一个月内的进度感）。
-desk.prop.calendar.torn.t3,scene-desk,desk,L44_interact,prop,80x98,2,160x196,0.5x0.5,alpha,P2,false,todo,,month_week=3,撕掉的页数（一个月内的进度感）。
-desk.prop.nameplate.lv0,scene-desk,desk,L44_interact,prop,150x40,2,300x80,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.nameplate.lv0@2x.png,level=L0,桌沿名牌，点击=名片。文字由 DOM 叠加。
-desk.prop.nameplate.lv1,scene-desk,desk,L44_interact,prop,150x40,2,300x80,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.nameplate.lv1@2x.png,level=L1,桌沿名牌，点击=名片。文字由 DOM 叠加。
-desk.prop.nameplate.lv2,scene-desk,desk,L44_interact,prop,150x40,2,300x80,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.nameplate.lv2@2x.png,level=L2,桌沿名牌，点击=名片。文字由 DOM 叠加。
-desk.npc.zhou.cold,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.zhou.cold@2x.png,rel.zhou=cold,老周（带你的前辈）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
-desk.npc.zhou.neutral,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.zhou.neutral@2x.png,rel.zhou=neutral,老周（带你的前辈）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
-desk.npc.zhou.warm,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.zhou.warm@2x.png,rel.zhou=warm,老周（带你的前辈）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
-desk.npc.chen.cold,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.chen.cold@2x.png,rel.chen=cold,陈然（同级同事）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
-desk.npc.chen.neutral,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.chen.neutral@2x.png,rel.chen=neutral,陈然（同级同事）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
-desk.npc.chen.warm,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.chen.warm@2x.png,rel.chen=warm,陈然（同级同事）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
-desk.npc.lin.glance,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P2,false,todo,,lin=near,林总路过的画面（偶发）。
-desk.npc.team.slot1.low,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot1.normal,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=normal,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot1.high,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot2.low,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot2.normal,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=normal,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot2.high,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot3.low,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot3.normal,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=normal,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.npc.team.slot3.high,scene-desk,desk,L12_npc,char,120x180,2,240x360,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,小组长的组员工位（组员具体长相由所招的人决定，此处是通用座位/姿态，P2 再细分）。
-desk.fx.promo_confetti,scene-desk,desk,L50_fx,anim,390x932,2,780x1864,0.5x0.5,alpha,P2,false,todo,,event=promotion,
-desk.fx.steam,scene-desk,desk,L50_fx,anim,40x60,2,80x120,0.5x0.5,alpha,P2,false,todo,,interact=chat,咖啡热气（L1 逐帧）。
-home.bg.shell.basic,scene-home,home,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.bg.shell.basic@2x.png,housing=basic,合租/小出租屋。
-home.bg.shell.better,scene-home,home,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.bg.shell.better@2x.png,housing=better,换了更好的租房。窗洞透明。
-home.bg.shell.owned,scene-home,home,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P3,false,todo,,housing=owned,首付目标达成后的家（是否做取决于设计，暂列 P3）。
-home.prop.door.basic,scene-home,home,L20_interact,prop,90x210,2,180x420,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.door.basic@2x.png,housing=basic | interact=goout,点击=出门（吃顿好的/走一趟）。
-home.prop.door.better,scene-home,home,L20_interact,prop,90x210,2,180x420,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.door.better@2x.png,housing=better | interact=goout,点击=出门（吃顿好的/走一趟）。
-home.prop.bed.basic,scene-home,home,L20_interact,prop,190x190,2,380x380,0x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.bed.basic@2x.png,housing=basic | interact=rest,点击=休息。upgraded 是商城买的好床垫。
-home.prop.bed.better,scene-home,home,L20_interact,prop,190x190,2,380x380,0x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.bed.better@2x.png,housing=better | interact=rest,点击=休息。upgraded 是商城买的好床垫。
-home.prop.bed.upgraded,scene-home,home,L20_interact,prop,190x190,2,380x380,0x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.bed.upgraded@2x.png,owned.bed | interact=rest,点击=休息。upgraded 是商城买的好床垫。
-home.prop.sofa.basic,scene-home,home,L20_interact,prop,180x120,2,360x240,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.sofa.basic@2x.png,housing=basic | interact=social,点击=联系朋友/家人。
-home.prop.sofa.better,scene-home,home,L20_interact,prop,180x120,2,360x240,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.sofa.better@2x.png,housing=better | interact=social,点击=联系朋友/家人。
-home.prop.study,scene-home,home,L20_interact,prop,110x130,2,220x260,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.study@2x.png,interact=learn,小书桌+书+灯，点击=学点东西。
-home.prop.kitchen,scene-home,home,L20_interact,prop,130x110,2,260x220,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.kitchen@2x.png,interact=cook,点击=做饭。
-home.prop.plant,scene-home,home,L21_decor,prop,70x90,2,140x180,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.plant@2x.png,,
-home.prop.floorlamp.better,scene-home,home,L21_decor,prop,40x130,2,80x260,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.floorlamp.better@2x.png,housing=better,
-home.prop.takeout.basic,scene-home,home,L21_decor,prop,60x50,2,120x100,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.takeout.basic@2x.png,housing=basic,外卖盒：基础租房的生活痕迹，不是羞辱；要有点温度。
-home.clutter.s1,scene-home,home,L22_clutter,prop,390x220,2,780x440,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.clutter.s1@2x.png,stress=S1,家里凌乱程度随压力/疲惫增加。
-home.clutter.s2,scene-home,home,L22_clutter,prop,390x220,2,780x440,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.clutter.s2@2x.png,stress=S2,家里凌乱程度随压力/疲惫增加。
-home.clutter.s3,scene-home,home,L22_clutter,prop,390x220,2,780x440,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.clutter.s3@2x.png,stress=S3,家里凌乱程度随压力/疲惫增加。
-home.prop.medicine,scene-home,home,L22_clutter,prop,60x50,2,120x100,0.5x0.5,alpha,P2,false,todo,,flag=sick,生病标记：药和水杯。
-home.prop.dream_poster.dp0,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP0,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
-home.prop.dream_poster.dp1,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP1,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
-home.prop.dream_poster.dp2,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP2,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
-home.prop.dream_poster.dp3,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP3,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
-home.pc.seat.sofa,chars,home,L25_pc,char,180x150,2,360x300,0.5x1,alpha,P2,false,todo,,phase=weekend | energy<=E1,主角窝在沙发。
-home.pc.seat.bed,chars,home,L25_pc,char,180x110,2,360x220,0.5x1,alpha,P2,false,todo,,phase=weekend | energy<=E0,主角躺着。
-stage.bg.office,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.office@2x.png,place=office,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
-stage.bg.meeting,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.meeting@2x.png,place=meeting,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
-stage.bg.corridor,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.corridor@2x.png,place=corridor,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
-stage.bg.home,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.home@2x.png,place=home,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
-stage.bg.cafe,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.cafe@2x.png,place=cafe,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
-stage.bg.outdoor,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.outdoor@2x.png,place=outdoor,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
-stage.bg.restaurant,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,place=restaurant,
-stage.bg.street_night,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,place=street_night,
-stage.bg.hospital,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,place=hospital,
-stage.fx.vignette,stage,stage,fx,overlay,390x932,1,390x932,0.5x0.5,overlay,P2,false,todo,,,给对话焦点用的暗角。
-char.pc.bust.rig,chars,chars,rig,rig,300x420,2,,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.rig.json,,主角半身 rig.json：画布、各槽位锚点、层级、表情组合表。见 ui-art-requirements.md §5。
-char.pc.seat.rig,chars,chars,rig,rig,200x260,2,,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.seat.rig.json,,主角坐姿 rig.json。
-char.pc.bust.body.base,chars,chars,C10_body,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.body.base@2x.png,,底模（衣服之下的中性身体），所有部件同画布同原点，导出时不裁切。
-char.pc.bust.head.base,chars,chars,C20_head,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.head.base@2x.png,,头（不含眼眉口）。肤色变体见 P2。
-char.pc.bust.head.tone2,chars,chars,C20_head,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,肤色变体（身体同理，由视觉方决定做法：改色或重画）。
-char.pc.bust.head.tone3,chars,chars,C20_head,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,肤色变体（身体同理，由视觉方决定做法：改色或重画）。
-char.pc.bust.hair.short,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.hair.short@2x.png,,
-char.pc.bust.hair.long,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.hair.long@2x.png,,
-char.pc.bust.hair.long_back,chars,chars,C05_hair_back,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.hair.long_back@2x.png,,长发在身体后面的那一层。
-char.pc.bust.hair.bun,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.hair.curly,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.hair.bald_cap,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.hair.ponytail,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.eyes.open,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.eyes.open@2x.png,,open/closed 同时用于眨眼（L0 由代码切换）。
-char.pc.bust.eyes.half,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.eyes.half@2x.png,,
-char.pc.bust.eyes.closed,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.eyes.closed@2x.png,,open/closed 同时用于眨眼（L0 由代码切换）。
-char.pc.bust.eyes.wide,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.eyes.wide@2x.png,,
-char.pc.bust.eyes.happy,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.eyes.happy@2x.png,,
-char.pc.bust.eyes.sad,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.eyes.sad@2x.png,,
-char.pc.bust.brows.neutral,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.brows.neutral@2x.png,,
-char.pc.bust.brows.raised,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.brows.raised@2x.png,,
-char.pc.bust.brows.worried,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.brows.worried@2x.png,,
-char.pc.bust.brows.furrowed,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.brows.furrowed@2x.png,,
-char.pc.bust.brows.relaxed,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.mouth.flat,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.mouth.flat@2x.png,,
-char.pc.bust.mouth.smile,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.mouth.smile@2x.png,,
-char.pc.bust.mouth.frown,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.mouth.frown@2x.png,,
-char.pc.bust.mouth.open,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.mouth.open@2x.png,,
-char.pc.bust.mouth.grin,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.mouth.o,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.mouth.smirk,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.outfit.work,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.outfit.work@2x.png,phase=weekday,默认服装。外观商品（付费）见 P3，不影响强度。
-char.pc.bust.outfit.casual,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.outfit.casual@2x.png,phase=weekend,默认服装。外观商品（付费）见 P3，不影响强度。
-char.pc.bust.acc.badge.lv0,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.acc.badge.lv0@2x.png,level=L0,工牌/挂绳，随职级变化（升职要看得见）。
-char.pc.bust.acc.badge.lv1,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.acc.badge.lv1@2x.png,level=L1,工牌/挂绳，随职级变化（升职要看得见）。
-char.pc.bust.acc.badge.lv2,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.acc.badge.lv2@2x.png,level=L2,工牌/挂绳，随职级变化（升职要看得见）。
-char.pc.bust.acc.glasses,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.acc.earbuds,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.acc.scarf,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.pc.bust.held.coffee,chars,chars,C70_held,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,手持物（需要手/手臂的话与视觉方商量放在哪一层）。
-char.pc.bust.held.phone,chars,chars,C70_held,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,手持物（需要手/手臂的话与视觉方商量放在哪一层）。
-char.pc.bust.held.paper,chars,chars,C70_held,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,手持物（需要手/手臂的话与视觉方商量放在哪一层）。
-char.pc.seat.pose.typing,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.seat.pose.typing@2x.png,energy>=E2 | stress<=S1,坐在工位的主角（成品姿势，含服装；P1 先不拆层）。精力档用姿态表达，不用数字。
-char.pc.seat.pose.idle,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.seat.pose.idle@2x.png,energy=E2,坐在工位的主角（成品姿势，含服装；P1 先不拆层）。精力档用姿态表达，不用数字。
-char.pc.seat.pose.slump,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.seat.pose.slump@2x.png,energy=E1,坐在工位的主角（成品姿势，含服装；P1 先不拆层）。精力档用姿态表达，不用数字。
-char.pc.seat.pose.head_down,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.seat.pose.head_down@2x.png,energy=E0,坐在工位的主角（成品姿势，含服装；P1 先不拆层）。精力档用姿态表达，不用数字。
-char.pc.seat.pose.tense,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,stress>=S2,
-char.pc.seat.pose.stretch,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,mood=relieved,
-char.pc.seat.pose.phone,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,interact=phone,
-char.pc.seat.pose.coffee,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,interact=chat,
-char.pc.seat.pose.sick,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,flag=sick,
-char.pc.seat.pose.happy,chars,desk,L11_pc,char,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,mood=joyful,
-char.pc.seat.anim.typing,chars,desk,L11_pc,anim,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,,L1 逐帧动画（帧数 4–8，与视觉方商量）。
-char.pc.seat.anim.sip,chars,desk,L11_pc,anim,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,,L1 逐帧动画（帧数 4–8，与视觉方商量）。
-char.pc.seat.anim.sigh,chars,desk,L11_pc,anim,200x260,2,400x520,0.5x1,alpha,P2,false,todo,,,L1 逐帧动画（帧数 4–8，与视觉方商量）。
-char.pc.seat.spine,chars,desk,L11_pc,spine,200x260,2,400x520,0.5x1,alpha,P3,false,todo,,,L2 骨骼动画（是否做取决于 P1 末对 Spine 的决定）。
-char.zhou.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.neutral@2x.png,rel=zhou,老周：带你的前辈，代码评审的放行人。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.zhou.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.smile@2x.png,rel=zhou,老周：带你的前辈，代码评审的放行人。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.zhou.bust.worried,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.worried@2x.png,rel=zhou,老周：带你的前辈，代码评审的放行人。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.zhou.bust.tired,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.zhou.bust.annoyed,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.zhou.bust.surprised,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.zhou.bust.proud,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.lin.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.neutral@2x.png,rel=lin,林总：上司，评估和鼓励。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.lin.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.smile@2x.png,rel=lin,林总：上司，评估和鼓励。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.lin.bust.worried,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.worried@2x.png,rel=lin,林总：上司，评估和鼓励。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.lin.bust.tired,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.lin.bust.annoyed,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.lin.bust.surprised,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.lin.bust.proud,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.chen.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.neutral@2x.png,rel=chen,陈然：同级同事，有帮忙也有竞争。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.chen.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.smile@2x.png,rel=chen,陈然：同级同事，有帮忙也有竞争。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.chen.bust.worried,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.worried@2x.png,rel=chen,陈然：同级同事，有帮忙也有竞争。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.chen.bust.tired,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.chen.bust.annoyed,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.chen.bust.surprised,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.chen.bust.proud,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,
-char.hr.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.hr.bust.neutral@2x.png,rel=hr,HR：面试环节。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.hr.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.hr.bust.smile@2x.png,rel=hr,HR：面试环节。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.friend.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.friend.bust.neutral@2x.png,rel=friend,朋友：周末出门。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.friend.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.friend.bust.smile@2x.png,rel=friend,朋友：周末出门。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.family.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.family.bust.neutral@2x.png,rel=family,家人：偶发的周末场景。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.family.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.family.bust.smile@2x.png,rel=family,家人：偶发的周末场景。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。
-char.sub_xu.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_xu.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 xu：岗位 fe，性格 steady。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_xu.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 xu：岗位 fe，性格 steady。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_xu.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 xu：岗位 fe，性格 steady。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_tang.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_tang.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 tang：岗位 be，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_tang.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 tang：岗位 be，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_tang.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 tang：岗位 be，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_he.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_he.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 he：岗位 qa，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_he.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 he：岗位 qa，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_he.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 he：岗位 qa，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_song.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_song.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 song：岗位 data，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_song.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 song：岗位 data，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_song.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 song：岗位 data，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_luo.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_luo.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 luo：岗位 app，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_luo.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 luo：岗位 app，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_luo.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 luo：岗位 app，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_fang.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_fang.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 fang：岗位 fe，性格 cheerful。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_fang.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 fang：岗位 fe，性格 cheerful。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_fang.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 fang：岗位 fe，性格 cheerful。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_gu.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_gu.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 gu：岗位 be，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_gu.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 gu：岗位 be，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_gu.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 gu：岗位 be，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_jiang.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_jiang.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 jiang：岗位 qa，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_jiang.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 jiang：岗位 qa，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_jiang.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 jiang：岗位 qa，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_bai.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_bai.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 bai：岗位 app，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_bai.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 bai：岗位 app，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_bai.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 bai：岗位 app，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_ye.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_ye.bust.neutral@2x.png,level=L2 | morale=normal,组员候选 ye：岗位 data，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_ye.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,组员候选 ye：岗位 data，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-char.sub_ye.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,组员候选 ye：岗位 data，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
-create.bg,scene-create,create,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/scene-create/create.bg@2x.png,,角色创建的背景（简历/桌面/朝阳的窗）。
-create.major.cs,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.major.cs@2x.png,,专业选项插图：计算机：屏幕和代码感。不烤字。
-create.major.math,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.major.math@2x.png,,专业选项插图：数学/统计：黑板或公式感。不烤字。
-create.major.arts,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.major.arts@2x.png,,专业选项插图：文科转码：书和笔记感。不烤字。
-create.company.big,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.company.big@2x.png,,公司类型插图：大厂：高楼/大堂。不烤字、不放真实品牌。
-create.company.startup,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.company.startup@2x.png,,公司类型插图：初创：小办公室/白板。不烤字、不放真实品牌。
-create.company.stable,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.company.stable@2x.png,,公司类型插图：老牌公司：稳重的老楼。不烤字、不放真实品牌。
-create.mbti.e,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.mbti.i,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.mbti.s,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.mbti.n,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.mbti.t,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.mbti.f,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.mbti.j,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.mbti.p,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,MBTI 字母的图形化图标（不含字母文字，字母由 DOM 标注）。
-create.prop.resume,scene-create,create,ui,prop,220x280,2,440x560,0.5x0.5,alpha,P2,false,todo,,,投简历的纸/信封。
-create.prop.reject_note,scene-create,create,ui,prop,220x140,2,440x280,0.5x0.5,alpha,P2,false,todo,,,被拒（最多 2 次）时的便签/邮件，要带安慰感，不能是纯惩罚。
-card.style.paper,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.style.paper@2x.png,card_style=paper,默认名片样式。文字（公司、职级、姓名、一句话）全部 DOM 叠加。
-card.style.sky,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.style.sky@2x.png,card_style=sky,默认名片样式。文字（公司、职级、姓名、一句话）全部 DOM 叠加。
-card.style.mint,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.style.mint@2x.png,card_style=mint,默认名片样式。文字（公司、职级、姓名、一句话）全部 DOM 叠加。
-card.style.night,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,card_style=night | unlock=previous_life,转世解锁的样式。
-card.style.gold,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,card_style=gold | unlock=previous_life,转世解锁的样式。
-card.style.amber,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,card_style=amber | unlock=previous_life,转世解锁的样式。
-card.emblem.lv0,meta,card,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.emblem.lv0@2x.png,level=L0,职级徽记。
-card.emblem.lv1,meta,card,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.emblem.lv1@2x.png,level=L1,职级徽记。
-card.emblem.lv2,meta,card,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.emblem.lv2@2x.png,level=L2,职级徽记。
-card.frame.overlay,meta,card,fg,overlay,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,,名片外框/高光（所有样式共用）。
-event.header.work,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.work@2x.png,,事件卡片头图（通用类别：日常工作）。同一类别要有足够耐看的变体需求见 P2。
-event.header.collab,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.collab@2x.png,,事件卡片头图（通用类别：协作/评审）。同一类别要有足够耐看的变体需求见 P2。
-event.header.boss,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.boss@2x.png,,事件卡片头图（通用类别：与上司）。同一类别要有足够耐看的变体需求见 P2。
-event.header.peer,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.peer@2x.png,,事件卡片头图（通用类别：与同事）。同一类别要有足够耐看的变体需求见 P2。
-event.header.team,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.team@2x.png,,事件卡片头图（通用类别：带组员（小组长））。同一类别要有足够耐看的变体需求见 P2。
-event.header.life,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.life@2x.png,,事件卡片头图（通用类别：生活）。同一类别要有足够耐看的变体需求见 P2。
-event.header.money,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.money@2x.png,,事件卡片头图（通用类别：钱的事）。同一类别要有足够耐看的变体需求见 P2。
-event.header.health,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.health@2x.png,,事件卡片头图（通用类别：身体/生病）。同一类别要有足够耐看的变体需求见 P2。
-event.header.joy,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.joy@2x.png,,事件卡片头图（通用类别：小确幸）。同一类别要有足够耐看的变体需求见 P2。
-event.header.work.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.work.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.collab.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.collab.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.boss.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.boss.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.peer.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.peer.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.team.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.team.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.life.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.life.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.money.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.money.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.health.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.health.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.joy.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-event.header.joy.c,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,同类别的变体，避免反复看到同一张。
-report.bg.board,report,report,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/report/report.bg.board@2x.png,phase=report,周报背景（软木板/相册桌面等，视觉方定）。重点是「用画面汇总这一周」，文字只做注解。
-report.prop.polaroid,report,report,fg,frame9,200x180,2,400x360,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.polaroid@2x.png,,照片框（相纸），里面放 report.snap.*。
-report.snap.launch,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.launch@2x.png,week_event=launch,这一周发生了什么的小插图。
-report.snap.praised,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.praised@2x.png,week_event=praised,这一周发生了什么的小插图。
-report.snap.chat,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.chat@2x.png,week_event=chat,这一周发生了什么的小插图。
-report.snap.overtime,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.overtime@2x.png,week_event=overtime,这一周发生了什么的小插图。
-report.snap.rest,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.rest@2x.png,week_event=rest,这一周发生了什么的小插图。
-report.snap.outing,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.outing@2x.png,week_event=outing,这一周发生了什么的小插图。
-report.snap.review_pass,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=review_pass,
-report.snap.meal,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=meal,
-report.snap.sick,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=sick,
-report.snap.learn,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=learn,
-report.snap.quiet,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=quiet,
-report.snap.conflict,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=conflict,
-report.snap.mentor,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=mentor,
-report.snap.newhire,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=newhire,
-report.mood.sunny,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.sunny@2x.png,week_mood=sunny,本周心情/状态用「天气」表达，不显示数字。
-report.mood.partly,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.partly@2x.png,week_mood=partly,本周心情/状态用「天气」表达，不显示数字。
-report.mood.cloudy,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.cloudy@2x.png,week_mood=cloudy,本周心情/状态用「天气」表达，不显示数字。
-report.mood.rain,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.rain@2x.png,week_mood=rain,本周心情/状态用「天气」表达，不显示数字。
-report.mood.storm,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.storm@2x.png,week_mood=storm,本周心情/状态用「天气」表达，不显示数字。
-report.mood.rainbow,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.rainbow@2x.png,week_mood=rainbow,本周心情/状态用「天气」表达，不显示数字。
-report.progress.cell.empty,report,report,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.progress.cell.empty@2x.png,stage_progress=empty,小阶段三格进度。
-report.progress.cell.half,report,report,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.progress.cell.half@2x.png,stage_progress=half,小阶段三格进度。
-report.progress.cell.full,report,report,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.progress.cell.full@2x.png,stage_progress=full,小阶段三格进度。
-report.flag.eval_warn,report,report,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.flag.eval_warn@2x.png,eval=upcoming,下周评估的提醒标记；缺什么用 review.icon.*。
-report.month.page,report,report,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/report/report.month.page@2x.png,month_end,月报（每 4 周）：一页月历/相册。
-report.sticker.milestone,report,report,fg,icon,72x72,2,144x144,0.5x0.5,alpha,P2,false,todo,,milestone=true,小里程碑贴纸；具体种类 P2 细分。
-promo.prop.cert.lv1,scene-promo,promo,fg,illus,260x180,2,520x360,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/promo.prop.cert.lv1@2x.png,event=promotion | level=L1,升职仪式的小物（任命/新工牌/新名片），文字 DOM。
-promo.prop.cert.lv2,scene-promo,promo,fg,illus,260x180,2,520x360,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/promo.prop.cert.lv2@2x.png,event=promotion | level=L2,升职仪式的小物（任命/新工牌/新名片），文字 DOM。
-review.stamp.pass,scene-promo,promo,fg,icon,140x140,2,280x280,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.stamp.pass@2x.png,eval=pass,
-review.stamp.near,scene-promo,promo,fg,icon,140x140,2,280x280,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.stamp.near@2x.png,eval=near,
-review.stamp.miss,scene-promo,promo,fg,icon,140x140,2,280x280,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.stamp.miss@2x.png,eval=miss,没过：要温和、给出路感（不是红叉惩罚）。
-review.icon.launch,scene-promo,promo,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.icon.launch@2x.png,eval=missing_launch,评估缺什么：上线次数 / 前辈认可 / 状态稳定。
-review.icon.approval,scene-promo,promo,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.icon.approval@2x.png,eval=missing_approval,评估缺什么：上线次数 / 前辈认可 / 状态稳定。
-review.icon.state,scene-promo,promo,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.icon.state@2x.png,eval=missing_state,评估缺什么：上线次数 / 前辈认可 / 状态稳定。
-team.role.fe,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.fe@2x.png,,岗位图标：前端
-team.role.be,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.be@2x.png,,岗位图标：后端
-team.role.qa,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.qa@2x.png,,岗位图标：测试
-team.role.data,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.data@2x.png,,岗位图标：数据
-team.role.app,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.app@2x.png,,岗位图标：客户端
-team.pers.steady,chars-team,team,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,性格小图标（可选）。
-team.pers.driven,chars-team,team,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,性格小图标（可选）。
-team.pers.warm,chars-team,team,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,性格小图标（可选）。
-team.pers.quiet,chars-team,team,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,性格小图标（可选）。
-team.pers.picky,chars-team,team,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,性格小图标（可选）。
-team.pers.cheerful,chars-team,team,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,性格小图标（可选）。
-team.card.candidate,chars-team,team,ui,frame9,150x220,2,300x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.card.candidate@2x.png,,候选人卡片底。
-ending.bg.album,meta,ending,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/meta/ending.bg.album@2x.png,,「这一世」总结页。
-ending.snap.promoted,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.promoted@2x.png,ending=promoted,结局类型暂定（结局设计未定稿，随设计调整）。
-ending.snap.steady,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.steady@2x.png,ending=steady,结局类型暂定（结局设计未定稿，随设计调整）。
-ending.snap.tired_rest,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.tired_rest@2x.png,ending=tired_rest,结局类型暂定（结局设计未定稿，随设计调整）。
-ending.snap.home_goal,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.home_goal@2x.png,ending=home_goal,结局类型暂定（结局设计未定稿，随设计调整）。
-ending.bg.rebirth,meta,ending,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,,转世/重新上班的过渡（新的一天开始的感觉）。
-ending.carry.namecard,meta,ending,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P2,false,todo,,carry=namecard,带到下一世的东西（只有解锁：名片样式和前世记忆）。
-ending.carry.memory,meta,ending,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P2,false,todo,,carry=memory,带到下一世的东西（只有解锁：名片样式和前世记忆）。
-shop.bg,meta,shop,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/meta/shop.bg@2x.png,,商店背景。价格文字来自商店 SDK（DOM）。
-shop.product.unlock_full,meta,shop,fg,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.product.unlock_full@2x.png,,永久解锁（完整内容）。
-shop.product.remove_ads,meta,shop,fg,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.product.remove_ads@2x.png,,去广告。
-shop.cat.desk,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.desk@2x.png,,外观商品类别图标。外观只改外貌，不改强度。
-shop.cat.card,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.card@2x.png,,外观商品类别图标。外观只改外貌，不改强度。
-shop.cat.outfit,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.outfit@2x.png,,外观商品类别图标。外观只改外貌，不改强度。
-shop.cat.home,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.home@2x.png,,外观商品类别图标。外观只改外貌，不改强度。
-shop.badge.owned,meta,shop,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.badge.owned@2x.png,,
-adprompt.illust.extra_run,meta,adprompt,fg,illus,300x200,2,600x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/adprompt.illust.extra_run@2x.png,,「看个广告多上一次班」的提示插图；语气要温和，不诱导、不愧疚。
-daily.card.bg,meta,daily,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/daily.card.bg@2x.png,,每日局数：打卡卡片（盖章表达剩余次数，不显示冷数字）。
-daily.stamp.filled,meta,daily,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/daily.stamp.filled@2x.png,,
-daily.stamp.empty,meta,daily,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/daily.stamp.empty@2x.png,,
-daily.stamp.bonus,meta,daily,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,看广告得到的额外一次。
-phone.frame,ui,phone,bg,frame9,300x600,2,600x1200,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.frame@2x.png,,手机弹层外框（消息/银行/商城都在里面，内容 DOM）。
-phone.app.msg,ui,phone,ui,icon,72x72,2,144x144,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.app.msg@2x.png,,
-phone.app.bank,ui,phone,ui,icon,72x72,2,144x144,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.app.bank@2x.png,,
-phone.app.mall,ui,phone,ui,icon,72x72,2,144x144,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.app.mall@2x.png,,
-phone.bank.goal_house,ui,phone,ui,illus,300x160,2,600x320,0.5x0.5,alpha,P2,false,todo,,,首付目标插图（进度条本身 DOM）。
+﻿id,bundle,scene,layer,kind,size_lu,scale,px,anchor,alpha,priority,spike,status,file,states,frames,text_rects,hotspots,notes
+brand.logo.zh_hans,boot,start,logo,logo,300x120,2,600x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/boot/brand.logo.zh_hans@2x.png,,,,,游戏字标（简体）。全项目唯一允许烤进图里的文字，每种语言一张。
+brand.logo.zh_hant,boot,start,logo,logo,300x120,2,600x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/boot/brand.logo.zh_hant@2x.png,,,,,游戏字标（繁体）。全项目唯一允许烤进图里的文字，每种语言一张。
+brand.logo.en,boot,start,logo,logo,300x120,2,600x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/boot/brand.logo.en@2x.png,,,,,游戏字标（英文）。全项目唯一允许烤进图里的文字，每种语言一张。
+start.bg,boot,start,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/boot/start.bg@2x.png,level | time,,,,开始页背景。可用工位图层由 Director 合成（继续游戏时显示当前工位），本图为兜底。
+ui.frame.card,ui,shared,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.frame.card@2x.png,,,,,事件卡片框，九宫格；在 notes 或 rig 中给出九宫格切线（单位 lu）。
+ui.frame.dialog,ui,shared,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.frame.dialog@2x.png,,,,,对话框，九宫格；在 notes 或 rig 中给出九宫格切线（单位 lu）。
+ui.frame.sheet,ui,shared,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.frame.sheet@2x.png,,,,,底部弹层，九宫格；在 notes 或 rig 中给出九宫格切线（单位 lu）。
+ui.icon.settings,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.settings@2x.png,,,,,图标；不含文字。
+ui.icon.close,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.close@2x.png,,,,,图标；不含文字。
+ui.icon.back,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.back@2x.png,,,,,图标；不含文字。
+ui.icon.next,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.next@2x.png,,,,,图标；不含文字。
+ui.icon.skip,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.skip@2x.png,,,,,图标；不含文字。
+ui.icon.money,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.money@2x.png,,,,,图标；不含文字。
+ui.icon.lock,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.lock@2x.png,,,,,图标；不含文字。
+ui.icon.check,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.check@2x.png,,,,,图标；不含文字。
+ui.icon.namecard,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.namecard@2x.png,,,,,图标；不含文字。
+ui.icon.sound_on,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.sound_on@2x.png,,,,,图标；不含文字。
+ui.icon.sound_off,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.sound_off@2x.png,,,,,图标；不含文字。
+ui.icon.language,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.language@2x.png,,,,,图标；不含文字。
+ui.icon.menu,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.menu@2x.png,,,,,图标；不含文字。
+ui.icon.ad_video,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.icon.ad_video@2x.png,,,,,看广告的角标图标。
+ui.icon.calendar,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.coffee,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.rest,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.phone,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.bank,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.mail,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.continue,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.newrun,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+ui.icon.remove_ads,ui,shared,ui,icon,48x48,2,96x96,0.5x0.5,alpha,P2,false,todo,,,,,,图标；不含文字。
+fx.hotspot.ring,ui,shared,fx,fx,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/fx.hotspot.ring@2x.png,,,,,可点物件的提示光环（可只出静帧，脉动由代码做）。
+ui.hint.tap,ui,shared,fx,fx,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,,,,新手引导的点击提示手势。
+common.sky.morning.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P1,true,placeholder,assets/placeholder/scene-common/common.sky.morning.clear@2x.png,time=morning | weather=clear,,,,窗外景色，垫在房间底图后面（房间底图的窗洞是透明的）。
+common.sky.noon.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/scene-common/common.sky.noon.clear@2x.png,time=noon | weather=clear,,,,窗外景色，垫在房间底图后面（房间底图的窗洞是透明的）。
+common.sky.evening.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/scene-common/common.sky.evening.clear@2x.png,time=evening | weather=clear,,,,窗外景色，垫在房间底图后面（房间底图的窗洞是透明的）。
+common.sky.night.clear,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=night | weather=clear,,,,夜间（加班晚、周末晚上）。
+common.sky.noon.cloudy,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=noon | weather=cloudy,,,,【Q6】阴 / 雨只出正午一版，其他时段由程序按 time 调色；晴天的早 / 午 / 晚 / 夜各出一版。
+common.sky.noon.rain,scene-common,common,sky,bg,390x500,2,780x1000,0.5x0.5,opaque,P2,false,todo,,time=noon | weather=rain,,,,【Q6】阴 / 雨只出正午一版，其他时段由程序按 time 调色；晴天的早 / 午 / 晚 / 夜各出一版。
+common.sky.tree.spring,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=spring,,,,【Q10】窗外远景（spring）：嫩绿、花。
+common.sky.tree.summer,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=summer,,,,【Q10】窗外远景（summer）：茂盛、深绿。
+common.sky.tree.autumn,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=autumn,,,,【Q10】窗外远景（autumn）：黄 / 红叶。
+common.sky.tree.winter,scene-common,common,sky_far,prop,390x300,2,780x600,0.5x0.5,alpha,P2,false,todo,,season=winter,,,,【Q10】窗外远景（winter）：枝干、可有雪。
+common.light.time.evening,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,true,placeholder,assets/placeholder/scene-common/common.light.time.evening@1x.png,time=evening,,,,【Q6】关键氛围叠层：傍晚（暖橙、长影）。早晨 / 中午 / 夜间的基础色调由程序调色，不出图。
+common.light.time.night,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P2,false,todo,,time=night,,,,【Q6】关键氛围叠层：夜间（台灯暖光为主）。基础夜色由程序调色，此叠层补「灯亮着」的感觉。
+common.light.stress.s2,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,true,placeholder,assets/placeholder/scene-common/common.light.stress.s2@1x.png,stress=S2,,,,【Q6】关键氛围叠层：压力 S2（偏冷、略暗）。
+common.light.stress.s3,scene-common,common,light,overlay,390x932,1,390x932,0.5x0.5,overlay,P1,true,placeholder,assets/placeholder/scene-common/common.light.stress.s3@1x.png,stress=S3,,,,【Q6】关键氛围叠层：压力 S3（更暗、边角压暗）；要有好转的出口感（不是惩罚）。
+common.light.lamp_glow,scene-common,common,light,overlay,200x200,2,400x400,0.5x0.5,overlay,P2,false,todo,,owned.lamp,,,,【Q6】台灯暖光（桌面局部），E0 / 夜间加班时使用。
+desk.bg.shell.lv0,scene-desk,desk,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.bg.shell.lv0@2x.png,tier=lv0,,,computer=待定,【Q2：整图】桌面层级 lv0：初级 L0（格子间）。一张完整独立的工位场景：房间 + 桌面 + 显示器 + 桌面大件都画在这张图里，不再拆成 surface / monitor / whiteboard。窗洞透明，露出 common.sky。可点的小物件与状态变体是它之上的独立图层。升职时整图切换，要一眼看出变了。
+desk.bg.shell.lv1,scene-desk,desk,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.bg.shell.lv1@2x.png,tier=lv1,,,computer=待定,【Q2：整图】桌面层级 lv1：独立 L1（靠窗、桌面更大、双屏）。一张完整独立的工位场景：房间 + 桌面 + 显示器 + 桌面大件都画在这张图里，不再拆成 surface / monitor / whiteboard。窗洞透明，露出 common.sky。可点的小物件与状态变体是它之上的独立图层。升职时整图切换，要一眼看出变了。
+desk.bg.shell.lv2,scene-desk,desk,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.bg.shell.lv2@2x.png,tier=lv2,,,computer=待定,【Q2：整图】桌面层级 lv2：资深 L2（角落位、白板、更像「自己的地盘」）。管理线 M1 组长 / 专家线 E1 在此整图上加小变化（见需求文档），不另出整图。一张完整独立的工位场景：房间 + 桌面 + 显示器 + 桌面大件都画在这张图里，不再拆成 surface / monitor / whiteboard。窗洞透明，露出 common.sky。可点的小物件与状态变体是它之上的独立图层。升职时整图切换，要一眼看出变了。
+desk.prop.plant.healthy,scene-desk,desk,L20_wall,prop,90x110,2,180x220,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.plant.healthy@2x.png,season=spring|summer | stress<=S2,,,,【Q10】窗边植物，春 / 夏的默认（健康）样子。
+desk.prop.plant.wilted,scene-desk,desk,L20_wall,prop,90x110,2,180x220,0.5x1,alpha,P2,false,todo,,stress=S3,,,,【Q1】长期压力高（S3）时蔫了；必须有「照顾一下就恢复」的路径（负面有出路）。
+desk.prop.screen.work,scene-desk,desk,L41_screen,overlay,190x118,2,380x236,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.screen.work@2x.png,screen=work,,,,屏幕内容（亮）：不要出现可读文字，用色块/线条示意代码或文档。
+desk.prop.screen.off,scene-desk,desk,L41_screen,overlay,190x118,2,380x236,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.screen.off@2x.png,screen=off,,,,屏幕熄灭（下班/升职仪式）。
+desk.prop.screen.launch,scene-desk,desk,L41_screen,overlay,190x118,2,380x236,0.5x0.5,alpha,P2,false,todo,,proj=launched,,,,上线当周的屏幕（庆祝感）。
+desk.prop.keyboard.basic,scene-desk,desk,L42_front,prop,140x44,2,280x88,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.keyboard.basic@2x.png,owned.kbd=false,,,,
+desk.item.kbd,scene-desk,desk,L42_front,prop,140x44,2,280x88,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.item.kbd@2x.png,owned.kbd,,,,商城物品：机械键盘（买了之后替换 basic）。
+desk.item.lamp,scene-desk,desk,L42_front,prop,60x120,2,120x240,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.item.lamp@2x.png,owned.lamp,,,,商城物品：护眼台灯。
+desk.item.phones,scene-desk,desk,L42_front,prop,70x60,2,140x120,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.item.phones@2x.png,owned.phones,,,,商城物品：降噪耳机。
+desk.prop.stickies.s1,scene-desk,desk,L43_clutter,prop,210x150,2,420x300,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.stickies.s1@2x.png,stress=S1,,,,显示器边的便签数量随压力增加（无字）。
+desk.prop.stickies.s2,scene-desk,desk,L43_clutter,prop,210x150,2,420x300,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.stickies.s2@2x.png,stress=S2,,,,显示器边的便签数量随压力增加（无字）。
+desk.prop.stickies.s3,scene-desk,desk,L43_clutter,prop,210x150,2,420x300,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.stickies.s3@2x.png,stress=S3,,,,显示器边的便签数量随压力增加（无字）。
+desk.clutter.paper.s1,scene-desk,desk,L43_clutter,prop,390x200,2,780x400,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.clutter.paper.s1@2x.png,stress=S1,,,,桌面杂乱度随压力增加（文件、纸团、杯子）。
+desk.clutter.paper.s2,scene-desk,desk,L43_clutter,prop,390x200,2,780x400,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.clutter.paper.s2@2x.png,stress=S2,,,,桌面杂乱度随压力增加（文件、纸团、杯子）。
+desk.clutter.paper.s3,scene-desk,desk,L43_clutter,prop,390x200,2,780x400,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.clutter.paper.s3@2x.png,stress=S3,,,,桌面杂乱度随压力增加（文件、纸团、杯子）。
+desk.prop.folder.t0,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t0@2x.png,todo=T0,,,,待办很少：只有一个空文件夹。点击=待办事件。
+desk.prop.folder.t1,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t1@2x.png,todo=T1,,,,待办堆积的程度，点击=待办事件。
+desk.prop.folder.t2,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t2@2x.png,todo=T2,,,,待办堆积的程度，点击=待办事件。
+desk.prop.folder.t3,scene-desk,desk,L44_interact,prop,90x80,2,180x160,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.folder.t3@2x.png,todo=T3,,,,待办堆积的程度，点击=待办事件。
+desk.prop.coffee.cup,scene-desk,desk,L44_interact,prop,50x60,2,100x120,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.cup@2x.png,interact=chat,,,,点击=找人聊。
+desk.prop.coffee.empties.e1,scene-desk,desk,L43_clutter,prop,120x70,2,240x140,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.empties.e1@2x.png,energy=E2,,,,【Q1】空杯 1 个（精力偏低）。
+desk.prop.coffee.empties.e2,scene-desk,desk,L43_clutter,prop,120x70,2,240x140,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.empties.e2@2x.png,energy=E1,,,,【Q1】空杯 2 个。
+desk.prop.coffee.empties.e3,scene-desk,desk,L43_clutter,prop,120x70,2,240x140,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.coffee.empties.e3@2x.png,energy=E0,,,,【Q1】空杯 3 个（精力很低）。
+desk.prop.chatbubble,scene-desk,desk,L45_fx,fx,44x36,2,88x72,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.chatbubble@2x.png,interact=chat,,,,咖啡杯边的对话气泡（无字）。
+desk.prop.cushion.rest,scene-desk,desk,L44_interact,prop,110x70,2,220x140,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.cushion.rest@2x.png,energy>=E1,,,,抱枕+小毯子，点击=休息。
+desk.prop.blanket,scene-desk,desk,L44_interact,prop,110x70,2,220x140,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.prop.blanket@2x.png,energy<=E1,,,,【Q1】精力低（E1 及以下）时毯子摊开在桌角；E0 时盖得更多。工位没有人物，精力靠桌面物件表达。
+desk.prop.phone.idle,scene-desk,desk,L44_interact,prop,78x128,2,156x256,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.phone.idle@2x.png,interact=phone,,,,点击=手机（消息/银行/商城）。
+desk.prop.phone.notify,scene-desk,desk,L44_interact,prop,78x128,2,156x256,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.phone.notify@2x.png,phone=new,,,,有新消息。
+desk.prop.calendar.base,scene-desk,desk,L44_interact,prop,80x98,2,160x196,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.calendar.base@2x.png,phase=weekday,,"month_week=[8,20,64,70]",,桌历。月份和周数由 DOM 叠加在 text_slots 指定的区域。
+desk.prop.calendar.eval_mark,scene-desk,desk,L45_fx,fx,60x60,2,120x120,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.calendar.eval_mark@2x.png,eval=upcoming,,,,评估前一周：桌历上圈出来的标记。
+desk.prop.calendar.torn.t1,scene-desk,desk,L44_interact,prop,80x98,2,160x196,0.5x0.5,alpha,P2,false,todo,,month_week=1,,,,评估倒数的撕页状态（评估前一周起）；只留一张，其余用程序叠加。
+desk.prop.nameplate.lv0,scene-desk,desk,L44_interact,prop,150x40,2,300x80,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.nameplate.lv0@2x.png,level=L0,,"name=[10,6,130,28]",,桌沿名牌，点击=名片。文字由 DOM 叠加。
+desk.prop.nameplate.lv1,scene-desk,desk,L44_interact,prop,150x40,2,300x80,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.nameplate.lv1@2x.png,level=L1,,"name=[10,6,130,28]",,桌沿名牌，点击=名片。文字由 DOM 叠加。
+desk.prop.nameplate.lv2,scene-desk,desk,L44_interact,prop,150x40,2,300x80,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.nameplate.lv2@2x.png,level=L2,,"name=[10,6,130,28]",,桌沿名牌，点击=名片。文字由 DOM 叠加。
+desk.npc.zhou.cold,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.zhou.cold@2x.png,rel.zhou=cold,,,,老周（带你的前辈）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
+desk.npc.zhou.neutral,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.zhou.neutral@2x.png,rel.zhou=neutral,,,,老周（带你的前辈）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
+desk.npc.zhou.warm,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.zhou.warm@2x.png,rel.zhou=warm,,,,老周（带你的前辈）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
+desk.npc.chen.cold,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.chen.cold@2x.png,rel.chen=cold,,,,陈然（同级同事）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
+desk.npc.chen.neutral,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.chen.neutral@2x.png,rel.chen=neutral,,,,陈然（同级同事）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
+desk.npc.chen.warm,scene-desk,desk,L12_npc,char,140x200,2,280x400,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.npc.chen.warm@2x.png,rel.chen=warm,,,,陈然（同级同事）在附近工位的坐姿/神态：冷淡=背对/低头，普通=忙自己的事，亲近=朝你这边。
+desk.fx.promo_confetti,scene-desk,desk,L50_fx,anim,390x932,2,780x1864,0.5x0.5,alpha,P2,false,todo,,event=promotion,8,,,【Q13】升职庆祝（L1 逐帧）。
+desk.fx.steam,scene-desk,desk,L50_fx,anim,40x60,2,80x120,0.5x0.5,alpha,P2,false,todo,,interact=chat,6,,,【Q13】咖啡热气（L1 逐帧；E3 精力充沛时的热咖啡）。
+home.bg.shell.basic,scene-home,home,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.bg.shell.basic@2x.png,housing=basic,,,,合租/小出租屋。
+home.bg.shell.better,scene-home,home,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.bg.shell.better@2x.png,housing=better,,,,换了更好的租房。窗洞透明。
+home.bg.shell.owned,scene-home,home,L10_shell,bg,390x932,2,780x1864,0.5x0.5,alpha,P3,false,todo,,housing=owned,,,,首付目标达成后的家（是否做取决于设计，暂列 P3）。
+home.prop.door.basic,scene-home,home,L20_interact,prop,90x210,2,180x420,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.door.basic@2x.png,housing=basic | interact=goout,,,,点击=出门（吃顿好的/走一趟）。
+home.prop.door.better,scene-home,home,L20_interact,prop,90x210,2,180x420,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.door.better@2x.png,housing=better | interact=goout,,,,点击=出门（吃顿好的/走一趟）。
+home.prop.bed.basic,scene-home,home,L20_interact,prop,190x190,2,380x380,0x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.bed.basic@2x.png,housing=basic | interact=rest,,,,点击=休息。upgraded 是商城买的好床垫。
+home.prop.bed.better,scene-home,home,L20_interact,prop,190x190,2,380x380,0x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.bed.better@2x.png,housing=better | interact=rest,,,,点击=休息。upgraded 是商城买的好床垫。
+home.prop.bed.upgraded,scene-home,home,L20_interact,prop,190x190,2,380x380,0x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.bed.upgraded@2x.png,owned.bed | interact=rest,,,,点击=休息。upgraded 是商城买的好床垫。
+home.prop.sofa.basic,scene-home,home,L20_interact,prop,180x120,2,360x240,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.sofa.basic@2x.png,housing=basic | interact=social,,,,点击=联系朋友/家人。
+home.prop.sofa.better,scene-home,home,L20_interact,prop,180x120,2,360x240,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.sofa.better@2x.png,housing=better | interact=social,,,,点击=联系朋友/家人。
+home.prop.study,scene-home,home,L20_interact,prop,110x130,2,220x260,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.study@2x.png,interact=learn,,,,小书桌+书+灯，点击=学点东西。
+home.prop.kitchen,scene-home,home,L20_interact,prop,130x110,2,260x220,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.kitchen@2x.png,interact=cook,,,,点击=做饭。
+home.prop.plant,scene-home,home,L21_decor,prop,70x90,2,140x180,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.plant@2x.png,,,,,
+home.prop.floorlamp.better,scene-home,home,L21_decor,prop,40x130,2,80x260,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.floorlamp.better@2x.png,housing=better,,,,
+home.prop.takeout.basic,scene-home,home,L21_decor,prop,60x50,2,120x100,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.prop.takeout.basic@2x.png,housing=basic,,,,外卖盒：基础租房的生活痕迹，不是羞辱；要有点温度。
+home.clutter.s1,scene-home,home,L22_clutter,prop,390x220,2,780x440,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.clutter.s1@2x.png,stress=S1,,,,家里凌乱程度随压力/疲惫增加。
+home.clutter.s2,scene-home,home,L22_clutter,prop,390x220,2,780x440,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.clutter.s2@2x.png,stress=S2,,,,家里凌乱程度随压力/疲惫增加。
+home.clutter.s3,scene-home,home,L22_clutter,prop,390x220,2,780x440,0.5x1,alpha,P1,false,placeholder,assets/placeholder/scene-home/home.clutter.s3@2x.png,stress=S3,,,,家里凌乱程度随压力/疲惫增加。
+home.prop.medicine,scene-home,home,L22_clutter,prop,60x50,2,120x100,0.5x0.5,alpha,P2,false,todo,,flag=sick,,,,生病标记：药和水杯。
+home.prop.dream_poster.dp0,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP0,,,,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
+home.prop.dream_poster.dp1,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP1,,,,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
+home.prop.dream_poster.dp2,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP2,,,,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
+home.prop.dream_poster.dp3,scene-home,home,L21_decor,prop,90x120,2,180x240,0.5x0.5,alpha,P2,false,todo,,savings_goal=DP3,,,,首付目标的可视化（挂画/钥匙/户型图拼图），随存款推进变完整；不显示数字，金额在 DOM。
+home.pc.seat.sofa,chars,home,L25_pc,char,180x150,2,360x300,0.5x1,alpha,P2,false,todo,,phase=weekend | energy<=E1,,,,主角窝在沙发。
+home.pc.seat.bed,chars,home,L25_pc,char,180x110,2,360x220,0.5x1,alpha,P2,false,todo,,phase=weekend | energy<=E0,,,,主角躺着。
+stage.bg.office,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.office@2x.png,place=office,,,,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
+stage.bg.meeting,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.meeting@2x.png,place=meeting,,,,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
+stage.bg.corridor,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.corridor@2x.png,place=corridor,,,,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
+stage.bg.home,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.home@2x.png,place=home,,,,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
+stage.bg.cafe,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.cafe@2x.png,place=cafe,,,,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
+stage.bg.outdoor,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/stage/stage.bg.outdoor@2x.png,place=outdoor,,,,纸娃娃场景背景。画面下方约 35% 会被对话框盖住，重点放在中上部。
+stage.bg.restaurant,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,place=restaurant,,,,
+stage.bg.street_night,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,place=street_night,,,,
+stage.bg.hospital,stage,stage,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,place=hospital,,,,
+char.pc.bust.rig,chars,chars,rig,rig,300x420,2,,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.rig.json,,,,,主角半身 rig.json：画布、槽位锚点、层级、表情组合表、姿势偏移（pose_offsets）、肤色 / 发色 tint 区域（tint_slots）。见 ui-art-requirements.md §5。
+char.pc.bust.body.base,chars,chars,C10_body,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.body.base@2x.png,,,,,【Q5/Q8】身体底模：体型 1、姿势 stand。肤色由程序 tint（见 rig 的 tint_slots），不再出多张肤色底模。
+char.pc.bust.head.base,chars,chars,C20_head,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.head.base@2x.png,,,,,【Q8】头（不含眼眉口）；肤色由程序 tint。
+char.pc.bust.hair.short,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.hair.short@2x.png,,,,,
+char.pc.bust.hair.long,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.hair.long@2x.png,,,,,
+char.pc.bust.hair.long_back,chars,chars,C05_hair_back,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.hair.long_back@2x.png,,,,,长发在身体后面的那一层。
+char.pc.bust.hair.bun,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.hair.curly,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.hair.bald_cap,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.hair.ponytail,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.eyes.open,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.eyes.open@2x.png,,,,,open/closed 同时用于眨眼（L0 由代码切换）。
+char.pc.bust.eyes.half,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.eyes.half@2x.png,,,,,
+char.pc.bust.eyes.closed,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.eyes.closed@2x.png,,,,,open/closed 同时用于眨眼（L0 由代码切换）。
+char.pc.bust.eyes.wide,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.eyes.wide@2x.png,,,,,
+char.pc.bust.eyes.happy,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.eyes.happy@2x.png,,,,,
+char.pc.bust.eyes.sad,chars,chars,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.eyes.sad@2x.png,,,,,
+char.pc.bust.brows.neutral,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.brows.neutral@2x.png,,,,,
+char.pc.bust.brows.raised,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.brows.raised@2x.png,,,,,
+char.pc.bust.brows.worried,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.brows.worried@2x.png,,,,,
+char.pc.bust.brows.furrowed,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.brows.furrowed@2x.png,,,,,
+char.pc.bust.brows.relaxed,chars,chars,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.mouth.flat,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.mouth.flat@2x.png,,,,,
+char.pc.bust.mouth.smile,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.mouth.smile@2x.png,,,,,
+char.pc.bust.mouth.frown,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.mouth.frown@2x.png,,,,,
+char.pc.bust.mouth.open,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.mouth.open@2x.png,,,,,
+char.pc.bust.mouth.grin,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.mouth.o,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.mouth.smirk,chars,chars,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.outfit.work,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P1,true,placeholder,assets/placeholder/chars/char.pc.bust.outfit.work@2x.png,phase=weekday,,,,【Q5】工作服（春 / 秋默认），姿势 stand。其他姿势见 .lean / .handup；夏 / 冬见 work_summer / work_winter。
+char.pc.bust.outfit.casual,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.outfit.casual@2x.png,phase=weekend,,,,【Q5】居家 / 休闲服，姿势 stand。
+char.pc.bust.acc.badge.lv0,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.acc.badge.lv0@2x.png,level=L0,,,,工牌/挂绳，随职级变化（升职要看得见）。
+char.pc.bust.acc.badge.lv1,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.acc.badge.lv1@2x.png,level=L1,,,,工牌/挂绳，随职级变化（升职要看得见）。
+char.pc.bust.acc.badge.lv2,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.pc.bust.acc.badge.lv2@2x.png,level=L2,,,,工牌/挂绳，随职级变化（升职要看得见）。
+char.pc.bust.acc.glasses,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.acc.scarf,chars,chars,C60_acc,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,
+char.pc.bust.held.coffee,chars,chars,C70_held,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,手持物（需要手/手臂的话与视觉方商量放在哪一层）。
+char.pc.bust.held.phone,chars,chars,C70_held,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,手持物（需要手/手臂的话与视觉方商量放在哪一层）。
+char.hr.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.hr.bust.neutral@2x.png,rel=hr,,,,HR：面试环节。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。【Q7】暂为成品半身；如要升级为拆层走变更申请（见需求文档「与职业体系的待协调项」）。
+char.hr.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.hr.bust.smile@2x.png,rel=hr,,,,HR：面试环节。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。【Q7】暂为成品半身；如要升级为拆层走变更申请（见需求文档「与职业体系的待协调项」）。
+char.friend.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.friend.bust.neutral@2x.png,rel=friend,,,,朋友：周末出门。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。【Q7】暂为成品半身；如要升级为拆层走变更申请（见需求文档「与职业体系的待协调项」）。
+char.friend.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.friend.bust.smile@2x.png,rel=friend,,,,朋友：周末出门。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。【Q7】暂为成品半身；如要升级为拆层走变更申请（见需求文档「与职业体系的待协调项」）。
+char.family.bust.neutral,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.family.bust.neutral@2x.png,rel=family,,,,家人：偶发的周末场景。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。【Q7】暂为成品半身；如要升级为拆层走变更申请（见需求文档「与职业体系的待协调项」）。
+char.family.bust.smile,chars,stage,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.family.bust.smile@2x.png,rel=family,,,,家人：偶发的周末场景。成品半身（是否拆层由视觉方决定，拆层请走变更申请）。【Q7】暂为成品半身；如要升级为拆层走变更申请（见需求文档「与职业体系的待协调项」）。
+char.sub_xu.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_xu.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 xu：岗位 fe，性格 steady。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_xu.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 xu：岗位 fe，性格 steady。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_xu.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 xu：岗位 fe，性格 steady。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_tang.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_tang.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 tang：岗位 be，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_tang.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 tang：岗位 be，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_tang.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 tang：岗位 be，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_he.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_he.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 he：岗位 qa，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_he.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 he：岗位 qa，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_he.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 he：岗位 qa，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_song.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_song.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 song：岗位 data，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_song.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 song：岗位 data，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_song.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 song：岗位 data，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_luo.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_luo.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 luo：岗位 app，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_luo.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 luo：岗位 app，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_luo.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 luo：岗位 app，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_fang.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_fang.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 fang：岗位 fe，性格 cheerful。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_fang.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 fang：岗位 fe，性格 cheerful。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_fang.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 fang：岗位 fe，性格 cheerful。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_gu.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_gu.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 gu：岗位 be，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_gu.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 gu：岗位 be，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_gu.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 gu：岗位 be，性格 quiet。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_jiang.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_jiang.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 jiang：岗位 qa，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_jiang.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 jiang：岗位 qa，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_jiang.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 jiang：岗位 qa，性格 picky。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_bai.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_bai.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 bai：岗位 app，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_bai.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 bai：岗位 app，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_bai.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 bai：岗位 app，性格 driven。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_ye.bust.neutral,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars-team/char.sub_ye.bust.neutral@2x.png,level=L2 | morale=normal,,,,组员候选 ye：岗位 data，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_ye.bust.smile,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=high,,,,组员候选 ye：岗位 data，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+char.sub_ye.bust.low,chars-team,team,C_npc,char,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,level=L2 | morale=low,,,,组员候选 ye：岗位 data，性格 warm。面试页和组内事件用；每人长相、发型、穿着要有区分度。
+create.bg,scene-create,create,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/scene-create/create.bg@2x.png,,,,,角色创建的背景（简历/桌面/朝阳的窗）。
+create.major.cs,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.major.cs@2x.png,,,,,专业选项插图：计算机：屏幕和代码感。不烤字。
+create.major.math,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.major.math@2x.png,,,,,专业选项插图：数学/统计：黑板或公式感。不烤字。
+create.major.arts,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.major.arts@2x.png,,,,,专业选项插图：文科转码：书和笔记感。不烤字。
+create.company.big,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.company.big@2x.png,,,,,公司类型插图：大厂：高楼/大堂。不烤字、不放真实品牌。
+create.company.startup,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.company.startup@2x.png,,,,,公司类型插图：初创：小办公室/白板。不烤字、不放真实品牌。
+create.company.stable,scene-create,create,ui,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-create/create.company.stable@2x.png,,,,,公司类型插图：老牌公司：稳重的老楼。不烤字、不放真实品牌。
+create.prop.resume,scene-create,create,ui,prop,220x280,2,440x560,0.5x0.5,alpha,P2,false,todo,,,,,,投简历的纸/信封。
+create.prop.reject_note,scene-create,create,ui,prop,220x140,2,440x280,0.5x0.5,alpha,P2,false,todo,,,,,,被拒（最多 2 次）时的便签/邮件，要带安慰感，不能是纯惩罚。
+card.style.paper,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.style.paper@2x.png,card_style=paper,,"company=[20,16,180,24] | rank=[20,44,180,24] | name=[20,92,200,32] | tagline=[20,130,280,40]",,默认名片样式。文字（公司、职级、姓名、一句话）全部 DOM 叠加。
+card.style.sky,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.style.sky@2x.png,card_style=sky,,"company=[20,16,180,24] | rank=[20,44,180,24] | name=[20,92,200,32] | tagline=[20,130,280,40]",,默认名片样式。文字（公司、职级、姓名、一句话）全部 DOM 叠加。
+card.style.mint,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.style.mint@2x.png,card_style=mint,,"company=[20,16,180,24] | rank=[20,44,180,24] | name=[20,92,200,32] | tagline=[20,130,280,40]",,默认名片样式。文字（公司、职级、姓名、一句话）全部 DOM 叠加。
+card.style.night,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,card_style=night | unlock=previous_life,,"company=[20,16,180,24] | rank=[20,44,180,24] | name=[20,92,200,32] | tagline=[20,130,280,40]",,转世解锁的样式。
+card.style.gold,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,card_style=gold | unlock=previous_life,,"company=[20,16,180,24] | rank=[20,44,180,24] | name=[20,92,200,32] | tagline=[20,130,280,40]",,转世解锁的样式。
+card.style.amber,meta,card,bg,card,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,card_style=amber | unlock=previous_life,,"company=[20,16,180,24] | rank=[20,44,180,24] | name=[20,92,200,32] | tagline=[20,130,280,40]",,转世解锁的样式。
+card.emblem.lv0,meta,card,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.emblem.lv0@2x.png,level=L0,,,,职级徽记。
+card.emblem.lv1,meta,card,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.emblem.lv1@2x.png,level=L1,,,,职级徽记。
+card.emblem.lv2,meta,card,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/card.emblem.lv2@2x.png,level=L2,,,,职级徽记。
+card.frame.overlay,meta,card,fg,overlay,320x200,2,640x400,0.5x0.5,alpha,P2,false,todo,,,,,,名片外框/高光（所有样式共用）。
+event.header.work,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.work@2x.png,,,,,事件卡片头图（通用类别：日常工作）。同一类别要有足够耐看的变体需求见 P2。
+event.header.collab,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.collab@2x.png,,,,,事件卡片头图（通用类别：协作/评审）。同一类别要有足够耐看的变体需求见 P2。
+event.header.boss,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.boss@2x.png,,,,,事件卡片头图（通用类别：与上司）。同一类别要有足够耐看的变体需求见 P2。
+event.header.peer,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.peer@2x.png,,,,,事件卡片头图（通用类别：与同事）。同一类别要有足够耐看的变体需求见 P2。
+event.header.team,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.team@2x.png,,,,,事件卡片头图（通用类别：带组员（管理线））。同一类别要有足够耐看的变体需求见 P2。
+event.header.life,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.life@2x.png,,,,,事件卡片头图（通用类别：生活）。同一类别要有足够耐看的变体需求见 P2。
+event.header.money,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.money@2x.png,,,,,事件卡片头图（通用类别：钱的事）。同一类别要有足够耐看的变体需求见 P2。
+event.header.health,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.health@2x.png,,,,,事件卡片头图（通用类别：身体/生病）。同一类别要有足够耐看的变体需求见 P2。
+event.header.joy,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/event-art/event.header.joy@2x.png,,,,,事件卡片头图（通用类别：小确幸）。同一类别要有足够耐看的变体需求见 P2。
+event.header.work.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.collab.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.boss.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.peer.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.team.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.life.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.money.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.health.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+event.header.joy.b,event-art,event,header,illus,358x150,2,716x300,0.5x0.5,alpha,P2,false,todo,,,,,,同类别的变体，避免反复看到同一张。
+report.bg.board,report,report,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/report/report.bg.board@2x.png,phase=report,,,,【Q12】周报 = 便签墙。这是墙面底图（软木 / 墙纸 / 白板，视觉方定），便签、照片、小图标都贴在上面。
+report.prop.polaroid,report,report,fg,frame9,200x180,2,400x360,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.polaroid@2x.png,,,"caption=[12,142,176,28]",,【Q12】贴在便签墙上的相纸，里面放 report.snap.*；说明文字见 text_rects.caption。
+report.snap.launch,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.launch@2x.png,week_event=launch,,,,这一周发生了什么的小插图。
+report.snap.praised,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.praised@2x.png,week_event=praised,,,,这一周发生了什么的小插图。
+report.snap.chat,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.chat@2x.png,week_event=chat,,,,这一周发生了什么的小插图。
+report.snap.overtime,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.overtime@2x.png,week_event=overtime,,,,这一周发生了什么的小插图。
+report.snap.rest,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.rest@2x.png,week_event=rest,,,,这一周发生了什么的小插图。
+report.snap.outing,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.snap.outing@2x.png,week_event=outing,,,,这一周发生了什么的小插图。
+report.snap.review_pass,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=review_pass,,,,
+report.snap.meal,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=meal,,,,
+report.snap.sick,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=sick,,,,
+report.snap.learn,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=learn,,,,
+report.snap.quiet,report,report,fg,illus,180x130,2,360x260,0.5x0.5,alpha,P2,false,todo,,week_event=quiet,,,,
+report.mood.sunny,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.sunny@2x.png,week_mood=sunny,,,,本周心情/状态用「天气」表达，不显示数字。
+report.mood.partly,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.partly@2x.png,week_mood=partly,,,,本周心情/状态用「天气」表达，不显示数字。
+report.mood.cloudy,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.cloudy@2x.png,week_mood=cloudy,,,,本周心情/状态用「天气」表达，不显示数字。
+report.mood.rain,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.rain@2x.png,week_mood=rain,,,,本周心情/状态用「天气」表达，不显示数字。
+report.mood.storm,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.storm@2x.png,week_mood=storm,,,,本周心情/状态用「天气」表达，不显示数字。
+report.mood.rainbow,report,report,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.mood.rainbow@2x.png,week_mood=rainbow,,,,本周心情/状态用「天气」表达，不显示数字。
+report.progress.cell.empty,report,report,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.progress.cell.empty@2x.png,stage_progress=empty,,,,小阶段三格进度。
+report.progress.cell.half,report,report,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.progress.cell.half@2x.png,stage_progress=half,,,,小阶段三格进度。
+report.progress.cell.full,report,report,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.progress.cell.full@2x.png,stage_progress=full,,,,小阶段三格进度。
+report.flag.eval_warn,report,report,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.flag.eval_warn@2x.png,eval=upcoming,,,,下周评估的提醒标记；缺什么用 review.icon.*。
+report.month.page,report,report,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/report/report.month.page@2x.png,month_end,,"title=[40,80,310,48]",,【Q12】月报：便签墙升级为「整面墙 / 月历相册页」，里面贴 4 周的相纸与便签。标题文字区见 text_rects。
+report.sticker.milestone,report,report,fg,icon,72x72,2,144x144,0.5x0.5,alpha,P2,false,todo,,milestone=true,,,,小里程碑贴纸；具体种类 P2 细分。
+promo.prop.cert.lv1,scene-promo,promo,fg,illus,260x180,2,520x360,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/promo.prop.cert.lv1@2x.png,event=promotion | level=L1,,"title=[24,24,212,40] | name=[24,80,212,40]",,升职仪式的小物（任命/新工牌/新名片），文字 DOM。
+promo.prop.cert.lv2,scene-promo,promo,fg,illus,260x180,2,520x360,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/promo.prop.cert.lv2@2x.png,event=promotion | level=L2,,"title=[24,24,212,40] | name=[24,80,212,40]",,升职仪式的小物（任命/新工牌/新名片），文字 DOM。
+review.stamp.pass,scene-promo,promo,fg,icon,140x140,2,280x280,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.stamp.pass@2x.png,eval=pass,,,,
+review.stamp.near,scene-promo,promo,fg,icon,140x140,2,280x280,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.stamp.near@2x.png,eval=near,,,,
+review.stamp.miss,scene-promo,promo,fg,icon,140x140,2,280x280,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.stamp.miss@2x.png,eval=miss,,,,没过：要温和、给出路感（不是红叉惩罚）。
+review.icon.launch,scene-promo,promo,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.icon.launch@2x.png,eval=missing_launch,,,,评估缺什么：上线次数 / 前辈认可 / 状态稳定。
+review.icon.approval,scene-promo,promo,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.icon.approval@2x.png,eval=missing_approval,,,,评估缺什么：上线次数 / 前辈认可 / 状态稳定。
+review.icon.state,scene-promo,promo,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-promo/review.icon.state@2x.png,eval=missing_state,,,,评估缺什么：上线次数 / 前辈认可 / 状态稳定。
+team.role.fe,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.fe@2x.png,,,,,岗位图标：前端
+team.role.be,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.be@2x.png,,,,,岗位图标：后端
+team.role.qa,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.qa@2x.png,,,,,岗位图标：测试
+team.role.data,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.data@2x.png,,,,,岗位图标：数据
+team.role.app,chars-team,team,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.role.app@2x.png,,,,,岗位图标：客户端
+team.card.candidate,chars-team,team,ui,frame9,150x220,2,300x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars-team/team.card.candidate@2x.png,,,"name=[10,150,130,24] | role=[10,176,130,24]",,候选人卡片底。
+ending.bg.album,meta,ending,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/meta/ending.bg.album@2x.png,,,,,「这一世」总结页。
+ending.snap.promoted,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.promoted@2x.png,ending=promoted,,,,结局类型暂定（结局设计未定稿，随设计调整）。
+ending.snap.steady,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.steady@2x.png,ending=steady,,,,结局类型暂定（结局设计未定稿，随设计调整）。
+ending.snap.tired_rest,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.tired_rest@2x.png,ending=tired_rest,,,,结局类型暂定（结局设计未定稿，随设计调整）。
+ending.snap.home_goal,meta,ending,fg,illus,300x220,2,600x440,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/ending.snap.home_goal@2x.png,ending=home_goal,,,,结局类型暂定（结局设计未定稿，随设计调整）。
+ending.bg.rebirth,meta,ending,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P2,false,todo,,,,,,转世/重新上班的过渡（新的一天开始的感觉）。
+ending.carry.namecard,meta,ending,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P2,false,todo,,carry=namecard,,,,带到下一世的东西（只有解锁：名片样式和前世记忆）。
+ending.carry.memory,meta,ending,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P2,false,todo,,carry=memory,,,,带到下一世的东西（只有解锁：名片样式和前世记忆）。
+shop.bg,meta,shop,bg,bg,390x932,2,780x1864,0.5x0.5,opaque,P1,false,placeholder,assets/placeholder/meta/shop.bg@2x.png,,,,,商店背景。价格文字来自商店 SDK（DOM）。
+shop.product.unlock_full,meta,shop,fg,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.product.unlock_full@2x.png,,,,,永久解锁（完整内容）。
+shop.product.remove_ads,meta,shop,fg,illus,150x150,2,300x300,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.product.remove_ads@2x.png,,,,,去广告。
+shop.cat.desk,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.desk@2x.png,,,,,外观商品类别图标。外观只改外貌，不改强度。
+shop.cat.card,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.card@2x.png,,,,,外观商品类别图标。外观只改外貌，不改强度。
+shop.cat.outfit,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.outfit@2x.png,,,,,外观商品类别图标。外观只改外貌，不改强度。
+shop.cat.home,meta,shop,fg,icon,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.cat.home@2x.png,,,,,外观商品类别图标。外观只改外貌，不改强度。
+shop.badge.owned,meta,shop,fg,icon,48x48,2,96x96,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/shop.badge.owned@2x.png,,,,,
+adprompt.illust.extra_run,meta,adprompt,fg,illus,300x200,2,600x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/adprompt.illust.extra_run@2x.png,,,,,「看个广告多上一次班」的提示插图；语气要温和，不诱导、不愧疚。
+daily.card.bg,meta,daily,bg,card,320x200,2,640x400,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/daily.card.bg@2x.png,,,"caption=[20,150,280,32]",,每日局数：打卡卡片（盖章表达剩余次数，不显示冷数字）。
+daily.stamp.filled,meta,daily,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/daily.stamp.filled@2x.png,,,,,
+daily.stamp.empty,meta,daily,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/meta/daily.stamp.empty@2x.png,,,,,
+daily.stamp.bonus,meta,daily,fg,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,,,,看广告得到的额外一次。
+phone.frame,ui,phone,bg,frame9,300x600,2,600x1200,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.frame@2x.png,,,"screen=[16,40,268,520]",,手机弹层外框（消息/银行/商城都在里面，内容 DOM）。【Q4】手机卡片：风格就是手机界面。
+phone.app.msg,ui,phone,ui,icon,72x72,2,144x144,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.app.msg@2x.png,,,,,
+phone.app.bank,ui,phone,ui,icon,72x72,2,144x144,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.app.bank@2x.png,,,,,
+phone.app.mall,ui,phone,ui,icon,72x72,2,144x144,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/phone.app.mall@2x.png,,,,,
+phone.bank.goal_house,ui,phone,ui,illus,300x160,2,600x320,0.5x0.5,alpha,P2,false,todo,,,,,,首付目标插图（进度条本身 DOM）。
+desk.prop.cushion.rest.e0,scene-desk,desk,L44_interact,prop,110x70,2,220x140,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.prop.cushion.rest.e0@2x.png,energy=E0,,,,【Q1】精力耗尽（E0）：抱枕被趴过、压出凹痕。与 desk.prop.cushion.rest（常态）同位置同热区，替换显示。
+desk.prop.snack.half,scene-desk,desk,L43_clutter,prop,60x50,2,120x100,0.5x0.5,alpha,P2,false,todo,,energy=E2 | stress>=S1,,,,【Q1】吃了一半的零食，生活气息；与空杯一起表达「忙了一阵」。
+desk.prop.plant.autumn,scene-desk,desk,L20_wall,prop,90x110,2,180x220,0.5x1,alpha,P2,false,todo,,season=autumn,,,,【Q10】秋季的植物（叶色偏黄）。
+desk.prop.plant.winter,scene-desk,desk,L20_wall,prop,90x110,2,180x220,0.5x1,alpha,P2,false,todo,,season=winter,,,,【Q10】冬季的植物（叶少 / 耐寒的样子）。
+ui.card.computer,ui,desk,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/ui/ui.card.computer@2x.png,tap=computer,,"content=[16,16,64,64]",,【Q4】点击该物件后从屏幕底部弹出的半透明卡片外框（九宫格）。风格要与被点物件匹配：电脑：像一个程序窗口（标题栏、窗口按钮、滚动条）。半透明，能隐约看到后面的场景；内容区在 text_rects.content。
+ui.card.folder,ui,desk,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,true,placeholder,assets/placeholder/ui/ui.card.folder@2x.png,tap=folder,,"content=[16,16,64,64]",,【Q4】点击该物件后从屏幕底部弹出的半透明卡片外框（九宫格）。风格要与被点物件匹配：文件夹 / 待办：纸张与文件夹标签的质感（像翻开的笔记本）。半透明，能隐约看到后面的场景；内容区在 text_rects.content。
+ui.card.coffee,ui,desk,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.card.coffee@2x.png,tap=coffee,,"content=[16,16,64,64]",,【Q4】点击该物件后从屏幕底部弹出的半透明卡片外框（九宫格）。风格要与被点物件匹配：咖啡杯 / 找人聊：杯垫、聊天气泡的轻松感。半透明，能隐约看到后面的场景；内容区在 text_rects.content。
+ui.card.rest,ui,desk,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.card.rest@2x.png,tap=rest,,"content=[16,16,64,64]",,【Q4】点击该物件后从屏幕底部弹出的半透明卡片外框（九宫格）。风格要与被点物件匹配：抱枕 + 毯子 / 休息：织物、软、暖。半透明，能隐约看到后面的场景；内容区在 text_rects.content。
+ui.card.calendar,ui,desk,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/ui/ui.card.calendar@2x.png,tap=calendar,,"content=[16,16,64,64]",,【Q4】点击该物件后从屏幕底部弹出的半透明卡片外框（九宫格）。风格要与被点物件匹配：桌历：日历纸页、圈出的日期、撕页边。半透明，能隐约看到后面的场景；内容区在 text_rects.content。
+ui.card.home,ui,home,ui,frame9,96x96,2,192x192,0.5x0.5,alpha,P2,false,todo,,tap=home,,"content=[16,16,64,64]",,【Q4 延伸，待确认】家里点物件弹出的卡片外框（暖、居家）；家的各物件先共用一张。
+report.prop.sticky.yellow,report,report,fg,frame9,120x120,2,240x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.sticky.yellow@2x.png,phase=report,,"body=[10,14,100,92]",,【Q12】便签（黄）：周报里一条「这周发生了什么」的短注解（文字由 DOM 叠加，见 text_rects.body）。倾斜 / 叠放由程序做，请画正放的。
+report.prop.sticky.pink,report,report,fg,frame9,120x120,2,240x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.sticky.pink@2x.png,phase=report,,"body=[10,14,100,92]",,【Q12】便签（粉）：周报里一条「这周发生了什么」的短注解（文字由 DOM 叠加，见 text_rects.body）。倾斜 / 叠放由程序做，请画正放的。
+report.prop.sticky.blue,report,report,fg,frame9,120x120,2,240x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.sticky.blue@2x.png,phase=report,,"body=[10,14,100,92]",,【Q12】便签（蓝）：周报里一条「这周发生了什么」的短注解（文字由 DOM 叠加，见 text_rects.body）。倾斜 / 叠放由程序做，请画正放的。
+report.prop.sticky.green,report,report,fg,frame9,120x120,2,240x240,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.sticky.green@2x.png,phase=report,,"body=[10,14,100,92]",,【Q12】便签（绿）：周报里一条「这周发生了什么」的短注解（文字由 DOM 叠加，见 text_rects.body）。倾斜 / 叠放由程序做，请画正放的。
+report.prop.pin,report,report,fg,prop,32x32,2,64x64,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.pin@2x.png,,,,,【Q12】图钉 / 磁铁，把便签和相纸钉在墙上。
+report.prop.tape,report,report,fg,prop,80x24,2,160x48,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/report/report.prop.tape@2x.png,,,,,【Q12】胶带，贴相纸角。
+desk.anim.plant_sway,scene-desk,desk,L20_wall,anim,90x110,2,180x220,0.5x1,alpha,P1,true,placeholder,assets/placeholder/scene-desk/desk.anim.plant_sway@2x.png,ambient,6,,,【Q13】环境小动作：植物轻晃（L1 逐帧 6 帧，循环）。「减少动态」开启时只显示第 0 帧。
+desk.anim.screen_glow,scene-desk,desk,L41_screen,anim,190x118,2,380x236,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/scene-desk/desk.anim.screen_glow@2x.png,ambient,4,,,【Q13】环境小动作：屏幕微亮（L1 逐帧 4 帧，缓慢、不闪；闪烁每秒不超过 3 次）。
+desk.anim.phone_buzz,scene-desk,desk,L44_interact,anim,78x128,2,156x256,0.5x0.5,alpha,P2,false,todo,,phone=notify,4,,,【Q13】手机收到消息时轻微震动（L1 逐帧 4 帧）。
+common.sky.anim.rain,scene-common,common,sky,anim,390x500,2,780x1000,0.5x0.5,alpha,P2,false,todo,,weather=rain,6,,,【Q13】窗外雨丝 / 窗上水珠（L1 逐帧 6 帧）。
+char.zhou.bust.rig,chars,stage,rig,rig,300x420,2,,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.rig.json,,,,,【Q7】老周 半身 rig.json：画布、槽位锚点、表情组合、皮肤 / 发色 tint 区域、avatar_crop。
+char.zhou.bust.base,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.base@2x.png,rel=zhou,,,,【Q7】老周：无五官的半身底图（身体 + 头 + 发型 + 服装画在一起，脸留空）。带你的前辈，代码评审的放行人；可靠、话不多。皮肤 / 头发区域请留 tint 蒙版（Q8）。
+char.zhou.bust.eyes.open,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.eyes.open@2x.png,,,,,【Q7】老周 的 eyes 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.eyes.half,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.eyes.half@2x.png,,,,,【Q7】老周 的 eyes 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.eyes.closed,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.eyes.closed@2x.png,,,,,【Q7】老周 的 eyes 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.brows.neutral,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.brows.neutral@2x.png,,,,,【Q7】老周 的 brows 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.brows.worried,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.brows.worried@2x.png,,,,,【Q7】老周 的 brows 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.mouth.flat,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.mouth.flat@2x.png,,,,,【Q7】老周 的 mouth 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.mouth.smile,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.zhou.bust.mouth.smile@2x.png,,,,,【Q7】老周 的 mouth 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.eyes.wide,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】老周 的 eyes 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.eyes.happy,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】老周 的 eyes 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.brows.furrowed,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】老周 的 brows 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.brows.raised,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】老周 的 brows 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.mouth.frown,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】老周 的 mouth 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.mouth.open,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】老周 的 mouth 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.mouth.smirk,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】老周 的 mouth 部件；同画布同原点，叠在 base 上。
+char.zhou.bust.base.b,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,rel=zhou,,,,【Q8】老周 的外观备选 b（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。
+char.zhou.bust.base.c,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,rel=zhou,,,,【Q8】老周 的外观备选 c（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。
+char.lin.bust.rig,chars,stage,rig,rig,300x420,2,,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.rig.json,,,,,【Q7】林总 半身 rig.json：画布、槽位锚点、表情组合、皮肤 / 发色 tint 区域、avatar_crop。
+char.lin.bust.base,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.base@2x.png,rel=lin,,,,【Q7】林总：无五官的半身底图（身体 + 头 + 发型 + 服装画在一起，脸留空）。上司；评估的人，也会在你状态不好时鼓励你。皮肤 / 头发区域请留 tint 蒙版（Q8）。
+char.lin.bust.eyes.open,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.eyes.open@2x.png,,,,,【Q7】林总 的 eyes 部件；同画布同原点，叠在 base 上。
+char.lin.bust.eyes.half,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.eyes.half@2x.png,,,,,【Q7】林总 的 eyes 部件；同画布同原点，叠在 base 上。
+char.lin.bust.eyes.closed,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.eyes.closed@2x.png,,,,,【Q7】林总 的 eyes 部件；同画布同原点，叠在 base 上。
+char.lin.bust.brows.neutral,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.brows.neutral@2x.png,,,,,【Q7】林总 的 brows 部件；同画布同原点，叠在 base 上。
+char.lin.bust.brows.worried,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.brows.worried@2x.png,,,,,【Q7】林总 的 brows 部件；同画布同原点，叠在 base 上。
+char.lin.bust.mouth.flat,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.mouth.flat@2x.png,,,,,【Q7】林总 的 mouth 部件；同画布同原点，叠在 base 上。
+char.lin.bust.mouth.smile,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.lin.bust.mouth.smile@2x.png,,,,,【Q7】林总 的 mouth 部件；同画布同原点，叠在 base 上。
+char.lin.bust.eyes.wide,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】林总 的 eyes 部件；同画布同原点，叠在 base 上。
+char.lin.bust.eyes.happy,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】林总 的 eyes 部件；同画布同原点，叠在 base 上。
+char.lin.bust.brows.furrowed,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】林总 的 brows 部件；同画布同原点，叠在 base 上。
+char.lin.bust.brows.raised,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】林总 的 brows 部件；同画布同原点，叠在 base 上。
+char.lin.bust.mouth.frown,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】林总 的 mouth 部件；同画布同原点，叠在 base 上。
+char.lin.bust.mouth.open,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】林总 的 mouth 部件；同画布同原点，叠在 base 上。
+char.lin.bust.mouth.smirk,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】林总 的 mouth 部件；同画布同原点，叠在 base 上。
+char.lin.bust.base.b,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,rel=lin,,,,【Q8】林总 的外观备选 b（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。
+char.lin.bust.base.c,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,rel=lin,,,,【Q8】林总 的外观备选 c（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。
+char.chen.bust.rig,chars,stage,rig,rig,300x420,2,,0.5x0.5,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.rig.json,,,,,【Q7】陈然 半身 rig.json：画布、槽位锚点、表情组合、皮肤 / 发色 tint 区域、avatar_crop。
+char.chen.bust.base,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.base@2x.png,rel=chen,,,,【Q7】陈然：无五官的半身底图（身体 + 头 + 发型 + 服装画在一起，脸留空）。同级同事；有帮忙也有竞争；陈然线。皮肤 / 头发区域请留 tint 蒙版（Q8）。
+char.chen.bust.eyes.open,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.eyes.open@2x.png,,,,,【Q7】陈然 的 eyes 部件；同画布同原点，叠在 base 上。
+char.chen.bust.eyes.half,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.eyes.half@2x.png,,,,,【Q7】陈然 的 eyes 部件；同画布同原点，叠在 base 上。
+char.chen.bust.eyes.closed,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.eyes.closed@2x.png,,,,,【Q7】陈然 的 eyes 部件；同画布同原点，叠在 base 上。
+char.chen.bust.brows.neutral,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.brows.neutral@2x.png,,,,,【Q7】陈然 的 brows 部件；同画布同原点，叠在 base 上。
+char.chen.bust.brows.worried,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.brows.worried@2x.png,,,,,【Q7】陈然 的 brows 部件；同画布同原点，叠在 base 上。
+char.chen.bust.mouth.flat,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.mouth.flat@2x.png,,,,,【Q7】陈然 的 mouth 部件；同画布同原点，叠在 base 上。
+char.chen.bust.mouth.smile,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P1,false,placeholder,assets/placeholder/chars/char.chen.bust.mouth.smile@2x.png,,,,,【Q7】陈然 的 mouth 部件；同画布同原点，叠在 base 上。
+char.chen.bust.eyes.wide,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】陈然 的 eyes 部件；同画布同原点，叠在 base 上。
+char.chen.bust.eyes.happy,chars,stage,C30_eyes,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】陈然 的 eyes 部件；同画布同原点，叠在 base 上。
+char.chen.bust.brows.furrowed,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】陈然 的 brows 部件；同画布同原点，叠在 base 上。
+char.chen.bust.brows.raised,chars,stage,C32_brows,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】陈然 的 brows 部件；同画布同原点，叠在 base 上。
+char.chen.bust.mouth.frown,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】陈然 的 mouth 部件；同画布同原点，叠在 base 上。
+char.chen.bust.mouth.open,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】陈然 的 mouth 部件；同画布同原点，叠在 base 上。
+char.chen.bust.mouth.smirk,chars,stage,C34_mouth,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q7】陈然 的 mouth 部件；同画布同原点，叠在 base 上。
+char.chen.bust.base.b,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,rel=chen,,,,【Q8】陈然 的外观备选 b（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。
+char.chen.bust.base.c,chars,stage,C10_base,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,rel=chen,,,,【Q8】陈然 的外观备选 c（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。
+char.pc.bust.hair.braids,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q8】发型：辫子。头发颜色由程序 tint，请画成可染色的中性色阶。
+char.pc.bust.hair.waves,chars,chars,C50_hair,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q8】发型：微卷长发。头发颜色由程序 tint，请画成可染色的中性色阶。
+char.pc.bust.body.b2,chars,chars,C10_body,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q8】主角身体底模：体型 2（较宽 / 较壮）。默认 base 为体型 1。体型会影响服装，见待协调项 (c)。
+char.pc.bust.body.b3,chars,chars,C10_body,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q8】主角身体底模：体型 3（较瘦 / 较小）。默认 base 为体型 1。体型会影响服装，见待协调项 (c)。
+char.pc.bust.body.lean,chars,chars,C10_body,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5】主角半身姿势「前倾（倾听 / 凑近看屏幕）」的身体底模。默认姿势 stand = body.base。头部由 rig 的姿势偏移平移，不重画。
+char.pc.bust.body.handup,chars,chars,C10_body,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5】主角半身姿势「抬手（打招呼 / 解释）」的身体底模。默认姿势 stand = body.base。头部由 rig 的姿势偏移平移，不重画。
+char.pc.bust.outfit.work_summer,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5/Q10】夏季工作服，姿势 stand。季节通过衣着体现。
+char.pc.bust.outfit.work_summer.lean,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5/Q10】夏季工作服，姿势 lean。季节通过衣着体现。
+char.pc.bust.outfit.work_summer.handup,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5/Q10】夏季工作服，姿势 handup。季节通过衣着体现。
+char.pc.bust.outfit.work_winter,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5/Q10】冬季工作服（外套 / 毛衣），姿势 stand。季节通过衣着体现。
+char.pc.bust.outfit.work_winter.lean,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5/Q10】冬季工作服（外套 / 毛衣），姿势 lean。季节通过衣着体现。
+char.pc.bust.outfit.work_winter.handup,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5/Q10】冬季工作服（外套 / 毛衣），姿势 handup。季节通过衣着体现。
+char.pc.bust.outfit.work.lean,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5】工作服，姿势 lean（服装 × 姿势全部画）。
+char.pc.bust.outfit.work.handup,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5】工作服，姿势 handup（服装 × 姿势全部画）。
+char.pc.bust.outfit.casual.lean,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5】居家 / 休闲服，姿势 lean（服装 × 姿势全部画）。
+char.pc.bust.outfit.casual.handup,chars,chars,C40_outfit,char_part,300x420,2,600x840,0.5x1,alpha,P2,false,todo,,,,,,【Q5】居家 / 休闲服，姿势 handup（服装 × 姿势全部画）。
+create.mbti.ei,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,,,,MBTI 维度图标（E / I 两端用同一张图的两种状态；字母由 DOM 标）。v0.2：8 个字母图标合并为 4 个维度图标。
+create.mbti.sn,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,,,,MBTI 维度图标（S / N 两端用同一张图的两种状态；字母由 DOM 标）。v0.2：8 个字母图标合并为 4 个维度图标。
+create.mbti.tf,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,,,,MBTI 维度图标（T / F 两端用同一张图的两种状态；字母由 DOM 标）。v0.2：8 个字母图标合并为 4 个维度图标。
+create.mbti.jp,scene-create,create,ui,icon,64x64,2,128x128,0.5x0.5,alpha,P2,false,todo,,,,,,MBTI 维度图标（J / P 两端用同一张图的两种状态；字母由 DOM 标）。v0.2：8 个字母图标合并为 4 个维度图标。
