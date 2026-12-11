@@ -1,6 +1,8 @@
 # 再上一次班 · One More Career（测试版）
 
-一个关于「打工人一周一周过日子」的小游戏原型。试玩地址：<https://loong-designs.github.io/one-more-career/>
+一个关于「打工人一周一周过日子」的小游戏原型。试玩地址：<https://loong-designs.github.io/one-more-career-prototype/>
+
+> **这是测试版（原型）仓库**：`Loong-Designs/one-more-career-prototype`，试玩地址见上。原仓库 `Loong-Designs/one-more-career` 留给之后的完整版使用；旧地址 <https://loong-designs.github.io/one-more-career/> 暂时仍可打开，但以后的测试版更新只发在这里。
 
 - 纯静态网页：浏览器原生 ES modules，**无框架、无构建步骤**，iPhone Safari 可直接玩。
 - 规则唯一来源是 `src/engine/sim.js`（确定性，固定种子可复现）；批量模拟也在 Node 里跑同一份引擎。
@@ -79,7 +81,7 @@ node tools/serve.mjs 8080        # 打开 http://127.0.0.1:8080/
 npm test                         # = bash tests/run_all.sh：金样 + 冒烟 + 界面对拍（需要 google-chrome）
 node tests/golden.test.mjs       # 只跑引擎金样（约 1 秒）
 node tests/rules.test.mjs        # 规则小测
-bash tools/smoke.sh 7            # 单局冒烟；线上：bash tools/smoke.sh 7 "" https://loong-designs.github.io/one-more-career/
+bash tools/smoke.sh 7            # 单局冒烟；线上：bash tools/smoke.sh 7 "" https://loong-designs.github.io/one-more-career-prototype/
 bash tools/ui_vs_engine.sh 1 30  # 种子 1..30 的界面结果必须与引擎一致
 ```
 
