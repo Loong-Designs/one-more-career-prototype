@@ -1,9 +1,9 @@
 /* 反馈发送：把问卷摘要 + 日志 JSON 经 Web3Forms 发给开发者。页面和仓库里都不写收件邮箱；
  * Access Key 在 index.html 的 WEB3FORMS_KEY（Web3Forms 的 key 本来就设计成可以放在前端）。
  * ?mocksend=ok|fail 只模拟结果，不真发。 */
-import { VERSION, VERSION_SHORT } from "../version.js?v=0.9.3";
-import T from "../content/text_zh.js?v=0.9.3";
-import { fmt, esc, btn, p } from "../ui/util.js?v=0.9.3";
+import { VERSION, VERSION_SHORT } from "../version.js?v=0.10.0";
+import T from "../content/text_zh.js?v=0.10.0";
+import { fmt, esc, btn, p } from "../ui/util.js?v=0.10.0";
 
 /** ctx: { G (getter), T (getter, 当前语言包), lang(), Q, exportText(), uiLog(), save(), render(), flash(msg) }
  * 邮件标题和摘要固定用中文（收件筛选按标题），界面按当前语言。 */
@@ -17,7 +17,8 @@ export function createFeedback(ctx) {
     return String(k).trim();
   }
   function keyConfigured() { var k = feedbackKey(); return !!(k && k !== WEB3_PLACEHOLDER); }
-  function testerId() { var m = ctx.G.log.meta || {}; return m.tester || ("种子" + m.seed); }
+  // 0.10.0：有 ?t=名字 时，标题里写「名字·种子N」；没有就照旧「种子N」
+  function testerId() { var m = ctx.G.log.meta || {}; return m.tester ? m.tester + "·种子" + m.seed : ("种子" + m.seed); }
   function endingKey() { return (ctx.G.sim && ctx.G.sim.ended) || (ctx.G.log.end && ctx.G.log.end.ended) || "未结束"; }
   function endingLabel() { var e = endingKey(); return (T.endReason && T.endReason[e]) || String(e); }
   function weeksReached() { return (ctx.G.log.weeks && ctx.G.log.weeks.length) || (ctx.G.sim ? ctx.G.sim.w : 0); }
@@ -28,6 +29,10 @@ export function createFeedback(ctx) {
     var sv = ctx.G.log.survey || {}, i, m0 = ctx.G.log.meta || {};
     lines.splice(6, 0, "语言：" + (ctx.lang ? ctx.lang() : "zh") + "　开局：" + JSON.stringify({ major: m0.major, company: m0.company, mbti: m0.mbti, fails: m0.resume_fails }));
     if (curNote()) lines.splice(7, 0, "玩家留言：" + curNote());
+    // 0.10.0：结局页短问卷 + 月报快评
+    var qf = sv.quick_fun, qc = sv.quick_change, qa = sv.quick_again, AG = { "1": "想", "2": "说不好", "3": "不想了" };
+    if (qf || qc || qa) lines.push("短问卷：好玩 " + (qf || "（未填）") + "/5　还想再玩：" + (AG[qa] || "（未填）") + "　最想改：" + (qc && String(qc).trim() ? String(qc).trim() : "（未填）"));
+    (ctx.G.log.month_ratings || []).forEach(function (r) { lines.push("月报快评 第" + r.m + "月：" + (r.score ? r.score + "/5" : "—") + (r.note ? "　" + r.note : "")); });
     ((ctx.T.survey && ctx.T.survey.q) || []).forEach(function (q) { var v = sv[q.id]; lines.push(q.id + "：" + (v != null && String(v).trim() !== "" ? String(v) : "（未填）")); });
     return lines.join("\n");
   }
@@ -70,7 +75,7 @@ export function createFeedback(ctx) {
     payload = bodyOf(trimLogForMail(full), "trimmed");
     if (JSON.stringify(payload).length <= WEB3_MAX) return payload;
     payload = bodyOf({
-      meta: full.meta, survey: full.survey, end: full.end, player_notes: full.player_notes, ui: trimLogForMail(full).ui,
+      meta: full.meta, survey: full.survey, end: full.end, player_notes: full.player_notes, month_ratings: full.month_ratings, ui: trimLogForMail(full).ui,
       weeks_n: (full.weeks || []).length,
       weeks: (full.weeks || []).map(function (w) { return { w: w.w, actions: (w.actions || []).map(function (a) { return a.a; }), weekend: w.weekend, hidden_end: w.hidden_end, report: w.report }; }),
       _trimmed: "日志仍超限，只保留问卷、结局、每周行动摘要与期末快照。"
@@ -168,6 +173,7 @@ export function createFeedback(ctx) {
       if (ok) {
         ctx.G.sendState = "sent"; ctx.G.sendNote = ""; if (note) ctx.G.noteDraft = "";
         recordSend({ ok: true, via: mock ? "mock" : "web3forms", trimmed: payload.log_trimmed, bytes: payload.log_bytes });
+        if (ctx.onSent) try { ctx.onSent(); } catch (e2) {}
       } else {
         ctx.G.sendState = "failed";
         ctx.G.sendNote = L("发送没成功", "Sending failed") + (x.j && x.j.message ? " (" + x.j.message + ")" : "") + L("。请用下面的方式把日志发出去。", ". Please send the log another way below.");

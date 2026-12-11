@@ -9,7 +9,7 @@ function optValue(s, o, mode) {
   var wE = s.E < 50 ? 2.0 : 1.0, wS = s.S >= 45 ? 2.2 : 1.2, P = s.P, tot = 0.0;
   parts.forEach(function (pf) {
     var pw = pf[0], f = pf[1];
-    var g = 4 * (f.Pr || 0) + 3 * (f.C || 0) + 0.8 * (f.prog || 0) + (s.M < msc(s, 80) ? 1.0 : 0.3) * (f.M || 0);
+    var g = 4 * (f.Pr || 0) + 3 * (f.C || 0) + 0.8 * (f.prog || 0) + (s.M < msc(s, 80) ? 1.0 : 0.3) * (f.M || 0) + (s.morale !== null ? 0.6 : 0) * (f.mo || 0);
     NPCS.forEach(function (n) { g += (s.r[n] < P.gate_need ? 4 : 1.5) * (f[n] || 0); });
     var c = wE * (f.E || 0) - wS * (f.S || 0) - 12 * (f.ap || 0);
     tot += pw * (mode === "growth" ? g : mode === "cost" ? c : g + c);
@@ -33,9 +33,11 @@ Base.prototype.hire_choice = function (s, cands) {
   return cands.map(function (c, i) { return { id: c.id, v: c.mo + 3 * c.out, i: i }; })
     .sort(function (a, b) { return b.v - a.v || a.i - b.i; }).slice(0, 2).map(function (x) { return x.id; });
 };
+// v1.8：推进迭代的做法。默认稳妥；pm 固定某一种（模拟对照用）
+Base.prototype.proj_mode = function () { return "safe"; };
 Base.prototype.disturb_choice = function (s) { return (s.E >= 50 && s.S < 50 && s.ap_left >= 1) ? "take" : "pass"; };
 
-function Balanced(o) { o = o || {}; this.rest_pay = o.rest_pay; this.ot = !!o.ot; this.keep = o.keep === undefined ? 1500 : o.keep; this.shop_keep = o.shop_keep === undefined ? 2000 : o.shop_keep; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }
+function Balanced(o) { o = o || {}; this.pm = o.pm || null; this.rest_pay = o.rest_pay; this.ot = !!o.ot; this.keep = o.keep === undefined ? 1500 : o.keep; this.shop_keep = o.shop_keep === undefined ? 2000 : o.shop_keep; this.rest_E = 40; this.rest_S = 62; this.housing_reserve = o.housing_reserve === undefined ? 80 : o.housing_reserve; }
 Balanced.prototype = Object.create(Base.prototype);
 Balanced.prototype.rent_choice = function (s) { return (s.E >= 45 && s.S < 50) ? "haggle" : "accept"; };
 Balanced.prototype.wants_overtime = function (s) { return this.ot && s.E >= 55 && s.S < 50 && (s.focus === "冲刺周" || s.focus === "评审周"); };
@@ -60,6 +62,14 @@ Balanced.prototype.choose = function (s) {
   return "project";
 };
 
+// v1.8：均衡策略看状态挑做法：累了 / 紧了就稳妥或找人帮；状态好就冒进；有人关系足够（帮了以后还够放行）就找人帮
+Balanced.prototype.proj_mode = function (s) {
+  if (this.pm) return this.pm;
+  var h = s.helper(), P = s.P, okH = h && s.r[h] - P.pm.help.rel >= P.gate_need;   // 帮完以后关系还够放行 / 认可，才去欠这个人情
+  if (s.S >= 45 || s.E < 45) return okH ? "help" : "safe";
+  if (s.E >= 55 && s.S < 40) return "bold";
+  return okH ? "help" : "safe";
+};
 // v1.4：花钱选项。keep = 花完后至少还留多少钱（留着攒首付）；shop_keep 同理，用于买持久物品。
 Balanced.prototype.can_spend = function (s, k, keep) { var o = s.weekend_opt(k); return !!o && s.M >= -(o.M || 0) + keep; };
 Balanced.prototype.weekend_choice = function (s) {
@@ -85,6 +95,7 @@ Veteran.prototype = Object.create(Balanced.prototype);
 function Rookie() { this.rest_E = 28; this.rest_S = 64; }
 Rookie.prototype = Object.create(Base.prototype);
 Rookie.prototype.dmode = "cost";
+Rookie.prototype.proj_mode = function (s) { return s.E >= 60 ? "bold" : "safe"; };   // 新手：精力足就冲，不看压力
 Rookie.prototype.choose = function (s) {
   var P = s.P;
   if (s.sick) return s.M >= P.treat_cost ? "treat" : "rest";
@@ -104,6 +115,7 @@ RandomP.prototype.shop_choice = function (s) { if (s.rng.random() > 0.15) return
 RandomP.prototype.weekend_choice = function (s) { if (!s.g("v14", false)) return Base.prototype.weekend_choice.call(this, s); var k = s.weekend_keys().filter(function (x) { var o = s.weekend_opt(x); return !(o.M < 0 && s.M < -o.M); }); return s.rng.choice(k); };
 RandomP.prototype.rent_choice = function (s) { return s.rng.choice(["accept", "haggle"]); };
 RandomP.prototype.expense_choice = function (s) { return s.rng.choice(["pay", "skip"]); };
+RandomP.prototype.proj_mode = function (s) { return s.rng.choice(["safe", "bold", "help"]); };
 RandomP.prototype.choose = function (s) {
   var opts = ["project", "event", "interact:" + s.rng.choice(NPCS), "rest"];
   if (s.level === 2) opts.push("manage");
@@ -113,6 +125,7 @@ RandomP.prototype.choose = function (s) {
 function ProjectFirst(o) { o = o || {}; this.ot = !!o.ot; this.rest_E = 20; this.rest_S = 75; }
 ProjectFirst.prototype = Object.create(Base.prototype);
 ProjectFirst.prototype.dmode = "cost";
+ProjectFirst.prototype.proj_mode = function (s) { return s.S >= 60 ? "safe" : "bold"; };
 ProjectFirst.prototype.wants_overtime = function (s) { return this.ot && s.E >= 45; };
 ProjectFirst.prototype.choose = function (s) {
   var P = s.P;
@@ -127,6 +140,7 @@ ProjectFirst.prototype.choose = function (s) {
 
 function Noisy(eps, ot) { this.inner = new Balanced({ ot: ot }); this.eps = eps; }
 Noisy.prototype = Object.create(Base.prototype);
+Noisy.prototype.proj_mode = function (s) { return this.inner.proj_mode(s); };
 Noisy.prototype.wants_overtime = function (s) { return this.inner.wants_overtime(s); };
 Noisy.prototype.rent_choice = function (s, ev) { return this.inner.rent_choice(s, ev); };
 Noisy.prototype.shop_choice = function (s) { return this.inner.shop_choice(s); };

@@ -1,8 +1,9 @@
 /* 数值参数（规则 v1.6）。原由 Python 模拟器导出，0.8 起这里就是唯一来源，直接改这里。
  * 金额已是真实金额（×10 后）。D1 = 默认（轻度动态难度）；D2 = 动态难度更强；off = 关闭动态难度（对照用）。
  * 改完跑 tests/run_all.sh；数值有意改变时更新 tests/golden_v15.json（见 README）。 */
-import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.9.3";
-import { CANDIDATES } from "./profile.js?v=0.9.3";
+import { EV_POOL, JOY_POOL, STORY_POOL } from "./events.js?v=0.10.0";
+import { CANDIDATES } from "./profile.js?v=0.10.0";
+import { EV_TIER, EV_RETIRE, REQ_TIER, DL_TIER } from "./events_v18.js?v=0.10.0";
 
 const BASE = {
   name: "v1.6-D1",
@@ -152,7 +153,7 @@ const BASE = {
     }
   },
   v11: true,
-  requester: {
+  requester: Object.assign({
     "ui_bug": "zhou",
     "tracking": "lin",
     "api_q": "chen",
@@ -171,9 +172,9 @@ const BASE = {
     "norms": "lin",
     "mentor": "zhou",
     "hack": "chen"
-  },
+  }, REQ_TIER),
   soft_leave_rel: 3,
-  deadline_ids: ["ui_bug","ops_data","pipeline","slow"],
+  deadline_ids: ["ui_bug","ops_data","pipeline","slow"].concat(DL_TIER),
   exp_cd: 5,
   linger_weeks: 1,
   opp_linger: 0,
@@ -271,16 +272,30 @@ const BASE = {
   new_events_lv: [[1, 2], [2, 3], [2, 3]],   // 职级越高，新事越多（旧：[1,2]）
   proj_lv: [1, 1.2, 0.95],         // 推进速度按职级：独立级有经验，快一点；小组长要带人、自己写得慢一点（旧：1 不变）
   morale_decay_v16: 10,            // 小组长试岗期士气掉得更快（旧：8）
+  // ---------- v1.8（0.10.0）：推进迭代三种做法 / 事件按职级分开 / 前两周不掉关系 ----------
+  v18: true,
+  pm: {
+    safe: { g: 0.95, S: -2 },                                  // 稳妥：进度少一点，压力小，没风险
+    bold: { g: 1.3, cap: 1.1, E: 3, S: 5, Pr: 1, risk: 0.3, bad_prog: 10, bad_S: 3 },   // 冒进：进度多、学得多，更累更紧，三成概率出岔子返工
+    help: { g: 1.15, E: -4, S: -2, rel: 1 },                    // 找人帮忙：省力、稳当，欠个人情（帮忙的人关系 −1），每周一次
+    help_need: 3                                                // 老周或陈然的关系至少到这一档才愿意帮（内部值，界面只说「谁愿意帮你」）
+  },
+  grace_norel_w: 2,      // 第 1–2 周没处理的事不掉关系
+  sr_after: 4,           // 独立满 4 周后算「高级」档事件
+  ev_tier: EV_TIER,      // 各职级专属事件
+  ev_retire: EV_RETIRE,  // 基础事件最多出现到哪一档（0 初级 / 1 独立 / 2 高级 / 3 小组长）
   ev_pool: EV_POOL,
   joy_pool: JOY_POOL,
   story_pool: STORY_POOL,
 };
 
 // v1.5 旧规则（对照用）：把 v1.6 新增 / 修改的参数改回旧值
-const V15 = Object.assign({}, BASE, { name: "v1.5-compat", v16: false, v17: false, rest_E: 25, rest_S: 12, pay: [1100, 1500, 2000], expense_lv: null, new_events_lv: null, proj_lv: null,
+const V15 = Object.assign({}, BASE, { name: "v1.5-compat", v16: false, v17: false, v18: false, rest_E: 25, rest_S: 12, pay: [1100, 1500, 2000], expense_lv: null, new_events_lv: null, proj_lv: null,
   eval2: { "min_stage_weeks": 4, "every": 1, "proj": 2, "recog": 2, "P": 45, "C": 40, "S": 75 } });
 // v1.6（0.9.2）旧规则：只把 v1.7 改的东西改回去（免费休息 +25/−12；推进被卡住时策略仍会选它）
-export const V16_OVERRIDE = { v17: false, rest_E: 25, rest_S: 12 };
+// v1.7（0.9.3）旧规则：v1.8 的改动全部挂在 v18 开关上
+export const V17_OVERRIDE = { v18: false };
+export const V16_OVERRIDE = Object.assign({ v17: false, rest_E: 25, rest_S: 12 }, V17_OVERRIDE);
 export const V15_OVERRIDE = Object.assign({ v16: false, pay: [1100, 1500, 2000], expense_lv: null, new_events_lv: null, proj_lv: null,
   eval2: V15.eval2 }, V16_OVERRIDE);
 export const PARAMS = {

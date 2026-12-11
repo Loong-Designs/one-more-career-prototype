@@ -45,6 +45,7 @@ function Sim(P, policy, opts) {
   this.tf = (P.tal_fx || {})[this.talent] || {};
   this.dmap = {}; this.bag = { routine: [], opp: [] };
   var self0 = this; ["routine", "opp"].forEach(function (k) { P.ev_pool[k].forEach(function (e) { self0.dmap[e.id] = e; }); });
+  (P.ev_tier || []).forEach(function (e) { self0.dmap[e.id] = e; });   // v1.8：按职级分开的事件（不消耗随机数）
   this.obs_start = P.obs_start; this.obs_len = P.obs_len;
   this.E = P.e_start; this.S = P.s_start; this.Pr = P.p_start; this.C = P.c_start; this.M = P.m_start;
   this.r = { zhou: 0, lin: 0, chen: 0 };
@@ -80,6 +81,8 @@ function Sim(P, policy, opts) {
   this.weekend_pending = false;
   Object.assign(this.log, { joy: 0, story: 0, left_dl: 0, left_soft: 0, weekend: {}, dedup: 0 });
   this._eid = 0;            // [展示] 事件编号（不消耗随机数）
+  // v1.8：推进迭代三种做法的次数；按职级分开的事件袋子
+  this.pm_n = { safe: 0, bold: 0, help: 0 }; this.pm_bad = 0; this.help_wk = -1; this.bag18 = null;
 }
 var S_ = Sim.prototype;
 S_.g = function (k, d) { return this.P[k] === undefined ? d : this.P[k]; };
@@ -118,7 +121,7 @@ S_._dim = function (a) {
 S_.act = function (a) {
   var P = this.P, kind = a.split(":")[0];
   var d = this._dim(kind !== "rest+" ? kind : "rest"), m = d[0], xs = d[1];
-  if (kind === "project") this.do_project(m, xs);
+  if (kind === "project") this.do_project(m, xs, a.split(":")[1]);
   else if (kind === "event") this.do_event(m, xs);
   else if (kind === "interact") this.do_interact(a.split(":")[1], m, xs);
   else if (kind === "manage") {
@@ -162,6 +165,7 @@ S_.topic = function (n, k, x) {
 };
 S_.requester_of = function (ev) { return ev.kind === "disturb" ? ev.who : ((this.P.requester || {})[ev.did] || null); };
 S_.in_grace = function () { return this.v16() && this.w <= this.P.grace_w; };
+S_.no_rel_loss = function () { return this.v18() && this.w <= this.P.grace_norel_w; };   // v1.8：第 1–2 周没处理的事不掉关系（同页还写着适应期）
 // 林总的鼓励：前期（初级、第 2–10 周）状态或进度出了问题时，给一句具体的建议，并带一点实际的帮助。最多两次，不用随机数。
 S_.check_encourage = function () {
   var P = this.P, w = this.w;
@@ -185,7 +189,58 @@ S_.check_encourage = function () {
   this.note("encourage", { tip: tip });
 };
 
-S_.do_project = function (m, xs) {
+// ---------- v1.8：推进迭代三种做法 ----------
+// 稳妥：进度少一点、压力小、没风险；冒进：进度多、更累更紧，有一定概率出岔子（返工）；找人帮忙：要有人愿意帮（关系够），进度稳、更省力，但欠个人情（关系 −1），每周最多一次。
+S_.v18 = function () { return this.P.v18 === true; };
+S_.helper = function () {
+  if (!this.v18() || this.help_wk === this.w) return null;
+  var need = this.P.pm.help_need, best = null, self = this;
+  ["zhou", "chen"].forEach(function (n) { if (self.r[n] >= need && (!best || self.r[n] > self.r[best])) best = n; });
+  return best;
+};
+S_.do_project = function (m, xs, mode) {
+  if (this.v18()) return this.do_project18(m, xs, mode);
+  return this.do_project17(m, xs);
+};
+S_.do_project18 = function (m, xs, mode) {
+  var P = this.P, PM = P.pm, e = this.eff();
+  if (mode !== "bold" && mode !== "help") mode = "safe";
+  var helper = mode === "help" ? this.helper() : null;
+  if (mode === "help" && !helper) mode = "safe";
+  var o = PM[mode];
+  var mult = this.proj_mult();
+  var tf = this.tf, tm = tf.pm === undefined ? 1.0 : tf.pm;
+  if (this.focus !== "冲刺周" && tf.pm_nonsprint !== undefined) tm *= tf.pm_nonsprint;
+  var lvm = P.proj_lv ? P.proj_lv[this.level] : 1;
+  var gain = P.proj_gain * lvm * e * mult * m * tm * o.g;
+  var cap = (P.cap_base + P.cap_c * this.C) * mult * this.dd_cap_mult * (o.cap || 1);
+  gain = Math.max(0.0, Math.min(gain, cap - this.gain_this_week));
+  this.gain_this_week += gain;
+  this.pm_n[mode] += 1;
+  var bad = false;
+  if (mode === "bold") bad = this.rng.random() < Math.max(0.05, o.risk - (tf.risk || 0));
+  var c0 = this.completed;
+  this.add_progress(gain);
+  if (bad && this.completed > c0) bad = false;   // 这一下正好上线了，就不算出岔子
+  this.Pr = Math.min(100, this.Pr + P.proj_P + (o.Pr || 0));
+  this.E -= P.proj_E - (this.talent === "结果导向" ? 2 : 0) + this.sfx("proj_E") + (o.E || 0);
+  this.S += P.proj_S + xs + (this.tf.pS || 0) + (o.S || 0);
+  if (helper) {
+    this.help_wk = this.w;
+    this.r[helper] = Math.max(-10, this.r[helper] - o.rel);
+    this.note("pm_help", { who: helper });
+  }
+  if (bad) {   // 冒进出岔子：返工一截，心里更紧
+    this.pm_bad += 1;
+    this.progress = Math.max(0.0, this.progress - o.bad_prog);
+    if (this.progress < 49) this.g1 = false;
+    if (this.progress < 99) this.g2 = false;
+    this.S += o.bad_S;
+    this.note("pm_bad");
+  }
+  this.last_pm = { mode: mode, bad: bad, who: helper };
+};
+S_.do_project17 = function (m, xs) {
   var P = this.P, e = this.eff();
   var mult = this.focus === "冲刺周" ? P.sprint_mult : 1.0;
   var tf = this.tf, tm = tf.pm === undefined ? 1.0 : tf.pm;
@@ -300,7 +355,39 @@ S_.do_event = function (m, xs) {
 };
 
 // ---------- 日常事件选项（v0.9） ----------
+// v1.8：事件按职级分开。tier：0 初级 / 1 刚独立 / 2 高级（独立满 sr_after 周）/ 3 小组长。
+// 基础事件按 ev_retire 逐步退出（职级高了就不再抽到），每档有自己的专属事件。档位变了，袋子按新档重装（不消耗随机数）。
+S_.tier = function () {
+  if (this.level >= 2) return 3;
+  if (this.level === 1) return (this.w - this.level_week[1] >= this.P.sr_after) ? 2 : 1;
+  return 0;
+};
+S_.pool18 = function (k, t) {
+  var P = this.P, ret = P.ev_retire || {}, out = [];
+  P.ev_pool[k].forEach(function (e) { if ((ret[e.id] === undefined ? 3 : ret[e.id]) >= t) out.push(e.id); });
+  (P.ev_tier || []).forEach(function (e) { if (e.kind === k && e.tier[0] <= t && t <= e.tier[1]) out.push(e.id); });
+  return out;
+};
+S_.mk_generic18 = function (opp) {
+  var ev = { kind: "generic", worsened: false, opp: opp, born: this.w };
+  var k = opp ? "opp" : "routine", t = this.tier(), self = this;
+  if (!this.bag18 || this.bag18.t !== t) {
+    var keep = this.bag18 ? this.bag18 : { routine: [], opp: [] }, nb = { t: t };
+    var t0 = this.bag18 ? this.bag18.t : -1;
+    // 换档：旧袋里仍可用的留下，同时立刻放进新解锁的这一档专属事件（升职后马上能遇到新的一批）
+    ["routine", "opp"].forEach(function (kk) {
+      var pool = self.pool18(kk, t), fresh = (self.P.ev_tier || []).filter(function (e) { return e.kind === kk && e.tier[0] > t0 && e.tier[0] <= t && t <= e.tier[1]; }).map(function (e) { return e.id; });
+      nb[kk] = keep[kk].filter(function (id) { return pool.indexOf(id) >= 0 && fresh.indexOf(id) < 0; }).concat(t0 < 0 ? [] : fresh);
+    });
+    this.bag18 = nb;
+  }
+  if (!this.bag18[k].length) this.bag18[k] = this.pool18(k, t);
+  var did = this.rng.choice(this.bag18[k]); this.bag18[k].splice(this.bag18[k].indexOf(did), 1); ev.did = did;
+  ev.id = ++this._eid;
+  this.queue.push(ev); return ev;
+};
 S_.mk_generic = function (opp) {
+  if (this.v18()) return this.mk_generic18(opp);
   var ev = { kind: "generic", worsened: false, opp: opp, born: this.w };
   var k = opp ? "opp" : "routine";
   if (!this.bag[k].length) this.bag[k] = this.P.ev_pool[k].map(function (e) { return e.id; });
@@ -336,6 +423,7 @@ S_.apply_fx = function (fx) {
   }
   for (var i = 0; i < 3; i++) { var n = NPCS[i]; if (fx[n]) this.r[n] = Math.max(-10, Math.min(10, this.r[n] + fx[n])); }
   if (fx.ap) this.ap_left = Math.max(0, this.ap_left - fx.ap);
+  if (fx.mo && this.morale !== null) this.morale = clamp(this.morale + fx.mo, 0, 100);   // v1.8：小组长事件影响组里士气
 };
 S_.do_daily = function (ev) {
   var ch = this.policy.daily_choice(this, ev), av = this.avail_opts(ev);
@@ -431,6 +519,16 @@ S_.run = function () {
   if (this.ended === null) this.ended = "window_end";
   return this;
 };
+// v1.8：下周是不是评估周（给界面提前一周提醒用；不消耗随机数）。返回 { e, to } 或 null；观察期返回 { obs: true }
+S_.eval_next = function () {
+  var w = this.w + 1, P = this.P;
+  if (this.ended || (this.level < 2 && w > this.g("a3_cutoff", 16))) return null;   // 已经结束 / 下周已过截止，不再提醒
+  if (this.obs_active) return this.obs_end === w ? { obs: true } : null;
+  if (w < this.eval_block_until) return null;
+  if (this.level === 0) { var e = P.eval1; return (w >= e.start && (w - e.start) % e.every === 0) ? { e: e, to: 1 } : null; }
+  if (this.level === 1) { var e2 = P.eval2; return (w >= this.level_week[1] + e2.min_stage_weeks && (w - this.level_week[1]) % e2.every === 0) ? { e: e2, to: 2 } : null; }
+  return null;
+};
 S_.check_end = function () {
   var w = this.w;
   if (this.level === 2 && w >= this.level_week[2] + 4) { this.ended = "trial_done"; return true; }
@@ -472,6 +570,11 @@ S_.pick_action = function (policy) {
       if (this.queue.length && this.cnt("event") < 2) return "event";
       return "rest";
     }
+  }
+  if (a === "project" && this.v18()) {   // v1.8：策略再挑做法（稳妥 / 冒进 / 找人帮忙）
+    var md = policy.proj_mode ? policy.proj_mode(this) : "safe";
+    if (md === "help" && !this.helper()) md = "safe";
+    return "project:" + md;
   }
   return a;
 };
@@ -582,6 +685,7 @@ S_._apply_leave = function (ev, penalty) {
       this.log.left_dl += 1;
       var pen = this.g("dl_leave_rel", 2);
       if (this.in_grace()) pen = Math.min(pen, P.grace_leave_rel);
+      if (this.no_rel_loss()) pen = 0;
       if (pen) this.r[who] = Math.max(-10, this.r[who] - pen);
       this.topic(who, "friction", ev.did);
     }
@@ -590,7 +694,7 @@ S_._apply_leave = function (ev, penalty) {
     var n2 = null;
     if (ev.kind === "generic" && ev.did && P.soft_leave_rel && (ev.opp || !P.soft_leave_opp_only)) {
       n2 = (P.requester || {})[ev.did] || "lin";
-      if (penalty) { this.r[n2] = Math.max(-10, this.r[n2] - (this.in_grace() ? Math.min(P.soft_leave_rel, P.grace_leave_rel) : P.soft_leave_rel)); this.topic(n2, "friction", ev.did); }
+      if (penalty) { this.r[n2] = Math.max(-10, this.r[n2] - (this.no_rel_loss() ? 0 : this.in_grace() ? Math.min(P.soft_leave_rel, P.grace_leave_rel) : P.soft_leave_rel)); this.topic(n2, "friction", ev.did); }
     }
     if (penalty) this.log.left_soft += 1;
     if (penalty && ev.team) this.S += this.g("team_leave_S", 0);   // v1.3：组里的状况没人管，最后落到你头上
@@ -923,6 +1027,7 @@ Sim.restore = function (P, policy, d) {
   Object.assign(s, JSON.parse(JSON.stringify(d)));
   s.P = P; s.policy = policy; s.rng = new Mulberry(0); s.rng.a = d._rngA; delete s._rngA;
   s.dmap = {}; ["routine", "opp"].forEach(function (k) { P.ev_pool[k].forEach(function (e) { s.dmap[e.id] = e; }); });
+  (P.ev_tier || []).forEach(function (e) { s.dmap[e.id] = e; });
   var byId = {}; s.queue.forEach(function (e) { byId[e.id] = e; });
   s.notes.forEach(function (n) { if (n.ev && byId[n.ev.id]) n.ev = byId[n.ev.id]; });   // 叙事节点里引用的事件 → 指回同一个对象
   return s;

@@ -3,20 +3,23 @@
  *   ?autoplay=1 自动试玩（按「均衡」策略点真实按钮，冒烟测试用；&autopol=random|projfirst 换策略）
  *   ?stopat=N 自动试玩停在第 N 周周报  ?stopweek=N 停在第 N 周开头（&stopmodal=event|interact|personal）  ?speed=ms
  *   ?mocksend=ok|fail 反馈发送自测（不真发）  ?guide=0|1 */
-import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.9.3";
-import * as Eng from "../engine/sim.js?v=0.9.3";
-import * as Po from "../engine/policies.js?v=0.9.3";
-import { PARAMS } from "../content/params.js?v=0.9.3";
-import TZ from "../content/text_zh.js?v=0.9.3";
-import TE from "../content/text_en.js?v=0.9.3";
-import TX from "../content/text_v09.js?v=0.9.3";
-import T16 from "../content/text_v16.js?v=0.9.3";
-import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.9.3";
-import * as Scene from "./scene_svg.js?v=0.9.3";
-import * as Detail from "./detail.js?v=0.9.3";
-import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.9.3";
-import * as Store from "../state/storage.js?v=0.9.3";
-import { createFeedback } from "../telemetry/feedback.js?v=0.9.3";
+import { VERSION, VERSION_SHORT, RULES } from "../version.js?v=0.10.0";
+import * as Eng from "../engine/sim.js?v=0.10.0";
+import * as Po from "../engine/policies.js?v=0.10.0";
+import { PARAMS } from "../content/params.js?v=0.10.0";
+import TZ from "../content/text_zh.js?v=0.10.0";
+import TE from "../content/text_en.js?v=0.10.0";
+import TX from "../content/text_v09.js?v=0.10.0";
+import T16 from "../content/text_v16.js?v=0.10.0";
+import T18 from "../content/text_v18.js?v=0.10.0";
+import { TEXT_V18 } from "../content/events_v18.js?v=0.10.0";
+import { profileParams, mbtiTalents, MBTI_LETTERS } from "../content/profile.js?v=0.10.0";
+import * as Scene from "./scene_svg.js?v=0.10.0";
+import * as Detail from "./detail.js?v=0.10.0";
+import { fmt, esc, $, pick, moneyNum, btn, card, p } from "./util.js?v=0.10.0";
+import * as Store from "../state/storage.js?v=0.10.0";
+import { createFeedback } from "../telemetry/feedback.js?v=0.10.0";
+import * as Stats from "../telemetry/stats.js?v=0.10.0";
 
 var STORE_RESET = Store.checkVersion(VERSION_SHORT);
 // 0.9 语言：中文 / English。T 是当前语言包（模块级变量，切换语言时整体换掉）；app.js 里零散的界面字用 L(中, 英)。
@@ -28,7 +31,14 @@ function addV16(t, x) {
   t.detail = Object.assign({}, t.detail, { scenes: Object.assign({}, t.detail.scenes, x.scenes) });
   return t;
 }
-var TEXTS = { zh: addV16(mergeText(TZ, TX.zh), T16.zh), en: addV16(mergeText(TE, TX.en), T16.en) };
+// 0.10.0：并入 text_v18（推进三种做法、评估前提醒、小里程碑、周报生活句、短问卷）和按职级分开的事件文字
+function addV18(t, x, ev) {
+  t.v18 = x; t.daily = Object.assign({}, t.daily, ev); t.ms = Object.assign({}, t.ms); Object.keys(x.ms).forEach(function (k) { t.ms["s_" + k] = x.ms[k]; }); t.endThanks = x.endThanks;
+  t.notes = Object.assign({}, t.notes, { pm_bad: x.pm.fb.boldBad });
+  t.detail = Object.assign({}, t.detail, { scenes: Object.assign({}, t.detail.scenes, { obs_fail: [x.obsFailScene] }) });
+  return t;
+}
+var TEXTS = { zh: addV18(addV16(mergeText(TZ, TX.zh), T16.zh), T18.zh, TEXT_V18.zh), en: addV18(addV16(mergeText(TE, TX.en), T16.en), T18.en, TEXT_V18.en) };
 var LANG = "zh", T = TEXTS.zh;
 function L(zh, en) { return LANG === "en" ? en : zh; }
 function setLang(l) {
@@ -43,6 +53,13 @@ function talName(k) { return (T.talent[k] || [k])[0]; }
 var NPCS = Eng.NPCS;
 var Q = {}; location.search.replace(/^\?/, "").split("&").forEach(function (kv) { if (!kv) return; var p = kv.split("="); Q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "1"); });
 var DD = (Q.dd && PARAMS[Q.dd]) ? Q.dd : "D1";
+// 0.10.0：测试者专属链接 ?t=名字（限 20 字，只留字母、数字、汉字、- _），存本机，写进日志和邮件标题
+function cleanTester(x) { return String(x || "").replace(/[^A-Za-z0-9_\-\u4e00-\u9fff]/g, "").slice(0, 20); }
+var TESTER = (function () {
+  var t = Q.t !== undefined ? cleanTester(Q.t) : "";
+  try { if (t) localStorage.setItem("omc_tester", t); else t = cleanTester(localStorage.getItem("omc_tester")); } catch (e) {}
+  return t;
+})();
 var OT = Q.ot === "1", DEBUG = Q.debug === "1", AUTO = Q.autoplay === "1";
 var G = null, errors = [];
 
@@ -117,15 +134,18 @@ function freshG(phase) {
   G = { sim: null, human: human(), phase: phase || "title", modal: null, feedback: [], ms: {}, stage: { idx: 0, pts: 0, level: 0 },
     lastVis: null, dq: [], dc: {}, dWeek: {}, log: { meta: { game: "再上一次班", version: VERSION, rules: RULES, dd: DD, overtime_switch: OT, lang: LANG,
       started: new Date().toString(), ua: navigator.userAgent, screen: screen.width + "x" + screen.height }, weeks: [], end: null } };
+  if (TESTER) G.log.meta.tester = TESTER;
   initUi();
 }
+function statCtx() { var m = (G && G.log && G.log.meta) || {}; return { version: VERSION_SHORT, id: m.anon || Stats.runId(), tester: TESTER }; }
+function statTrack(name, extra) { try { Stats.track(name, statCtx(), extra); } catch (e) {} }
 function startCreate() {
   var seed = Q.seed ? parseInt(Q.seed, 10) : (Math.floor(Math.random() * 1e9) + 1);
   freshG("create");
   // 简历：投几家才拿到 offer 只由种子决定（独立随机数流，不动规则引擎的随机数）
   var rr = new Eng.Mulberry((seed * 7919 + 13) >>> 0), x = rr.random();
   G.cr = { step: 0, seed: seed, major: null, company: null, mbti: [null, null, null, null], mbtiMode: null, fails: x < 0.35 ? 0 : x < 0.75 ? 1 : 2, sent: [], offer: null };
-  G.log.meta.seed = seed;
+  G.log.meta.seed = seed; G.log.meta.anon = Stats.newRunId(); G.log.meta.device = Stats.deviceClass();
   Store.clearRun();
 }
 function companyName(i) { var c = G.cr || G.prof || {}; return T.create.names[c.company || "big"][i % 3]; }
@@ -138,6 +158,7 @@ function finishCreate() {
   G.prof = { major: c.major || "cs", company: c.company || "big", mbti: mbti, mbtiMode: c.mbtiMode || "skip", firm: c.offer, fails: c.sent.length - 1 };
   Object.assign(G.log.meta, { seed: c.seed, talent: sim.talent, major: G.prof.major, company: G.prof.company, mbti: mbti, mbti_mode: G.prof.mbtiMode, resume_fails: G.prof.fails, firm: c.offer });
   G.lastVis = vis(sim);
+  statTrack("start", { lang: LANG });
   c.step = 4;
   save();
 }
@@ -197,9 +218,15 @@ function doAction(a, choices) {
   var fb = [], newNotes = s.notes.slice(pre.nl), kind = a.split(":")[0];
   if (kind === "project" || (kind === "manage" && s.level < 2)) {
     if (s.completed > pre.completed) fb.push(fmt(T.fb.launch, { p: projName(s, pre.completed) }));
+    else if (s.v18() && s.last_pm && s.last_pm.bad) { /* 冒进出岔子：只说返工那句，不说「往前推了」也不说「到顶」 */ }
     else if (s.progress > pre.progress + 1e-9) fb.push(fmt(T.fb.project, { p: projName(s) }));
     else if (s.blocked_reviewer()) fb.push(fmt(T.blockTitle + L("：", ": ") + T.block[s.blocked_reviewer()], { rel: vis(s).rel[s.blocked_reviewer()] }));
     else fb.push(s.dd_cap_mult < 1 ? T.capLeave : T.capHit);
+    if (s.v18() && s.last_pm && kind === "project") {   // 0.10.0：这次用了哪种做法
+      var lp = s.last_pm, PF = T.v18.pm.fb;
+      fb.push(lp.mode === "bold" ? (lp.bad ? PF.boldBad : PF.bold) : lp.mode === "help" ? fmt(PF.help, { n: T.npc[lp.who] }) : PF.safe);
+      (G.weekLog.pm = G.weekLog.pm || []).push(lp.mode + (lp.bad ? "!" : ""));
+    }
   } else if (kind === "event") {
     newNotes.filter(function (x) { return x.type === "handled"; }).forEach(function (x) {
       var ev = x.ev, line = eventFeedback(x, ev, choices);
@@ -258,23 +285,93 @@ function endWeek() {
   var ups = 0; NPCS.forEach(function (n) { if (v.relI[n] > prev.relI[n]) ups++; });
   var launches = s.notes.filter(function (x) { return x.type === "launch"; }).length;
   var oldIdx = G.stage.idx;
-  G.stage.pts += 30 * launches + 10 * ups + ((s.E >= 30 && s.S < 60 && !s.sick) ? 3 : 0);
+  var acts0 = 0; for (var ak0 in s.week_ap) acts0 += s.week_ap[ak0];
+  var healthy = s.E >= 30 && s.S < 60 && !s.sick && (!s.v18() || acts0 >= 2);   // 0.10.0：零操作 / 很少操作的周不算「状态健康周」
+  G.stage.pts += 30 * launches + 10 * ups + (healthy ? 3 : 0) + 10 * smallMs(s);
+  G.stage.pts = Math.min(G.stage.pts, 100);
   G.stage.idx = G.stage.pts < 30 ? 0 : G.stage.pts < 70 ? 1 : 2;
   v.stage = T.stages[G.stage.idx];
   if (G.monthStart) { var wa0 = s.week_ap; for (var ak in wa0) G.monthStart.acts[ak] = (G.monthStart.acts[ak] || 0) + wa0[ak]; }
   var rep = buildReport(prev, v, s, G.stage.idx > oldIdx);
+  if (s.w % 2 === 0 || ended) statTrack("week", { w: s.w, lv: s.level });
   G.bankHist = G.bankHist || []; (s.money_log || []).forEach(function (it) { if (it.d) G.bankHist.push({ w: s.w, k: it.k, d: it.d }); });
   G.report = rep; G.ended = ended; G.phase = "report";
   G.weekLog.week_actions = Object.assign({}, s.week_ap); G.weekLog.ap_unused = s.ap_left;
   G.weekLog.notes = s.notes.map(noteKey); G.weekLog.visible_end = v; G.weekLog.hidden_end = s.snap();
   G.weekLog.report = rep.lines.concat(rep.ms).concat(rep.hints); G.weekLog.stage_pts = G.stage.pts;
   G.log.weeks.push(G.weekLog);
+  if (ended) statTrack("end", { w: s.w, lv: s.level, end: s.ended });
   if (ended) G.log.end = { ended: s.ended, week: s.w, level: s.level, level_weeks: s.level_week, completed: s.completed, obs: s.obs_result, chen: s.chen_tag, housing: s.housing, owned: Object.keys(s.owned), dp_week: s.dp_week, final_visible: v, final_hidden: s.snap(), finished: new Date().toString() };
   G.lastVis = v;
   sceneTriggersWeekEnd(s, nlStart);
   save(); render();
 }
 
+// ---------- 0.10.0：第 4–8 周的小里程碑（只用于展示，每周最多一个；加小阶段积累 10 点，卡在初级的人也能看到往前走） ----------
+function smallMs(s) {
+  if (!s.v18() || s.w < 3 || s.w > 10) return 0;
+  G.msWeek = G.msWeek || {};
+  if (G.msWeek[s.w]) return 0;
+  var wa = s.week_ap, acts = 0; for (var ka in wa) acts += wa[ka];
+  if (acts < 2) return 0;   // 零操作 / 很少操作的周不发小里程碑
+  var list = [
+    ["review", s.g1 || s.completed >= 1],
+    ["own", s.log.events_handled >= 4],
+    ["praise", (wa.project || 0) >= 2 && s.S < 60],
+    ["skill", tier.P(s.Pr) >= 1],
+    ["settle6", s.w >= 6 && !Object.keys(G.msWeek).some(function (k) { return +k >= 4; })],
+    ["settle8", s.w >= 8 && Object.keys(G.msWeek).filter(function (k) { return +k >= 4; }).length < 2]
+  ];
+  for (var i = 0; i < list.length; i++) {
+    var k = list[i][0];
+    if (list[i][1] && !G.ms["s_" + k] && (s.w >= 4 || k === "review" || k === "own")) { G.ms["s_" + k] = s.w; G.msWeek[s.w] = k; G.msNew = k; return 1; }
+  }
+  return 0;
+}
+function recogNames(s) {
+  var need = s.P.gate_need;
+  return NPCS.filter(function (n) { return s.r[n] < need; }).map(function (n) { return T.npc[n]; }).join(L("、", " and "));
+}
+// 评估前一周的提醒：只说定性的「卡在哪」（最多两条），不显示数值
+function evalSoonText(s) {
+  var nx = s.eval_next(), V = T.v18.soon, m = [];
+  if (!nx) return null;
+  if (nx.obs) {
+    var ml = s.obs_met_last || [false, false, false];
+    var miss = [];
+    if (!ml[0]) miss.push(V.obs.d); if (!ml[1]) miss.push(V.obs.r); if (!ml[2]) miss.push(V.obs.s);
+    var met = 3 - miss.length;
+    return V.obsHead + (met >= s.obs_goals_needed ? V.obsOk : fmt(V.list, { list: miss.slice(0, 2).join(L("；", "; ")) }));
+  }
+  var e = nx.e;
+  if (s.completed < e.proj) m.push(e.proj - s.completed >= 2 ? V.projN : V.proj1);
+  if (s.recog_count() < s.recog_need(e)) m.push(fmt(V.recog, { who: recogNames(s) }));
+  if (s.S >= e.S - 8) m.push(V.S);
+  if (s.Pr < e.P) m.push(V.P);
+  if (s.C < e.C) m.push(V.C);
+  return V.head + (m.length ? fmt(V.list, { list: m.slice(0, 2).join(L("；", "; ")) }) : V.ok);
+}
+function obsFailList(s) {
+  var ml = s.obs_met_last || [false, false, false], V = T.v18.soon.obs, m = [];
+  if (!ml[0]) m.push(V.d); if (!ml[1]) m.push(V.r); if (!ml[2]) m.push(V.s);
+  return m.join(L("；", "; "));
+}
+function actsN(s) { var n = 0; for (var k in s.week_ap) n += s.week_ap[k]; return n; }
+function stageCells() {
+  var p0 = G.stage.pts, n = p0 >= 100 ? 3 : p0 >= 70 ? 2 : p0 >= 30 ? 1 : 0, c = "";
+  for (var i = 0; i < 3; i++) c += i < n ? "▰" : (i === n ? "◩" : "▱");
+  return T.v18.stageLab + " " + c + " " + T.stages[G.stage.idx];
+}
+// 周报的生活句：按这周做了多少、压力、忙不忙选，最近 6 周用过的句子不重复
+function lifeLine(s) {
+  var wa = s.week_ap, acts = 0; for (var k in wa) acts += wa[k];
+  var Lf = T.v18.life, pool = acts <= 1 ? Lf.idle : tier.S(s.S) >= 1 ? Lf.tense : (acts >= 3 && (wa.project || 0) + (wa.event || 0) >= 2) ? Lf.busy : Lf.calm;
+  G.lifeHist = G.lifeHist || [];
+  var st = s.w % pool.length, pickL = pool[st];
+  for (var i = 0; i < pool.length; i++) { var c = pool[(st + i) % pool.length]; if (G.lifeHist.indexOf(c) < 0) { pickL = c; break; } }
+  G.lifeHist.push(pickL); if (G.lifeHist.length > 6) G.lifeHist.shift();
+  return pickL;
+}
 function buildReport(a, b, s, stageUp) {
   var Lines = [], ms = [], hints = [];
   var wa = s.week_ap, parts = [];
@@ -309,6 +406,7 @@ function buildReport(a, b, s, stageUp) {
     }
     else if (n.type === "chen_w6" || n.type === "chen_promoted") txt = noteStoryText(n);
     else if (n.type === "promote") txt = n.to === 1 ? T.notes.promote1 : T.notes.promote2;
+    else if (n.type === "obs_fail" && s.v18()) txt = T.notes.obs_fail + " " + fmt(T.v18.obsFail, { list: obsFailList(s) });
     else if (n.type === "eval_miss") txt = evalMissText(s, n.to === 2 ? s.P.eval2 : s.P.eval1);
     else if (n.type === "recovered") txt = T.notes.recovered;
     else if (n.type === "encourage") txt = (T.notes.encourage || {})[n.tip];
@@ -354,6 +452,8 @@ function buildReport(a, b, s, stageUp) {
   M("first_launch", s.completed >= 1); M("recog1", s.recog_count() >= 1); M("recog2", s.recog_count() >= 2);
   M("promote1", s.level >= 1); M("promote2", s.level >= 2); M("obs_success", s.obs_result === "success");
   M("chen_fixed", s.chen_fixed); M("housing", s.housing); M("dp", s.dp_week !== null);
+  if (G.msNew) { ms.push(T.ms["s_" + G.msNew] || T.v18.ms[G.msNew]); G.msNew = null; }
+  if (s.v18() && actsN(s) >= 2) Lines.push(stageCells());   // 零操作周不报阶段（避免「稳定期」对不上）
   // 下周提示
   var b2 = s.blocked_reviewer();
   if (b2) hints.push(fmt(T.hints.block, { n: T.npc[b2] }));
@@ -362,6 +462,7 @@ function buildReport(a, b, s, stageUp) {
   else if (s.E < 30) hints.push(T.hints.tired);
   if (s.S >= 60) hints.push(T.hints.stressed);
   if (s.worsened_count() >= 2) hints.push(T.hints.pile);
+  if (s.v18()) { var es = evalSoonText(s); if (es) hints.unshift(es); }   // 0.10.0：评估前一周提前说卡在哪
   if (s.obs_enabled) {
     if (s.w === 3) Lines.push(T.obsFore.w3_end);
     if (s.w === 4) Lines.push(T.obsFore.w4_end);
@@ -373,7 +474,7 @@ function buildReport(a, b, s, stageUp) {
     var li = s.w % pool.length;
     if (G.lastEnergyLine === pool[li] && pool.length > 1) li = (li + 1) % pool.length;
     G.lastEnergyLine = pool[li];
-    Lines.push(pool[li]);
+    Lines.push(band === "ok" && s.v18() ? lifeLine(s) : pool[li]);
     if (band !== "ok") {
       G.tiredStreak = (G.tiredStreak || 0) + 1;
       if (G.tiredStreak === 2) Lines.push(pick(T.energyCare, s.w));
@@ -589,7 +690,7 @@ function noteEndConfirm(choice) {
 function autoHooks() {
   if (!AUTO) return "";
   return '<div class="auto-hooks" aria-hidden="true">' +
-    '<button data-act="project">p</button><button data-act="event">e</button><button data-act="interact">i</button>' +
+    '<button data-act="project">p</button><button data-act="project" data-mode="safe">ps</button><button data-act="project" data-mode="bold">pb</button><button data-act="project" data-mode="help">ph</button><button data-act="event">e</button><button data-act="interact">i</button>' +
     '<button data-act="personal">pe</button><button data-act="manage">m</button><button data-act="endweek">end</button>' +
     '<button data-act="wk" data-w="rest">r</button><button data-act="wk" data-w="social">s</button>' +
     '<button data-act="wk" data-w="learn">l</button><button data-act="wk" data-w="cook">c</button><button data-act="wk_out">o</button><button data-act="wk" data-w="feast">f</button><button data-act="wk" data-w="trip">t</button>' +
@@ -743,8 +844,22 @@ function projBlock(s) {
   if (b.k === "gate") return { short: V.gate[b.who], hint: fmt(V.hintGate, { n: T.npc[b.who] }) };
   return { short: V.cap, hint: V.hintCap };
 }
+// 0.10.0：推进迭代三种做法（稳妥 / 冒进 / 找人帮忙）。被卡住时仍是一个灰按钮写原因。
+function projModes(s, primary) {
+  var V = T.v18.pm, h = '<div class="pmodes"><div class="pm-head">' + esc(V.head) + "</div>";
+  h += btn("project", V.safe[0], V.safe[1], ' data-mode="safe" class="btn' + (primary ? " primary" : "") + '"');
+  h += btn("project", V.bold[0], V.bold[1], ' data-mode="bold"');
+  var hp = s.helper();
+  if (hp) h += btn("project", fmt(V.help[0], { n: T.npc[hp] }), fmt(V.help[1], { n: T.npc[hp] }), ' data-mode="help"');
+  else {
+    var hu = s.help_wk === s.w, hv = hu ? V.helpUsed : V.helpNone;
+    h += btn("project", hv[0], hv[1], ' data-mode="help" class="btn off" aria-disabled="true" data-blocked="1" data-msg="' + esc(hv[1]) + '"');
+  }
+  return h + "</div>";
+}
 function projBtn(s, primary) {
   var bl = projBlock(s);
+  if (!bl && s.v18()) return projModes(s, primary);
   if (!bl) return btn("project", T.act.project[0], T.act.project[1], primary ? ' class="btn primary"' : "");
   return btn("project", T.act.project[0], bl.short, ' class="btn off" aria-disabled="true" data-blocked="1" data-msg="' + esc(bl.short + L("。", ". ") + bl.hint) + '"');
 }
@@ -895,7 +1010,7 @@ function renderSceneReport() {
   var body = promoCard(s) + r.lines.map(function (x) { return p(x); }).join("");
   if (r.ms.length) body += "<h3>" + esc(T.milestone) + "</h3>" + r.ms.map(function (x) { return p("★ " + x); }).join("");
   if (r.hints.length && !G.ended) body += "<h3>" + esc(T.repNext) + "</h3>" + r.hints.map(function (x) { return p("· " + x); }).join("");
-  if (r.month) body += '<div class="monthbox"><h3>' + esc(r.month.title) + "</h3>" + r.month.lines.map(function (x) { return p(x); }).join("") + "</div>";
+  if (r.month) body += '<div class="monthbox"><h3>' + esc(r.month.title) + "</h3>" + r.month.lines.map(function (x) { return p(x); }).join("") + monthRateHtml(s) + "</div>";
   if (s.hired && G.hiredW === s.w) body += "<h3>" + esc(T.people.teamTitle) + "</h3>" + teamListHtml(s);
   var nextBtn = G.ended ? btn("toend", T.toEnding, "", ' class="btn primary"') : (s.weekend_pending ? btn("to_weekend", T.toWeekend, "", ' class="btn primary"') : btn("next", T.nextWeek, "", ' class="btn primary"'));
   h += '<div class="focus-layer"><div class="focus-card has-actions"><div class="card-body"><h3>' + fmt(T.report, { w: s.w }) + "</h3>" + body + '</div><div class="sheet-actions">' + nextBtn + "</div></div></div>";
@@ -1003,7 +1118,8 @@ function renderTitle() {
   h += btn("settings", X.settings);
   if (leg && leg.lives) h += p(fmt(X.lives, { n: leg.lives }), "muted");
   h += p(T.testNote, "muted");
-  h += p(L("版本 ", "Version ") + VERSION_SHORT, "muted ver-line");
+  h += p(T.v18.privacy, "muted small privacy");
+  h += p(L("版本 ", "Version ") + VERSION_SHORT + (TESTER ? L(" · 测试者：", " · Tester: ") + TESTER : ""), "muted ver-line");
   if (G.storeReset) h += p(L("游戏已更新到 " + VERSION_SHORT + "，旧版本留在这台设备上的记录已清空。", "The game was updated to " + VERSION_SHORT + "; records from the old version on this device were cleared."), "muted");
   if (Store.loadPrevLog()) h += btn("export_prev", T.menuExport + L("（上一局）", " (last run)"));
   h += "</div>";
@@ -1051,6 +1167,8 @@ function renderEnd() {
   var s = G.sim, v = vis(s), E2 = T.end2, h = header('<div class="sub">' + esc(T.ending) + "</div>");
   var st0 = G.sendState || "idle";
   if ((st0 === "sent" || st0 === "failed" || st0 === "fallback") && G.endResultDismissed) h += renderEndResult(false);
+  var st1 = G.sendState || "idle", after1 = (st1 === "sent" || st1 === "failed" || st1 === "fallback");
+  if (!after1) h += renderQuick() + renderSendBox() + '<details class="survey-more"' + (G.moreOpen ? " open" : "") + '><summary data-act="more_toggle">' + esc(T.v18.quick.more) + "<small>" + esc(T.v18.quick.moreSub) + "</small></summary>" + renderSurvey() + "</details>";   // 0.10.0：发送 + 短问卷放最上面，长问卷收起来
   var Ls = [T.endReason[s.ended] || T.endReason.window_end, fmt(T.endWhere, { lv: T.levels[s.level] })];
   Ls.push(T.office[s.level]);
   Ls.push(fmt(T.endLaunch, { l: T.launches[Math.min(3, s.completed)] }));
@@ -1075,8 +1193,7 @@ function renderEnd() {
   h += card(E2.carryTitle, carry, "carry");
   var st = G.sendState || "idle";
   var after = (st === "sent" || st === "failed" || st === "fallback");
-  if (!after) h += p(T.endThanks) + renderSurvey() + renderSendBox();
-  if (!after) h += p(L("如果上面的发送不可用，再下载或复制日志。", "If sending above doesn't work, download or copy the log instead."), "muted");
+  if (!after) h += p(L("如果最上面的发送不可用，再下载或复制日志。", "If sending at the top doesn't work, download or copy the log instead."), "muted");
   h += btn("download", T.exportDownload, T.exportDownloadSub);
   h += btn("copy", T.exportCopy, T.exportCopySub);
   h += '<textarea id="logbox" readonly>' + esc(exportText()) + "</textarea>";
@@ -1110,6 +1227,25 @@ function renderEndResult(overlay) {
   return '<div class="card end-result-card ' + (ok ? "ok" : "bad") + '" id="end-result">' + inner + "</div>";
 }
 function surveyVal(id) { return (G.log.survey || {})[id] || ""; }
+// 0.10.0：结局页最上面的 1–3 题短问卷（存在 survey 里，id 用 quick_*，不占 q1–q22 的编号）
+var QUICK = [{ id: "quick_fun", type: "scale", k: "fun" }, { id: "quick_change", type: "text", k: "change" }, { id: "quick_again", type: "scale", k: "again" }];
+function quickDone() { return !!(surveyVal("quick_fun") && surveyVal("quick_again")); }
+function renderQuick() {
+  var V = T.v18.quick, h = '<div class="card survey quick"><h3>' + esc(V.title) + "</h3>";
+  QUICK.forEach(function (q, i) {
+    h += '<div class="q"><div class="qt">' + (i + 1) + ". " + esc(V[q.k]) + "</div>";
+    if (q.type === "scale") {
+      h += '<div class="sopts row">';
+      V[q.k + "Opts"].forEach(function (lab, j) {
+        var v = String(j + 1), on = surveyVal(q.id) === v;
+        h += '<label class="sopt' + (on ? " on" : "") + '"><input type="radio" name="sv-' + q.id + '" value="' + v + '"' + (on ? " checked" : "") + "> " + esc(lab) + "</label>";
+      });
+      h += "</div>";
+    } else h += '<textarea class="ans short" maxlength="200" data-qid="' + q.id + '" placeholder="' + esc(V.changeHint) + '">' + esc(surveyVal(q.id)) + "</textarea>";
+    h += "</div>";
+  });
+  return h + p(V.send, "muted small") + "</div>";
+}
 function surveyFilled() {
   var qs = (T.survey && T.survey.q) || [], done = 0;
   qs.forEach(function (q) { if (String(surveyVal(q.id)).trim()) done++; });
@@ -1275,7 +1411,7 @@ function svgLabels() { return { week: L("周", "WK"), dp: L("首付", "Home"), c
 
 // ---------- 中途存档：整局（含随机数进度）+ 界面状态；每次渲染后写一次 ----------
 var KEEP_G = ["phase", "stage", "ms", "bankHist", "report", "ended", "weekLog", "startNotes", "startNotesN", "lastVis", "weekendDone", "feedback",
-  "guideDone", "lastEnergyLine", "tiredStreak", "cr", "prof", "dq", "dc", "dWeek", "dLowW", "dWkW", "monthStart", "legacyDone", "unlockedNow", "hiredW", "sendState", "endResultDismissed"];
+  "guideDone", "lastEnergyLine", "tiredStreak", "cr", "prof", "dq", "dc", "dWeek", "dLowW", "dWkW", "monthStart", "legacyDone", "unlockedNow", "hiredW", "sendState", "endResultDismissed", "msWeek", "lifeHist", "monthRate"];
 function saveRun() {
   if (!G || !G.sim || Q.nosave) return;
   var g = {}; KEEP_G.forEach(function (k) { if (G[k] !== undefined) g[k] = G[k]; });
@@ -1346,7 +1482,7 @@ function sceneTriggersWeekEnd(s, nl0) {
   if (pr && pr.to === 1) queueScene("promo1");
   if (pr && pr.to === 2) { queueScene("promo2"); queueInterview(s); }
   if (has("obs_success")) queueScene("obs_success");
-  if (has("obs_fail")) queueScene("obs_fail");
+  if (has("obs_fail")) queueScene("obs_fail", { list: s.v18() ? obsFailList(s) : "" });
   var enc = has("encourage");
   if (enc) queueScene("enc_" + enc.tip);
   var all = s.notes.filter(function (n) { return n.type === "launch"; });
@@ -1426,6 +1562,24 @@ function cardHtml(s, editable) {
   return h;
 }
 // ---------- 月报（每 4 周，挂在周报上） ----------
+// 0.10.0：月报处的 1 题快评（1–5 分 + 可选一句），不点也能直接往下走；随日志带上（log.month_ratings）
+function monthRateHtml(s) {
+  if (!s.v18()) return "";
+  var V = T.v18.monthRate, m = Math.floor((s.w - 1) / 4) + 1;
+  if (!G.monthRate || G.monthRate.m !== m) G.monthRate = { m: m, w: s.w, score: null, note: "" };
+  var cur = G.monthRate, h = '<div class="mrate"><div class="mq">' + esc(V.q) + '</div><div class="mrow"><span class="lo">' + esc(V.lo) + "</span>";
+  V.opts.forEach(function (lab, i) { h += '<button type="button" class="pill' + (cur.score === i + 1 ? " on" : "") + '" data-act="mrate" data-v="' + (i + 1) + '">' + esc(lab) + "</button>"; });
+  h += '<span class="hi">' + esc(V.hi) + "</span></div>";
+  h += '<input type="text" id="mrate-note" maxlength="120" placeholder="' + esc(V.note) + '" value="' + esc(cur.note || "") + '">';
+  return h + '<div class="muted small" id="mrate-ok">' + (cur.score ? esc(V.saved) : "") + "</div></div>";
+}
+function saveMonthRate() {
+  var cur = G.monthRate; if (!cur) return;
+  var arr = G.log.month_ratings = G.log.month_ratings || [], i = arr.findIndex(function (x) { return x.m === cur.m; });
+  var rec = { m: cur.m, w: cur.w, score: cur.score, note: String(cur.note || "").trim().slice(0, 120), at: new Date().toString() };
+  if (!rec.score && !rec.note) { if (i >= 0) arr.splice(i, 1); } else if (i >= 0) arr[i] = rec; else arr.push(rec);
+  save();
+}
 function monthReport(s) {
   var m = G.monthStart; if (!m || s.w % 4 !== 0) return null;
   var M = T.month, lines = [], d = s.M - m.M;
@@ -1457,10 +1611,10 @@ function recordLegacy() {
 // ---------- 输入 ----------
 // ---------- 0.7.2 发送反馈（Web3Forms；页面里不写收件邮箱） ----------
 // 官方免费套餐未公布 JSON 体积上限；付费附件示例按 1MB 校验。邮件网关常见限制更严，这里把整包保守限制在 90KB。超限则先去掉逐次点击时间戳等明细，保留汇总与问卷。
-var FB = createFeedback({ get G() { return G; }, get T() { return T; }, lang: function () { return LANG; }, Q: Q, exportText: exportText, uiLog: uiLog, save: save, render: function () { render(); }, flash: function (m) { flash(m); } });
+var FB = createFeedback({ get G() { return G; }, get T() { return T; }, lang: function () { return LANG; }, Q: Q, exportText: exportText, uiLog: uiLog, save: save, render: function () { render(); }, flash: function (m) { flash(m); }, onSent: function () { statTrack("send", { w: G.sim ? G.sim.w : 0, ph: G.phase }); } });
 var renderSendBox = FB.renderSendBox, postFeedback = FB.postFeedback, shareLog = FB.shareLog;
 
-function surveyWarn() { return G.phase === "end" && T.survey && !surveyFilled().ok ? T.survey.incomplete : ""; }
+function surveyWarn() { return G.phase === "end" && T.survey && !quickDone() ? T.survey.incomplete : ""; }
 function copyLog() {
   var t = exportText(), done = function (ok) { G.modal = G.modal || (G.phase === "end" ? null : { type: "menu" }); var msg = ok ? (surveyWarn() || T.copied) : T.copyFail; if (G.modal) G.modal.msg = msg; else G.copyMsg = ok; flash(msg); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { done(true); }, function () { fallback(); });
@@ -1507,6 +1661,8 @@ document.addEventListener("click", function (ev) {
       case "lang": setLang(el.getAttribute("data-l")); render(); break;
       case "to_title": G.modal = null; G.endResultDismissed = true; saveRun(); freshG("title"); render(); break;
       case "end_stay": G.endResultDismissed = true; render(); break;
+      case "more_toggle": G.moreOpen = !G.moreOpen; uiLog().survey_more = (uiLog().survey_more || 0) + 1; break;   // 原生 <details> 自己展开，这里只记状态
+      case "mrate": { var mr = G.monthRate || (G.monthRate = {}); mr.score = +el.getAttribute("data-v"); saveMonthRate(); var row = el.parentNode; if (row) row.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === el); }); var ok0 = $("mrate-ok"); if (ok0) ok0.textContent = T.v18.monthRate.saved; break; }
       case "cr_major": G.cr.major = el.getAttribute("data-v"); G.cr.step = 1; render(); break;
       case "cr_mbti": G.cr.mbti[+el.getAttribute("data-i")] = el.getAttribute("data-v"); G.cr.mbtiMode = "pick"; render(); break;
       case "cr_mbti_random": { var rr2 = new Eng.Mulberry((G.cr.seed * 31 + Date.now()) >>> 0); G.cr.mbti = MBTI_LETTERS.map(function (pr) { return pr[Math.floor(rr2.random() * 2)]; }); G.cr.mbtiMode = "random"; render(); break; }
@@ -1524,7 +1680,7 @@ document.addEventListener("click", function (ev) {
       case "rebirth": if (AUTO || G.sendState === "sent" || window.confirm(T.end2.rebirthConfirm)) { Store.savePrevLog(G.log); Store.clearRun(); startCreate(); render(); } break;
       case "project":
         if (el.getAttribute("data-blocked") && !AUTO) { flash(el.getAttribute("data-msg") || ""); break; }   // 灰按钮：只提示原因，不花行动点
-        doAction("project"); break;
+        doAction("project" + (el.getAttribute("data-mode") ? ":" + el.getAttribute("data-mode") : "")); break;
       case "manage": doAction("manage"); break;
       case "event": G.human.pickedIds = null; G.modal = { type: "event", sel: {}, pick: s.default_pick().map(function (e) { return e.id; }) }; render(); break;
       case "pick": {
@@ -1612,11 +1768,14 @@ document.addEventListener("change", function (ev) {
 });
 document.addEventListener("input", function (ev) {
   var el = ev.target; if (el && el.matches && el.matches("textarea.ans[data-qid]")) setSurvey(el.getAttribute("data-qid"), el.value);
-  if (el && el.id === "sendnote") G.noteDraft = el.value.slice(0, 300);   // 0.9.3：中途发送的留言草稿（不重绘，免得输入时丢焦点）
+  if (el && el.id === "sendnote") G.noteDraft = el.value.slice(0, 300);
+  if (el && el.id === "mrate-note" && G.monthRate) { G.monthRate.note = el.value.slice(0, 120); saveMonthRate(); var ok1 = $("mrate-ok"); if (ok1) ok1.textContent = T.v18.monthRate.saved; }   // 0.9.3：中途发送的留言草稿（不重绘，免得输入时丢焦点）
   if (el && el.id === "cardname") { setCardPrefs({ name: el.value.slice(0, 14) }); var nm = document.querySelector(".bizcard .bc-name"); if (nm) nm.textContent = el.value || T.card.defaultName; }
 });
 function reportErr(e) { errors.push(String(e && e.stack || e)); try { G.log.errors = errors.slice(); save(); } catch (x) {} document.title = "ERROR"; var d = document.createElement("div"); d.className = "err"; d.textContent = String(e && e.stack || e); document.body.appendChild(d); }
 window.addEventListener("error", function (e) { reportErr(e.error || e.message); });
+// 0.10.0：最后活跃（页面切到后台 / 关掉时发一次；统计没开时什么都不发）
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && G && G.sim && !AUTO) statTrack("active", { w: G.sim.w, ph: G.phase }); });
 
 // ---------- 自动试玩（冒烟测试：按「均衡」策略点真实按钮） ----------
 var autoPol = !AUTO ? null : Q.autopol === "random" ? new Po.RandomP() : Q.autopol === "projfirst" ? new Po.ProjectFirst({ ot: OT }) : new Po.Balanced({ ot: OT }), autoTimer = null, autoPlan = null;
@@ -1706,6 +1865,7 @@ function autoStep() {
       if (s.ap_left <= 0) return click('[data-act="endweek"]');
       var a = s.pick_action(autoPol); autoPlan = a;   // v1.7：推进被卡住时不选它（和真人一致）
       if (a === "project" || a === "manage") return click('[data-act="' + a + '"]');
+      if (a.indexOf("project:") === 0) return click('[data-act="project"][data-mode="' + a.split(":")[1] + '"]');
       if (a === "event") return click(s.queue.length ? '[data-act="event"]' : '[data-act="project"]');
       if (a.indexOf("interact") === 0) return click('[data-act="interact"]');
       // 个人事务：rest / rest+ / treat / housing

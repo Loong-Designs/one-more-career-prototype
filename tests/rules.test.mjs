@@ -1,8 +1,8 @@
 // v1.4 规则小测：搬家重算房租、花钱选项分档、持久物品、首付。用法：node tests/rules.test.mjs
 import assert from "node:assert/strict";
-import { Sim } from "../src/engine/sim.js?v=0.9.3";
-import * as Po from "../src/engine/policies.js?v=0.9.3";
-import { PARAMS, V16_OVERRIDE } from "../src/content/params.js?v=0.9.3";
+import { Sim } from "../src/engine/sim.js?v=0.10.0";
+import * as Po from "../src/engine/policies.js?v=0.10.0";
+import { PARAMS, V16_OVERRIDE, V17_OVERRIDE } from "../src/content/params.js?v=0.10.0";
 
 const mk = (seed = 1) => { const s = new Sim(PARAMS.D1, new Po.Balanced(), { seed, weeks: 20 }); s.w = 1; s.start_week(); s.begin_play(); return s; };
 let n = 0; const ok = (name, f) => { f(); n++; };
@@ -122,7 +122,35 @@ ok("v1.7 推进被卡住：本周进度到顶 / 放行人不够 → project_bloc
   assert.equal(s.project_block(), null, "开局没被卡");
   s.gain_this_week = 1e6; assert.deepEqual(s.project_block(), { k: "cap" });
   const act = s.pick_action({ choose: () => "project" }); assert.notEqual(act, "project");
-  const t = mk(); t.P = Object.assign({}, t.P, { v17: false }); t.gain_this_week = 1e6;
+  const t = mk(); t.P = Object.assign({}, t.P, { v17: false, v18: false }); t.gain_this_week = 1e6;
   assert.equal(t.pick_action({ choose: () => "project" }), "project", "旧规则不改选择");
+});
+ok("v1.8 推进迭代三种做法：冒进进度多但更紧、找人帮忙要关系并欠人情、没人帮时退回稳妥", () => {
+  const run = (mode, prep) => { const s = mk(3); s.focus = "平静周"; s.E = 80; s.S = 20; s.C = 60; if (prep) prep(s); const p0 = s.progress, S0 = s.S; s.spend("project:" + mode); return { s, dp: s.progress - p0, dS: s.S - S0 }; };
+  const a = run("safe"), b = run("bold", (s) => { s.rng.random = () => 0.99; }), c = run("help", (s) => { s.r.zhou = 6; });
+  assert.ok(b.dp > a.dp && b.dS > a.dS, "冒进：进度多、压力高");
+  assert.ok(c.dp > a.dp && c.dS < b.dS, "找人帮忙：进度比稳妥多、压力比冒进小");
+  assert.equal(c.s.r.zhou, 5, "欠人情：关系 −1"); assert.equal(c.s.helper(), null, "每周只能找一次");
+  const bad = run("bold", (s) => { s.rng.random = () => 0.01; }); assert.ok(bad.dp < b.dp && bad.s.pm_bad === 1, "冒进可能出岔子");
+  const none = run("help", (s) => { s.r.zhou = 0; s.r.chen = 0; }); assert.equal(none.s.pm_n.safe, 1, "没人愿意帮 → 稳妥");
+  const p = mk(); assert.ok(/^project:(safe|bold|help)$/.test(p.pick_action({ choose: () => "project", proj_mode: () => "bold" })));
+});
+ok("v1.8 事件按职级分开：初级抽不到小组长事件；小组长抽不到退出的初级基础事件；档位变了袋子重装", () => {
+  const s = mk(); const t0 = s.pool18("routine", 0), t3 = s.pool18("routine", 3);
+  assert.ok(t0.includes("jr_firstpr") && !t0.includes("ld_1on1") && t0.includes("newbie"));
+  assert.ok(t3.includes("ld_1on1") && !t3.includes("newbie") && !t3.includes("jr_firstpr"));
+  s.level = 1; s.level_week[1] = 10; s.w = 11; assert.equal(s.tier(), 1); s.w = 14; assert.equal(s.tier(), 2); s.level = 2; assert.equal(s.tier(), 3);
+  for (let i = 0; i < 30; i++) { const e = s.mk_generic(i % 2 === 0); assert.ok(s.pool18(e.opp ? "opp" : "routine", 3).includes(e.did)); }
+  assert.ok(PARAMS.D1.ev_tier.length >= 28);
+});
+ok("v1.8 第 1–2 周没处理的事不掉关系；第 3 周起照旧", () => {
+  const s = mk(); s.w = 1; const r0 = s.r.lin;
+  s._apply_leave({ kind: "generic", did: "talk", opp: true, born: 1, id: 99 }, true); assert.equal(s.r.lin, r0);
+  s.w = 3; s._apply_leave({ kind: "generic", did: "talk", opp: true, born: 3, id: 98 }, true); assert.ok(s.r.lin < r0);
+});
+ok("v1.8 评估前一周能知道下周要评估；V17 兼容参数关掉全部新规则", () => {
+  const s = mk(); s.w = 7; assert.ok(s.eval_next() && s.eval_next().to === 1 || s.obs_active);
+  const P = Object.assign({}, PARAMS.D1, V17_OVERRIDE); assert.equal(P.v18, false);
+  const o = new Sim(P, new Po.Balanced(), { seed: 1, weeks: 20 }); o.w = 1; o.start_week(); o.begin_play(); assert.equal(o.pick_action({ choose: () => "project" }), "project");
 });
 console.log(`规则小测 ${n} 项通过`);

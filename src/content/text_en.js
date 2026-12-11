@@ -299,7 +299,7 @@ const TEXT = {
   endHousing: "You found yourself a decent place to live.",
   endTeam: "In the end, your team was {m}.",
   endDp: "You saved up a down payment. The test build doesn't have buying a home yet — but you put that money together yourself, week by week.",
-  endThanks: "Thanks for playing this far. Please answer the short questions below (about two minutes), then tap \"Send feedback to the developer\".",
+  endThanks: "Thanks for playing this far! Tap \"Send feedback to the developer\" above — the survey and log go out together.",
   exportHint: "When you're done, please fill in the survey, then tap \"Send feedback to the developer\". If sending doesn't work, download or copy the log instead.",
   exportDownload: "Download log file",
   exportDownloadSub: "Recommended. Just send us this file.",

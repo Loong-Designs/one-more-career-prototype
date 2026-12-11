@@ -3,12 +3,14 @@
 //       node tests/golden.test.mjs --write    有意改规则/数值后重写对照表（并在 README「规则变更」里记一笔）
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { Sim } from "../src/engine/sim.js?v=0.9.3";
-import * as Po from "../src/engine/policies.js?v=0.9.3";
-import { PARAMS, V15_OVERRIDE, V16_OVERRIDE } from "../src/content/params.js?v=0.9.3";
+import { Sim } from "../src/engine/sim.js?v=0.10.0";
+import * as Po from "../src/engine/policies.js?v=0.10.0";
+import { PARAMS, V15_OVERRIDE, V16_OVERRIDE, V17_OVERRIDE } from "../src/content/params.js?v=0.10.0";
 
 // 0.9.3 / 规则 v1.7：金样重写为 golden_v17.json；旧的 golden_v16.json 用 V16 兼容参数回放；旧的 golden_v15.json 保留，用「V15 兼容参数」（v16:false 等）回放，证明新引擎里旧规则没被改坏。
-const FILE = new URL("./golden_v17.json", import.meta.url);
+// 0.10.0 / 规则 v1.8：金样重写为 golden_v18.json；golden_v17.json 用 V17 兼容参数（v18:false）回放。
+const FILE = new URL("./golden_v18.json", import.meta.url);
+const FILE17 = new URL("./golden_v17.json", import.meta.url);
 const FILE16 = new URL("./golden_v16.json", import.meta.url);
 const FILE15 = new URL("./golden_v15.json", import.meta.url);
 const CASES = [["D1", "balanced"], ["D1", "noisy30"], ["D1", "random"], ["D1", "projfirst"], ["D1", "balanced_ot"], ["D2", "balanced"], ["off", "noisy15"], ["D1", "spender"], ["D1", "saver"]];
@@ -18,7 +20,7 @@ const FIELDS = ["E", "S", "Pr", "C", "M", "progress", "level", "completed", "q",
 const h = (x) => createHash("sha1").update(JSON.stringify(x)).digest("hex").slice(0, 10);
 
 export function runCase(dd, pol, seed, compat) {
-  const s = new Sim(compat === "v15" ? Object.assign({}, PARAMS[dd], V15_OVERRIDE) : compat === "v16" ? Object.assign({}, PARAMS[dd], V16_OVERRIDE) : PARAMS[dd], mk[pol](), { seed, overtime: pol === "balanced_ot", weeks: 20 });
+  const s = new Sim(compat === "v15" ? Object.assign({}, PARAMS[dd], V15_OVERRIDE) : compat === "v16" ? Object.assign({}, PARAMS[dd], V16_OVERRIDE) : compat === "v17" ? Object.assign({}, PARAMS[dd], V17_OVERRIDE) : PARAMS[dd], mk[pol](), { seed, overtime: pol === "balanced_ot", weeks: 20 });
   const wk = [];
   for (let w = 1; w <= 20; w++) {
     s.w = w; s.start_week(); s.play_week(); s.end_week();
@@ -46,10 +48,10 @@ function check(file, compat, label) {
   return bad;
 }
 if (write) {
-  const out = { note: "rules v1.7 golden per-week hashes", cases: {} };
+  const out = { note: "rules v1.8 golden per-week hashes", cases: {} };
   for (const [dd, pol] of CASES) for (let seed = 1; seed <= N; seed++) out.cases[`${dd}|${pol}|${seed}`] = runCase(dd, pol, seed, false);
   writeFileSync(FILE, JSON.stringify(out)); console.log(`已重写对照表：${Object.keys(out.cases).length} 局`);
 } else {
-  const bad = check(FILE, false, "引擎对照（规则 v1.7）") + check(FILE16, "v16", "旧规则回放（v1.6 兼容参数 vs golden_v16）") + check(FILE15, "v15", "旧规则回放（v1.5 兼容参数 vs golden_v15）");
+  const bad = check(FILE, false, "引擎对照（规则 v1.8）") + check(FILE17, "v17", "旧规则回放（v1.7 兼容参数 vs golden_v17）") + check(FILE16, "v16", "旧规则回放（v1.6 兼容参数 vs golden_v16）") + check(FILE15, "v15", "旧规则回放（v1.5 兼容参数 vs golden_v15）");
   process.exit(bad ? 1 : 0);
 }

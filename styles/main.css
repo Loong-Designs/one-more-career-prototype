@@ -304,3 +304,23 @@ p.small{font-size:12px;margin:2px 0 4px}
 .scene-root > .guide.top{top:140px;bottom:auto}
 /* 0.9.3：中途发送的留言框 */
 .notebox textarea{height:84px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;padding:8px 10px;border:1px solid #d6d6d6;border-radius:8px;box-sizing:border-box;margin:4px 0 2px}
+/* 0.10.0：推进迭代三种做法 */
+.pmodes{margin:6px 0 2px}
+.pm-head{font-size:13px;color:#7a6f63;margin:4px 2px 6px}
+.pmodes .btn{margin:6px 0}
+/* 0.10.0：结局页短问卷 + 可展开的长问卷 */
+.survey.quick .sopts.row{display:flex;flex-wrap:wrap;gap:6px}
+.survey.quick .sopts.row .sopt{flex:1 1 auto;min-width:56px;text-align:center}
+.survey textarea.ans.short{height:64px}
+details.survey-more{margin:10px 0 14px;border:1px dashed #d6cfc4;border-radius:10px;padding:8px 10px;background:#fffdf8}
+details.survey-more>summary{cursor:pointer;font-size:15px;font-weight:600;color:#5d5348;list-style:revert}
+details.survey-more>summary small{display:block;font-weight:400;color:#8a8076;font-size:12px;margin-top:2px}
+details.survey-more .card.survey{border:0;box-shadow:none;padding:6px 0 0;margin:0}
+/* 0.10.0：月报快评 */
+.mrate{margin-top:10px;padding-top:8px;border-top:1px dashed #ddd5c8}
+.mrate .mq{font-size:14px;color:#5d5348;margin-bottom:6px}
+.mrate .mrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mrate .mrow .lo,.mrate .mrow .hi{font-size:12px;color:#8a8076}
+.mrate .pill{min-width:36px}
+.mrate input{display:block;width:100%;box-sizing:border-box;margin-top:8px;font-size:15px;padding:7px 9px;border:1px solid #d6d6d6;border-radius:8px}
+.privacy{font-size:12px;line-height:1.5}

@@ -1,9 +1,9 @@
 // 新手试玩者式场景：能力强、但观察期没找林总（所以观察期失败 → 调组），之后看能不能晋升。
 // 用法：node tools/transfer_scenario.mjs [局数=1000] [--v15]     （--v15 = 旧规则对照）
-import { Sim } from "../src/engine/sim.js?v=0.9.3";
-import * as Po from "../src/engine/policies.js?v=0.9.3";
-import { PARAMS, V15_OVERRIDE } from "../src/content/params.js?v=0.9.3";
-import { profileParams } from "../src/content/profile.js?v=0.9.3";
+import { Sim } from "../src/engine/sim.js?v=0.10.0";
+import * as Po from "../src/engine/policies.js?v=0.10.0";
+import { PARAMS, V15_OVERRIDE } from "../src/content/params.js?v=0.10.0";
+import { profileParams } from "../src/content/profile.js?v=0.10.0";
 const args = process.argv.slice(2), N = +(args.find((a) => /^\d+$/.test(a)) || 1000), v15 = args.includes("--v15");
 const P = Object.assign({}, PARAMS.D1, v15 ? V15_OVERRIDE : {});
 // 强玩家：均衡策略，但观察期内从不主动找林总（模拟新手试玩者的第一次失败）；失败调组后恢复正常（会找人聊）
