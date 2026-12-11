@@ -1,8 +1,8 @@
 {
  "schema": 2,
  "doc": "docs/ui-art-requirements.md",
- "version": "0.3",
- "note": "v0.3 需求清单（2026-12-11：并入 (e) 工位同事保留为半身探出隔板、(f) 家里不出现主角）。视觉方可提出修改（见 docs/ui-art-handoff.md）。本文件是素材清单的唯一来源；tools/check-manifest.mjs 会校验。",
+ "version": "0.4",
+ "note": "v0.4 需求清单（2026-12-11：项目负责人推翻 (e)，改为 (e')：工位里完全不出现人物，同事关系用对方留下的物件表达）。本文件是素材清单的唯一来源；tools/check-manifest.mjs 会校验。",
  "units": {
   "logical_frame_lu": [
    390,
@@ -2469,180 +2469,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": "desk.npc.zhou.cold",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "L12_npc",
-   "kind": "char_part",
-   "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": [
-    280,
-    400
-   ],
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.cold@2x.png",
-   "states": [
-    "rel.zhou=cold"
-   ],
-   "notes": "【(e) 已定 2026-12-11】老周（带你的前辈）在附近工位**半身探出隔板**的底图（身体 + 头 + 发型 + 服装，脸留空），姿势：冷淡：背对 / 低头，侧着脸或只露后脑，脸部部件可以不显示或用 half。三套工位整图（lv0 初级 / lv1 独立 / lv2 资深）共用这一套；三套整图里隔板探出的位置要对得上。五官用 desk.npc.zhou.eyes/brows/mouth.* 叠上去（Q7 拆层）。"
-  },
-  {
-   "id": "desk.npc.zhou.neutral",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "L12_npc",
-   "kind": "char_part",
-   "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": [
-    280,
-    400
-   ],
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.neutral@2x.png",
-   "states": [
-    "rel.zhou=neutral"
-   ],
-   "notes": "【(e) 已定 2026-12-11】老周（带你的前辈）在附近工位**半身探出隔板**的底图（身体 + 头 + 发型 + 服装，脸留空），姿势：普通：忙自己的事，侧脸。三套工位整图（lv0 初级 / lv1 独立 / lv2 资深）共用这一套；三套整图里隔板探出的位置要对得上。五官用 desk.npc.zhou.eyes/brows/mouth.* 叠上去（Q7 拆层）。"
-  },
-  {
-   "id": "desk.npc.zhou.warm",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "L12_npc",
-   "kind": "char_part",
-   "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": [
-    280,
-    400
-   ],
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.warm@2x.png",
-   "states": [
-    "rel.zhou=warm"
-   ],
-   "notes": "【(e) 已定 2026-12-11】老周（带你的前辈）在附近工位**半身探出隔板**的底图（身体 + 头 + 发型 + 服装，脸留空），姿势：亲近：朝你这边，带笑。三套工位整图（lv0 初级 / lv1 独立 / lv2 资深）共用这一套；三套整图里隔板探出的位置要对得上。五官用 desk.npc.zhou.eyes/brows/mouth.* 叠上去（Q7 拆层）。"
-  },
-  {
-   "id": "desk.npc.chen.cold",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "L12_npc",
-   "kind": "char_part",
-   "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": [
-    280,
-    400
-   ],
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.cold@2x.png",
-   "states": [
-    "rel.chen=cold"
-   ],
-   "notes": "【(e) 已定 2026-12-11】陈然（同级同事）在附近工位**半身探出隔板**的底图（身体 + 头 + 发型 + 服装，脸留空），姿势：冷淡：背对 / 低头，侧着脸或只露后脑，脸部部件可以不显示或用 half。三套工位整图（lv0 初级 / lv1 独立 / lv2 资深）共用这一套；三套整图里隔板探出的位置要对得上。五官用 desk.npc.chen.eyes/brows/mouth.* 叠上去（Q7 拆层）。"
-  },
-  {
-   "id": "desk.npc.chen.neutral",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "L12_npc",
-   "kind": "char_part",
-   "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": [
-    280,
-    400
-   ],
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.neutral@2x.png",
-   "states": [
-    "rel.chen=neutral"
-   ],
-   "notes": "【(e) 已定 2026-12-11】陈然（同级同事）在附近工位**半身探出隔板**的底图（身体 + 头 + 发型 + 服装，脸留空），姿势：普通：忙自己的事，侧脸。三套工位整图（lv0 初级 / lv1 独立 / lv2 资深）共用这一套；三套整图里隔板探出的位置要对得上。五官用 desk.npc.chen.eyes/brows/mouth.* 叠上去（Q7 拆层）。"
-  },
-  {
-   "id": "desk.npc.chen.warm",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "L12_npc",
-   "kind": "char_part",
-   "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": [
-    280,
-    400
-   ],
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.warm@2x.png",
-   "states": [
-    "rel.chen=warm"
-   ],
-   "notes": "【(e) 已定 2026-12-11】陈然（同级同事）在附近工位**半身探出隔板**的底图（身体 + 头 + 发型 + 服装，脸留空），姿势：亲近：朝你这边，带笑。三套工位整图（lv0 初级 / lv1 独立 / lv2 资深）共用这一套；三套整图里隔板探出的位置要对得上。五官用 desk.npc.chen.eyes/brows/mouth.* 叠上去（Q7 拆层）。"
   },
   {
    "id": "desk.fx.promo_confetti",
@@ -11271,418 +11097,409 @@
    "notes": "MBTI 维度图标（J / P 两端用同一张图的两种状态；字母由 DOM 标）。v0.2：8 个字母图标合并为 4 个维度图标。"
   },
   {
-   "id": "desk.npc.zhou.rig",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "rig",
-   "kind": "rig",
-   "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": null,
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.rig.json",
-   "states": [],
-   "notes": "【(e)】老周（带你的前辈）工位探出半身的 rig.json：画布 140×200、槽位锚点、三种底图姿势的五官偏移（pose_offsets）、表情组合、tint 区域。"
-  },
-  {
-   "id": "desk.npc.zhou.eyes.open",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C30_eyes",
+   "id": "char.zhou.bust.base.c",
+   "bundle": "chars",
+   "scene": "stage",
+   "layer": "C10_base",
    "kind": "char_part",
    "size_lu": [
-    140,
-    200
+    300,
+    420
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    600,
+    840
    ],
    "anchor": [
     0.5,
     1
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.eyes.open@2x.png",
-   "states": [],
-   "notes": "【(e)】老周（带你的前辈）探出半身的 eyes 部件（open）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.zhou.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "status": "todo",
+   "file": null,
+   "states": [
+    "rel=zhou"
+   ],
+   "notes": "【Q8】老周 的外观备选 c（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。"
   },
   {
-   "id": "desk.npc.zhou.eyes.half",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C30_eyes",
+   "id": "char.lin.bust.base.c",
+   "bundle": "chars",
+   "scene": "stage",
+   "layer": "C10_base",
    "kind": "char_part",
    "size_lu": [
-    140,
-    200
+    300,
+    420
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    600,
+    840
    ],
    "anchor": [
     0.5,
     1
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.eyes.half@2x.png",
-   "states": [],
-   "notes": "【(e)】老周（带你的前辈）探出半身的 eyes 部件（half）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.zhou.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "status": "todo",
+   "file": null,
+   "states": [
+    "rel=lin"
+   ],
+   "notes": "【Q8】林总 的外观备选 c（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。"
   },
   {
-   "id": "desk.npc.zhou.eyes.closed",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C30_eyes",
+   "id": "char.chen.bust.base.c",
+   "bundle": "chars",
+   "scene": "stage",
+   "layer": "C10_base",
    "kind": "char_part",
    "size_lu": [
-    140,
-    200
+    300,
+    420
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    600,
+    840
    ],
    "anchor": [
     0.5,
     1
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.eyes.closed@2x.png",
-   "states": [],
-   "notes": "【(e)】老周（带你的前辈）探出半身的 eyes 部件（closed）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.zhou.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "status": "todo",
+   "file": null,
+   "states": [
+    "rel=chen"
+   ],
+   "notes": "【Q8】陈然 的外观备选 c（不同的性别呈现 / 年龄感 / 发型 / 体型 / 肤色基调）；开局按种子与姓名库的性别、年代抽取。与 base 共用同一套五官部件，所以只出底图。"
   },
   {
-   "id": "desk.npc.zhou.brows.neutral",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C32_brows",
-   "kind": "char_part",
+   "id": "common.sky.anim.rain",
+   "bundle": "scene-common",
+   "scene": "common",
+   "layer": "sky",
+   "kind": "anim",
    "size_lu": [
-    140,
-    200
+    390,
+    500
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    780,
+    1000
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.brows.neutral@2x.png",
-   "states": [],
-   "notes": "【(e)】老周（带你的前辈）探出半身的 brows 部件（neutral）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.zhou.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "status": "todo",
+   "file": null,
+   "states": [
+    "weather=rain"
+   ],
+   "notes": "【Q13】窗外雨丝 / 窗上水珠（L1 逐帧 6 帧）。",
+   "frames": 6
   },
   {
-   "id": "desk.npc.zhou.brows.worried",
+   "id": "desk.anim.phone_buzz",
    "bundle": "scene-desk",
    "scene": "desk",
-   "layer": "C32_brows",
-   "kind": "char_part",
+   "layer": "L44_interact",
+   "kind": "anim",
    "size_lu": [
-    140,
-    200
+    78,
+    128
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    156,
+    256
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.brows.worried@2x.png",
-   "states": [],
-   "notes": "【(e)】老周（带你的前辈）探出半身的 brows 部件（worried）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.zhou.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "status": "todo",
+   "file": null,
+   "states": [
+    "phone=notify"
+   ],
+   "notes": "【Q13】手机收到消息时轻微震动（L1 逐帧 4 帧）。",
+   "frames": 4
   },
   {
-   "id": "desk.npc.zhou.mouth.flat",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C34_mouth",
-   "kind": "char_part",
+   "id": "event.header.work.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.mouth.flat@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】老周（带你的前辈）探出半身的 mouth 部件（flat）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.zhou.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.zhou.mouth.smile",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C34_mouth",
-   "kind": "char_part",
+   "id": "event.header.collab.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.zhou.mouth.smile@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】老周（带你的前辈）探出半身的 mouth 部件（smile）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.zhou.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.chen.rig",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "rig",
-   "kind": "rig",
+   "id": "event.header.boss.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
-   ],
-   "scale": 2,
-   "px": null,
-   "anchor": [
-    0.5,
-    1
-   ],
-   "alpha": "alpha",
-   "priority": "P1",
-   "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.rig.json",
-   "states": [],
-   "notes": "【(e)】陈然（同级同事）工位探出半身的 rig.json：画布 140×200、槽位锚点、三种底图姿势的五官偏移（pose_offsets）、表情组合、tint 区域。"
-  },
-  {
-   "id": "desk.npc.chen.eyes.open",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C30_eyes",
-   "kind": "char_part",
-   "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.eyes.open@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】陈然（同级同事）探出半身的 eyes 部件（open）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.chen.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.chen.eyes.half",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C30_eyes",
-   "kind": "char_part",
+   "id": "event.header.peer.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.eyes.half@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】陈然（同级同事）探出半身的 eyes 部件（half）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.chen.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.chen.eyes.closed",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C30_eyes",
-   "kind": "char_part",
+   "id": "event.header.team.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.eyes.closed@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】陈然（同级同事）探出半身的 eyes 部件（closed）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.chen.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.chen.brows.neutral",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C32_brows",
-   "kind": "char_part",
+   "id": "event.header.life.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.brows.neutral@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】陈然（同级同事）探出半身的 brows 部件（neutral）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.chen.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.chen.brows.worried",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C32_brows",
-   "kind": "char_part",
+   "id": "event.header.money.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.brows.worried@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】陈然（同级同事）探出半身的 brows 部件（worried）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.chen.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.chen.mouth.flat",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C34_mouth",
-   "kind": "char_part",
+   "id": "event.header.health.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
    ],
    "anchor": [
     0.5,
-    1
+    0.5
    ],
    "alpha": "alpha",
-   "priority": "P1",
+   "priority": "P2",
    "spike": false,
-   "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.mouth.flat@2x.png",
+   "status": "todo",
+   "file": null,
    "states": [],
-   "notes": "【(e)】陈然（同级同事）探出半身的 mouth 部件（flat）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.chen.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "notes": "同类别的变体，避免反复看到同一张。"
   },
   {
-   "id": "desk.npc.chen.mouth.smile",
-   "bundle": "scene-desk",
-   "scene": "desk",
-   "layer": "C34_mouth",
-   "kind": "char_part",
+   "id": "event.header.joy.b",
+   "bundle": "event-art",
+   "scene": "event",
+   "layer": "header",
+   "kind": "illus",
    "size_lu": [
-    140,
-    200
+    358,
+    150
    ],
    "scale": 2,
    "px": [
-    280,
-    400
+    716,
+    300
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "alpha": "alpha",
+   "priority": "P2",
+   "spike": false,
+   "status": "todo",
+   "file": null,
+   "states": [],
+   "notes": "同类别的变体，避免反复看到同一张。"
+  },
+  {
+   "id": "desk.rel.sticky.work",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    56,
+    56
+   ],
+   "scale": 2,
+   "px": [
+    112,
+    112
    ],
    "anchor": [
     0.5,
@@ -11692,9 +11509,214 @@
    "priority": "P1",
    "spike": false,
    "status": "placeholder",
-   "file": "assets/placeholder/scene-desk/desk.npc.chen.mouth.smile@2x.png",
-   "states": [],
-   "notes": "【(e)】陈然（同级同事）探出半身的 mouth 部件（smile）；与三种底图同画布（140×200）同原点。与纸娃娃半身 char.chen.bust 是同一个角色，长相要一致；因为是俯视三分之四的小尺寸视角，单独出图，不缩放纸娃娃部件。"
+   "file": "assets/placeholder/scene-desk/desk.rel.sticky.work@2x.png",
+   "states": [
+    "rel.<npc>=neutral"
+   ],
+   "notes": "【(e') 2026-12-11】关系·普通：隔板上偶尔出现的一张工作便签（例如「会议改到下午」）。两位同事共用；是谁留的用小标记 desk.rel.tag.* 区分。可点，点开 Q4 卡片（ui.card.folder 纸张风格）显示对方的话。文字不烤进图。"
+  },
+  {
+   "id": "desk.rel.tag.zhou",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    20,
+    20
+   ],
+   "scale": 2,
+   "px": [
+    40,
+    40
+   ],
+   "anchor": [
+    0.5,
+    1
+   ],
+   "alpha": "alpha",
+   "priority": "P1",
+   "spike": false,
+   "status": "placeholder",
+   "file": "assets/placeholder/scene-desk/desk.rel.tag.zhou@2x.png",
+   "states": [
+    "rel.zhou"
+   ],
+   "notes": "【(e')】老周的小标记（例如一种颜色 / 一个小图案，视觉方定），贴在关系物件的角上，用来区分是谁留的。不含文字、不含人脸。"
+  },
+  {
+   "id": "desk.rel.tag.chen",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    20,
+    20
+   ],
+   "scale": 2,
+   "px": [
+    40,
+    40
+   ],
+   "anchor": [
+    0.5,
+    1
+   ],
+   "alpha": "alpha",
+   "priority": "P1",
+   "spike": false,
+   "status": "placeholder",
+   "file": "assets/placeholder/scene-desk/desk.rel.tag.chen@2x.png",
+   "states": [
+    "rel.chen"
+   ],
+   "notes": "【(e')】陈然的小标记，同上；要和老周的一眼区分（不只靠颜色）。"
+  },
+  {
+   "id": "desk.rel.note.hand",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    64,
+    48
+   ],
+   "scale": 2,
+   "px": [
+    128,
+    96
+   ],
+   "anchor": [
+    0.5,
+    1
+   ],
+   "alpha": "alpha",
+   "priority": "P1",
+   "spike": false,
+   "status": "placeholder",
+   "file": "assets/placeholder/scene-desk/desk.rel.note.hand@2x.png",
+   "states": [
+    "rel.<npc>=warm"
+   ],
+   "notes": "【(e')】关系·亲近：对方留下的手写小便签 / 字条（画成线条涂鸦，不写字）。两位同事共用，用小标记区分。可点，点开 Q4 卡片（ui.card.folder 纸张风格）。"
+  },
+  {
+   "id": "desk.rel.snack",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    56,
+    44
+   ],
+   "scale": 2,
+   "px": [
+    112,
+    88
+   ],
+   "anchor": [
+    0.5,
+    1
+   ],
+   "alpha": "alpha",
+   "priority": "P1",
+   "spike": false,
+   "status": "placeholder",
+   "file": "assets/placeholder/scene-desk/desk.rel.snack@2x.png",
+   "states": [
+    "rel.<npc>=warm"
+   ],
+   "notes": "【(e')】关系·亲近：对方放在你桌上的小零食。两位同事共用，用小标记区分。可点，点开 Q4 卡片（暂用 ui.card.coffee 的轻松风格）。"
+  },
+  {
+   "id": "desk.rel.coffee.gift",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    48,
+    56
+   ],
+   "scale": 2,
+   "px": [
+    96,
+    112
+   ],
+   "anchor": [
+    0.5,
+    1
+   ],
+   "alpha": "alpha",
+   "priority": "P1",
+   "spike": false,
+   "status": "placeholder",
+   "file": "assets/placeholder/scene-desk/desk.rel.coffee.gift@2x.png",
+   "states": [
+    "rel.<npc>=warm"
+   ],
+   "notes": "【(e')】关系·亲近：对方顺手给你带的一杯咖啡（和自己的 desk.prop.coffee.cup 外观要能区分，例如带杯套 / 纸袋）。两位同事共用。可点，点开 Q4 卡片（ui.card.coffee）。"
+  },
+  {
+   "id": "desk.rel.charger",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    60,
+    44
+   ],
+   "scale": 2,
+   "px": [
+    120,
+    88
+   ],
+   "anchor": [
+    0.5,
+    1
+   ],
+   "alpha": "alpha",
+   "priority": "P2",
+   "spike": false,
+   "status": "todo",
+   "file": null,
+   "states": [
+    "rel.<npc>=warm"
+   ],
+   "notes": "【(e')】关系·亲近：对方借你的充电器（线绕好）。两位同事共用。可点，点开 Q4 卡片（暂用 ui.card.folder）。"
+  },
+  {
+   "id": "desk.rel.plant.shared",
+   "bundle": "scene-desk",
+   "scene": "desk",
+   "layer": "L12_rel",
+   "kind": "prop",
+   "size_lu": [
+    70,
+    80
+   ],
+   "scale": 2,
+   "px": [
+    140,
+    160
+   ],
+   "anchor": [
+    0.5,
+    1
+   ],
+   "alpha": "alpha",
+   "priority": "P2",
+   "spike": false,
+   "status": "todo",
+   "file": null,
+   "states": [
+    "rel.<npc>=warm"
+   ],
+   "notes": "【(e')】关系·亲近：和同事一起养的小植物（和窗边的 desk.prop.plant.* 区分开，例如小盆栽 + 小标记）。可点，点开 Q4 卡片（暂用 ui.card.folder）。"
   }
  ],
  "fields_added_v2": {
